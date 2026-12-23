@@ -21,6 +21,12 @@
       </div>
       <button type="button" id="solo">Bilgisayara karşı oyna</button>
       <button type="button" id="create">Arkadaşınla oyna: oda kur</button>
+      <label class="check"><input type="checkbox" id="listed" checked> Odam listede görünsün</label>
+      <section id="rooms" hidden aria-labelledby="rooms-title">
+        <h2 id="rooms-title">Bekleyen odalar</h2>
+        <p id="no-rooms">Şu an bekleyen oda yok.</p>
+        <ul id="room-list"></ul>
+      </section>
       <div class="join">
         <label>Oda kodu <input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
         <button type="submit">Odaya katıl</button>
@@ -30,7 +36,7 @@
 
   <main id="waiting" hidden>
     <h1>Rakip bekleniyor</h1>
-    <p>Arkadaşın bu kodla odaya katılsın:</p>
+    <p id="waiting-text"></p>
     <p id="room-code"></p>
     <button id="share">Davet linkini paylaş</button>
     <button class="quiet" data-leave>Vazgeç</button>
@@ -47,7 +53,10 @@
       <dl id="my-stats" class="stats"></dl>
       <div id="scene"></div>
       <div id="last"></div>
-      <dl id="foe-stats" class="stats"></dl>
+      <div id="foe-side">
+        <dl id="foe-stats" class="stats"></dl>
+        <button id="mute" class="quiet" aria-label="Sesi kapat"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="waves" d="M13.5 7.2a4 4 0 0 1 0 5.6M16 4.8a7.4 7.4 0 0 1 0 10.4"/><path class="cross" d="M14 7.5l4.5 5M18.5 7.5l-4.5 5"/></g></svg></button>
+      </div>
     </section>
     <section id="hand" aria-label="Elindeki kartlar"></section>
   </main>
@@ -61,6 +70,8 @@
       </div>
     </div>
     <label class="menu-row"><span>Simgeler</span> <select id="icons"></select></label>
+    <label class="menu-row"><span>Efektler</span> <span class="volume"><input type="range" id="effects-volume" min="0" max="100" step="5"><output></output></span></label>
+    <label class="menu-row"><span>Müzik</span> <span class="volume"><input type="range" id="music-volume" min="0" max="100" step="5"><output></output></span></label>
     <button id="continue">Devam et</button>
     <button class="quiet" data-leave>Oyundan ayrıl</button>
   </dialog>

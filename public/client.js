@@ -3,6 +3,7 @@ import { CARDS, STATS, describe } from './cards.js';
 import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { ICON_SETS, iconEl, saveSetting, settings } from './settings.js';
+import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
 import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,8 @@ let retry = 0;
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
 let lastMoves = null; // ekranda gösterilen son hamle
 let effect = null; // oynayan kart animasyonu
+let stopSound = () => {}; // son hamlenin sesleri
+let turnTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let toastTimer;
 
@@ -33,6 +36,7 @@ function toast(text) {
 
 function show(screen) {
   for (const id of ['lobby', 'waiting', 'game']) $(id).hidden = id !== screen;
+  setMusic(screen === 'game');
   if (screen !== 'game') for (const id of ['result', 'menu']) $(id).close();
 }
 
@@ -46,18 +50,23 @@ function connect() {
   ws.onopen = () => {
     retry = 0;
     const s = session.get();
-    if (s) send({ t: 'resume', ...s });
+    send(s ? { t: 'resume', ...s } : { t: 'lobby' });
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'state') {
+      if (state && !state.game && msg.game) play('katildi');
       state = msg;
       session.set({ code: msg.code, token: msg.token });
       render();
-    } else if (msg.t === 'closed') {
+    } else if (msg.t === 'rooms') renderRooms(msg.rooms);
+    else if (msg.t === 'closed') {
       toLobby();
       toast(msg.message);
-    } else if (msg.t === 'error') toast(msg.message);
+    } else if (msg.t === 'error') {
+      play('yetersiz');
+      toast(msg.message);
+    }
   };
   ws.onclose = (e) => {
     if (e.code === 4000) return toast('Oyun başka bir sekmede açıldı.');
@@ -67,6 +76,9 @@ function connect() {
 }
 
 function stopEffect() {
+  stopSound();
+  stopSound = () => {};
+  clearTimeout(turnTimer);
   if (!effect) return;
   effect.timers.forEach(clearTimeout);
   effect.stop();
@@ -81,6 +93,24 @@ function toLobby() {
   lastMoves = null;
   stopEffect();
   show('lobby');
+  if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
+}
+
+function renderRooms(rooms) {
+  $('rooms').hidden = false;
+  $('no-rooms').hidden = rooms.length > 0;
+  $('room-list').replaceChildren(...rooms.map(({ code, name }) => {
+    const li = document.createElement('li');
+    const who = document.createElement('span');
+    who.textContent = name;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Katıl';
+    b.setAttribute('aria-label', `${name} ile oyna`);
+    b.onclick = () => enter({ t: 'join', code });
+    li.append(who, b);
+    return li;
+  }));
 }
 
 function cardEl(key, tag = 'div') {
@@ -130,7 +160,11 @@ function renderHand() {
     const el = cardEl(c.key, 'button');
     el.classList.toggle('poor', !affordable(c.key));
     el.setAttribute('aria-pressed', c.id === selected);
-    el.onclick = () => { selected = c.id === selected ? null : c.id; renderHand(); };
+    el.onclick = () => {
+      selected = c.id === selected ? null : c.id;
+      play(selected && myTurn && !affordable(c.key) ? 'yetersiz' : 'kart-sec');
+      renderHand();
+    };
     slot.append(el);
     if (c.id === selected && myTurn) {
       slot.classList.add('selected');
@@ -158,6 +192,7 @@ function actionsFor(card) {
 function render() {
   const { game, foe, name } = state;
   if (!game) {
+    $('waiting-text').textContent = state.listed ? 'Odan listede görünüyor. Arkadaşın listeden ya da bu kodla katılabilir:' : 'Odan listede görünmüyor. Arkadaşın bu kodla katılsın:';
     $('room-code').textContent = state.code;
     return show('waiting');
   }
@@ -185,9 +220,10 @@ function render() {
   }
 
   const newMove = lastMoves !== null && game.moves === lastMoves + 1;
+  const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
+  if (game.moves !== lastMoves) stopEffect();
+  if (newMove) soundMove(game, before);
   if (newMove && game.last.action === 'play' && !calm.matches) {
-    stopEffect();
-    const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
     effect = playEffect(view, CARDS[game.last.key], game.last.mine, before);
     // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
     effect.timers = [
@@ -195,11 +231,22 @@ function render() {
       setTimeout(() => { effect = null; renderResult(); }, effect.end + 300),
     ];
   } else if (game.moves !== lastMoves) {
-    stopEffect();
     renderBoard();
+  }
+  if (game.moves !== lastMoves && game.myTurn) {
+    turnTimer = setTimeout(() => play('sira'), effect ? effect.end : game.last ? 700 : 1500);
   }
   lastMoves = game.moves;
   if (!effect) renderResult();
+}
+
+function soundMove({ last, me, foe }, before) {
+  if (last.action === 'discard') stopSound = play('kart-at', { pan: last.mine ? -0.3 : 0.3 });
+  else {
+    const [was, is] = last.mine ? [before.foe, foe.stats] : [before.me, me.stats]; // kartın hedefi
+    const damage = { fence: is.fence < was.fence, castle: is.castle < was.castle };
+    stopSound = playCard(CARDS[last.key], { mine: last.mine, damage, still: calm.matches });
+  }
 }
 
 function renderBoard() {
@@ -218,6 +265,8 @@ function renderResult() {
   $('rematch').disabled = state.rematch;
   if (!dialog.open) {
     $('menu').close();
+    const stops = [stopSound, playResult(game.result === 'win', calm.matches ? 900 : 0)];
+    stopSound = () => stops.forEach((stop) => stop());
     dialog.showModal();
   }
 }
@@ -248,7 +297,7 @@ function enter(msg) {
 }
 
 $('solo').onclick = () => enter({ t: 'solo' });
-$('create').onclick = () => enter({ t: 'create' });
+$('create').onclick = () => enter({ t: 'create', listed: $('listed').checked });
 $('lobby-form').onsubmit = (e) => {
   e.preventDefault();
   if ($('code').value.trim().length !== 5) return toast('5 haneli oda kodunu yaz.');
@@ -286,6 +335,34 @@ $('icons').onchange = () => {
   renderBoard();
   render();
 };
+
+// ---- Ses ----
+function applyVolume() {
+  setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
+  $('mute').setAttribute('aria-pressed', settings.muted);
+  for (const kind of ['effects', 'music']) {
+    const slider = $(`${kind}-volume`);
+    const value = settings[`${kind}Volume`];
+    slider.value = value;
+    slider.nextElementSibling.value = settings.muted || !value ? 'kapalı' : value;
+    slider.setAttribute('aria-valuetext', slider.nextElementSibling.value);
+  }
+}
+$('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
+for (const kind of ['effects', 'music']) {
+  const slider = $(`${kind}-volume`);
+  slider.oninput = () => {
+    saveSetting(`${kind}Volume`, Number(slider.value));
+    if (settings.muted) saveSetting('muted', false);
+    applyVolume();
+  };
+  if (kind === 'effects') slider.onchange = () => play('kilic'); // ayarlanan yüksekliği duyurur
+}
+initSound();
+applyVolume();
+// Yakalama aşamasında dinlenir: tıklanan düğme o anda ekrandan silinebilir
+document.addEventListener('click', (e) => { if (e.target.closest('button') && !e.target.closest('#hand')) play('tik'); }, true);
+
 // 3B sahne kartların arkasına taşmasın
 new ResizeObserver(() => document.body.style.setProperty('--hand', `${Math.max(0, $('hand').offsetHeight - 24)}px`)).observe($('hand'));
 

@@ -10,7 +10,11 @@ const EMPTY_ROOM_MS = 10 * 60_000;
 // Bilgisayar, oyuncunun kart animasyonu bitsin diye biraz bekler
 const BOT_DELAY_MS = Number(process.env.BOT_DELAY_MS ?? 2600);
 
+const MAX_LISTED = 20;
+
 const rooms = new Map();
+const lobby = new Set(); // giriş ekranındaki bağlantılar; oda listesi bunlara yollanır
+let lastList = '[]';
 
 const send = (ws, msg) => { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); };
 const cleanName = (name) => String(name ?? '').trim().slice(0, 16) || 'Oyuncu';
@@ -22,12 +26,29 @@ function newCode() {
   return code;
 }
 
+// Rakip bekleyen, sahibi bağlı ve gizli olmayan odalar
+function waitingRooms() {
+  return [...rooms.values()]
+    .filter((r) => r.listed && !r.game && r.players[0]?.ws)
+    .slice(-MAX_LISTED).reverse()
+    .map((r) => ({ code: r.code, name: r.players[0].name }));
+}
+
+function updateLobby() {
+  const list = waitingRooms();
+  const text = JSON.stringify(list);
+  if (text === lastList) return;
+  lastList = text;
+  for (const ws of lobby) send(ws, { t: 'rooms', rooms: list });
+}
+
 function broadcast(room) {
   room.players.forEach((p, seat) => {
     const foe = room.players[1 - seat];
     send(p.ws, {
       t: 'state',
       code: room.code,
+      listed: room.listed,
       token: p.token,
       name: p.name,
       foe: foe && { name: foe.name, online: foe.bot || !!foe.ws, rematch: foe.rematch },
@@ -39,7 +60,7 @@ function broadcast(room) {
 
 function openRoom() {
   if (rooms.size >= MAX_ROOMS) throw new RuleError('Sunucu dolu, biraz sonra tekrar dene.');
-  const room = { code: newCode(), players: [], game: null, starter: randomInt(2), emptySince: null };
+  const room = { code: newCode(), players: [], game: null, listed: false, starter: randomInt(2), emptySince: null };
   rooms.set(room.code, room);
   return room;
 }
@@ -60,6 +81,7 @@ function scheduleBot(room) {
 function seatPlayer(room, ws, name) {
   const player = { token: randomUUID(), name: cleanName(name), ws, rematch: false, bot: false };
   room.players.push(player);
+  lobby.delete(ws);
   ws.session = { room, player };
 }
 
@@ -76,8 +98,15 @@ function leave(ws) {
 }
 
 const handlers = {
+  // Giriş ekranı: oda listesini yollar, değiştikçe yenisi gelir
+  lobby(ws) {
+    if (ws.session) return;
+    lobby.add(ws);
+    send(ws, { t: 'rooms', rooms: waitingRooms() });
+  },
   create(ws, msg) {
     const room = openRoom();
+    room.listed = msg.listed === true;
     leave(ws);
     seatPlayer(room, ws, msg.name);
     broadcast(room);
@@ -113,6 +142,7 @@ const handlers = {
     }
     player.ws = ws;
     ws.session = { room, player };
+    lobby.delete(ws);
     room.emptySince = null;
     broadcast(room);
   },
@@ -144,6 +174,7 @@ export function onMessage(ws, raw) {
   if (!msg || !Object.hasOwn(handlers, msg.t)) return;
   try {
     handlers[msg.t](ws, msg);
+    updateLobby();
   } catch (err) {
     if (!(err instanceof RuleError)) console.error(err);
     send(ws, { t: 'error', message: err instanceof RuleError ? err.message : 'Bir hata oluştu.' });
@@ -151,11 +182,13 @@ export function onMessage(ws, raw) {
 }
 
 export function onClose(ws) {
+  lobby.delete(ws);
   if (!ws.session) return;
   const { room, player } = ws.session;
   player.ws = null;
   if (room.players.every((p) => !p.ws)) room.emptySince = Date.now();
   broadcast(room);
+  updateLobby();
 }
 
 export function sweepRooms(now = Date.now()) {

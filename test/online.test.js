@@ -88,6 +88,38 @@ test('bilgisayara karşı oyun biter ve tekrar başlar', { timeout: 20_000 }, as
   a.send({ t: 'leave' });
 });
 
+test('bekleyen odalar listelenir; gizli, dolu ve sahibi kopan oda görünmez', { timeout: 10_000 }, async () => {
+  const seen = await client();
+  seen.send({ t: 'lobby' });
+  assert.deepEqual((await seen.next()).rooms, []);
+
+  const hidden = await client();
+  hidden.send({ t: 'create', name: 'Gizli' });
+  assert.equal((await hidden.next()).listed, false);
+
+  const a = await client();
+  a.send({ t: 'create', name: 'Ali', listed: true });
+  const room = await a.next();
+  assert.deepEqual((await seen.next()).rooms, [{ code: room.code, name: 'Ali' }]);
+
+  a.ws.terminate();
+  assert.deepEqual((await seen.next()).rooms, []);
+  const a2 = await client();
+  a2.send({ t: 'resume', code: room.code, token: room.token });
+  await a2.next();
+  const { rooms } = await seen.next();
+  assert.equal(rooms.length, 1);
+
+  const b = await client();
+  b.send({ t: 'lobby' });
+  assert.equal((await b.next()).rooms.length, 1);
+  b.send({ t: 'join', code: rooms[0].code, name: 'Can' });
+  assert.ok((await b.next()).game);
+  assert.deepEqual((await seen.next()).rooms, []);
+  b.send({ t: 'leave' });
+  hidden.send({ t: 'leave' });
+});
+
 test('bozuk mesajlar sunucuyu düşürmez, klasör dışı dosya okunmaz', async () => {
   const a = await client();
   a.ws.send('{bozuk');
