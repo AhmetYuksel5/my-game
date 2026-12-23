@@ -232,17 +232,25 @@ function renderHand() {
       else hand.append(fresh);
       slot = fresh;
     }
-    slot.firstChild.classList.toggle('poor', ready && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
+  });
+  markPoor();
+}
+
+// Kaynağın yetmediği kart, sıra kimde olursa olsun gri durur. Animasyon sürerken ekrandaki
+// sayılar geriden gelir; kart ancak hem ekrandaki hem gerçek kaynak yetiyorsa açık görünür.
+function markPoor() {
+  const { hand, stats } = state.game.me;
+  hand.forEach((c, i) => {
+    const [res, amount] = CARDS[c.key].cost;
+    const have = Math.min(stats[res], shown['my-stats']?.[res] ?? Infinity);
+    $('hand').children[i]?.firstChild.classList.toggle('poor', have < amount);
   });
 }
 
 function move(action, card) {
   const { game } = state;
   if (!canAct() || sentMove === game.moves) return; // sıra rakipteyken ve animasyon sürerken kartlar sessizce pasiftir
-  if (action === 'play' && !affordable(card.key)) {
-    play('yetersiz');
-    return toast('Kaynağın yetmiyor. Kartı atmak için basılı tut.');
-  }
+  if (action === 'play' && !affordable(card.key)) return void play('yetersiz');
   if (ws.readyState === WebSocket.OPEN) sentMove = game.moves;
   play('kart-sec');
   send({ t: 'move', action, card: card.id });
@@ -282,9 +290,10 @@ function renderTurn() {
   const mine = effect ? game.last.mine : game.myTurn; // animasyonu süren oyuncu öne çıkar
   $('my-name').classList.toggle('active', mine && !(game.result && !effect));
   $('foe-name').classList.toggle('active', !mine && !(game.result && !effect));
+  $('status').className = game.result && !effect ? '' : mine ? 'me' : 'foe';
   $('status').textContent = !foe.online ? 'Rakibin bağlantısı koptu'
     : effect ? (mine ? 'Sen oynadın' : 'Rakip oynadı')
-      : game.result ? 'Oyun bitti' : mine ? 'Sıra sende' : 'Rakip düşünüyor';
+      : game.result ? 'Oyun bitti' : mine ? 'Sıra sende' : 'Sıra rakipte';
 }
 
 function render() {
@@ -303,6 +312,7 @@ function render() {
   $('my-name').textContent = name;
   $('foe-name').textContent = foe.name;
 
+  const newMove = lastMoves !== null && game.moves === lastMoves + 1;
   if (!game.last) $('last').replaceChildren();
   else if (game.moves !== lastMoves || !$('last').children.length) {
     const el = cardEl(game.last.key);
@@ -310,10 +320,14 @@ function render() {
     const label = document.createElement('div');
     const verb = game.last.action === 'discard' ? 'attı' : 'oynadı';
     label.textContent = game.last.mine ? `Sen ${verb}n` : `${foe.name} ${verb}`;
-    $('last').replaceChildren(el, label);
+    label.className = 'who';
+    const box = document.createElement('div');
+    box.className = game.last.mine ? 'mine' : '';
+    box.append(el, label);
+    $('last').replaceChildren(box);
+    if (newMove) throwCard(el, game.last.mine);
   }
 
-  const newMove = lastMoves !== null && game.moves === lastMoves + 1;
   const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
   if (game.moves !== lastMoves) stopEffect();
   if (newMove) soundMove(game, before);
@@ -340,6 +354,21 @@ function render() {
   if (!effect) renderResult();
 }
 
+// Kart, oynayanın kalesinden fırlayıp ortaya gelir
+function throwCard(el, mine) {
+  if (calm.matches) return;
+  const from = view.castlePoint(mine ? 'me' : 'foe');
+  const to = el.getBoundingClientRect();
+  const x = from.x - (to.left + to.width / 2);
+  const y = from.y - (to.top + to.height / 2);
+  const spin = mine ? -200 : 200;
+  el.animate([
+    { transform: `translate(${x}px, ${y}px) rotate(${spin}deg) scale(.12)` },
+    { transform: `translate(${x * 0.45}px, ${y * 0.45 - 50}px) rotate(${spin * 0.3}deg) scale(.8)`, offset: 0.55 },
+    { transform: 'none' },
+  ], { duration: 650, easing: 'ease-out' });
+}
+
 function soundMove({ last, me, foe }, before) {
   if (last.action === 'discard') stopSound = play('kart-at', { pan: last.mine ? -0.3 : 0.3 });
   else {
@@ -354,6 +383,7 @@ function renderBoard() {
   renderStats('my-stats', me.stats);
   renderStats('foe-stats', foe.stats);
   view.update(me.stats, foe.stats);
+  markPoor();
 }
 
 function renderResult() {

@@ -230,7 +230,10 @@ export function createView(el) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.domElement.setAttribute('aria-hidden', 'true');
-  el.replaceChildren(renderer.domElement);
+  const labels = document.createElement('div');
+  labels.className = 'labels';
+  labels.setAttribute('aria-hidden', 'true');
+  el.replaceChildren(renderer.domElement, labels);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
@@ -264,6 +267,22 @@ export function createView(el) {
     scene.add(side.root, side.fence);
   }
 
+  // Kale ve surun önünde, yerde duran sayılar: { el, x (dünya) }
+  const values = {};
+  for (const [name, dir] of [['me', 1], ['foe', -1]]) {
+    values[name] = [centre * dir, sides[name].fence.position.x].map((x) => {
+      const span = document.createElement('span');
+      span.className = name;
+      labels.append(span);
+      return { el: span, x };
+    });
+  }
+  const point = new THREE.Vector3();
+  const toScreen = (x, y, z) => {
+    point.set(x, y, z).project(camera);
+    return { x: (point.x + 1) / 2 * el.clientWidth, y: (1 - point.y) / 2 * el.clientHeight };
+  };
+
   const camera = new THREE.PerspectiveCamera(28, 1, 10, 5000);
   const target = new THREE.Vector3();
   let distance = 1;
@@ -276,7 +295,7 @@ export function createView(el) {
     // Hem genişlik hem yükseklik sığsın; zemin alt kenara yakın dursun
     const tan = Math.tan(rad(camera.fov / 2));
     distance = Math.max(310 / (tan * camera.aspect), 172 / tan) + 60;
-    target.set(0, distance * tan - 62, 0);
+    target.set(0, distance * tan - 100, 0);
     scene.fog.near = distance + 500; // sis yalnızca ufku yumuşatır
     scene.fog.far = distance + 2400;
   };
@@ -305,12 +324,20 @@ export function createView(el) {
     camera.position.set(Math.sin(t * 0.25) * distance * 0.07, target.y + distance * 0.27, distance * 0.96);
     camera.lookAt(target);
     renderer.render(scene, camera);
+    for (const v of [...values.me, ...values.foe]) {
+      const p = toScreen(v.x, 0, FRONT + 40);
+      p.y = Math.min(p.y, el.clientHeight - 40); // kartların altında kalmasın
+      v.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+    }
   };
   raf = requestAnimationFrame(loop);
 
   return {
     update(me, foe) {
-      for (const [side, s] of [[sides.me, me], [sides.foe, foe]]) {
+      for (const [name, s] of [['me', me], ['foe', foe]]) {
+        const side = sides[name];
+        values[name][0].el.textContent = s.castle;
+        values[name][1].el.textContent = s.fence;
         const first = !side.goal;
         // Yıkılan kalenin çatıları ve bayrağı da yere gömülsün
         side.goal = { castle: s.castle > 0 ? castleHeight(s.castle) : -90, fence: fenceHeight(s.fence) };
@@ -319,6 +346,11 @@ export function createView(el) {
           side.fence.position.y = side.goal.fence;
         }
       }
+    },
+    castlePoint(side) { // kalenin üstünün ekrandaki yeri
+      const p = toScreen(sides[side].root.position.x, Math.max(0, sides[side].rise.position.y), 0);
+      const box = el.getBoundingClientRect();
+      return { x: box.left + p.x, y: box.top + p.y };
     },
     shake(side, dx) { sides[side].rise.position.x = dx; },
     guard(side, visible) { sides[side].guard.visible = visible; },
