@@ -29,6 +29,8 @@ form { display: grid; gap: 14px; text-align: left; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 20px; height: 20px; margin: 0; }
 #rooms { border-top: 1px solid #ddd3ba; padding-top: 14px; }
+#waiting { margin-bottom: 8vh; }
+#waiting #rooms { margin: 20px 0; padding-top: 18px; }
 #rooms h2 { margin: 0 0 8px; font-size: 1.05rem; }
 #rooms p { margin: 0; }
 #room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
