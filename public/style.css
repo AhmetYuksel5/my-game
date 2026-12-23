@@ -94,20 +94,19 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 #last .art { font-size: 24px; }
 #hand .card.poor { background: #c9c6bd; }
 #hand .card.poor .art { opacity: .45; }
-#hand .selected .card { box-shadow: 0 0 0 4px #ffd54a; }
-#hand .selected .art { visibility: hidden; }
-#hand.waiting { opacity: .8; }
+/* Basılı tutulan kart sönerek küçülür, süre dolunca atılır (client.js: HOLD_MS) */
+#hand .card { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#hand .card.holding { animation: hold .55s linear forwards; }
+#hand .card.holding::after { content: 'At'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; color: #fff; background: #b00020cc; animation: hold-fill .55s linear forwards; }
+@keyframes hold { 0%, 25% { transform: none; } 100% { transform: scale(.88); } }
+@keyframes hold-fill { 0%, 25% { clip-path: inset(100% 0 0); } 100% { clip-path: inset(0); } }
+#hand.waiting .card { cursor: default; }
 #pause { padding: 6px 12px; line-height: 0; }
 #mute { line-height: 0; padding: 9px 13px; background: #fffc; }
 #mute .cross, #mute[aria-pressed=true] .waves { display: none; }
 #mute[aria-pressed=true] .cross { display: inline; }
 .slot { position: relative; min-width: 0; }
 .slot .card { width: 100%; }
-.slot.selected { z-index: 2; transform: translateY(-8px); }
-/* Seçilen kartın üstünde çıkan Oyna / At düğmeleri; ad ve açıklama açıkta kalır */
-.actions { position: absolute; inset: 40px 6px 36px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
-.actions button { flex: 0 1 44px; min-height: 0; padding: 0; font-size: .95rem; border-radius: 8px; box-shadow: 0 1px 4px #0006; }
-.actions button:disabled { opacity: 1; background: #a9b0b8; color: #fff; }
 
 .segments { display: grid; grid-template-columns: 1fr 1fr; background: #e6dcc4; border-radius: 10px; padding: 3px; }
 .segments button { background: none; color: var(--ink); padding: 8px 6px; white-space: nowrap; }
@@ -128,15 +127,14 @@ input[type=range] { padding: 0; border: 0; background: none; min-width: 0; heigh
 .view-3d .card { background: linear-gradient(155deg, #fffdf5, #f3e3bd 70%, #dcc592); border-width: 2px; box-shadow: 0 2px 0 #fff inset, 0 5px 0 color-mix(in srgb, var(--c), #000 35%), 0 10px 14px #0006; }
 .view-3d .card .art { filter: drop-shadow(0 4px 3px #0005); }
 .view-3d #hand .slot { transform: rotateX(14deg); transition: transform .2s; }
-.view-3d #hand .slot.selected { transform: translateY(-14px) scale(1.06); }
 .view-3d #last .card { animation: flip .6s; }
 @keyframes flip { from { transform: perspective(500px) translateY(120px) rotateY(180deg) scale(.6); } }
-@media (hover: hover) { .view-3d #hand .slot:not(.selected):hover { transform: translateY(-8px) rotateX(0) rotateY(-8deg); } }
+@media (hover: hover) { .view-3d #hand:not(.waiting) .slot:hover { transform: translateY(-8px) rotateX(0) rotateY(-8deg); } }
 
 dialog { border: 0; border-radius: 18px; padding: 24px; background: var(--paper); color: var(--ink); text-align: center; }
 dialog::backdrop { background: #0008; }
 dialog h2 { margin: 0; font-size: 1.8rem; }
-#toast { position: fixed; left: 50%; bottom: 70px; translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 5; max-width: 90vw; }
+#toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(var(--hand, 0px) + 50px); translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 5; max-width: 90vw; }
 
 @media (max-width: 640px) and (orientation: portrait) {
   #hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -146,8 +144,6 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
   #scene { grid-area: 1 / 1 / 2 / -1; }
 }
 @media (max-height: 760px) and (orientation: portrait) {
-  .actions { flex-direction: row; align-items: center; inset: 38px 4px 34px; gap: 3px; }
-  .actions button { flex: 1 1 0; align-self: stretch; font-size: .8rem; }
   .stats { font-size: 13px; }
 }
 @media (max-height: 480px) {
@@ -156,8 +152,6 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
   #pause { padding: 4px 10px; }
   #mute { padding: 7px 13px; }
   #foe-side { gap: 4px; }
-  .actions { flex-direction: row; align-items: center; inset: 36px 4px 26px; }
-  .actions button { flex: 1 1 0; align-self: stretch; font-size: .85rem; }
   #last .card { width: 78px; height: 100px; }
   .card .title, .card .text { font-size: .66rem; }
   #menu[open] { gap: 6px; padding: 10px 20px; width: min(420px, 90vw); }
@@ -166,3 +160,4 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
   #menu input { height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { *, .rise { animation: none !important; transition: none !important; } }
+.how { margin: 0; font-size: .9rem; }

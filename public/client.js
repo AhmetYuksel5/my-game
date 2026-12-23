@@ -17,7 +17,9 @@ const session = {
 
 let ws;
 let state = null;
-let selected = null;
+const HOLD_MS = 550; // kartı atmak için basılı tutma süresi
+let cancelHold = () => {}; // basılı tutulan kartı bırakır
+let sentMove = null; // cevabı beklenen hamle; çift dokunuşta ikinci kez yollanmaz
 let retry = 0;
 let queued = null; // bağlantı kurulmadan istenen oda işlemi
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
@@ -50,6 +52,7 @@ function connect() {
   ws = new WebSocket(`${(SERVER || location.origin).replace(/^http/, 'ws')}/ws`);
   ws.onopen = () => {
     retry = 0;
+    sentMove = null;
     const s = session.get();
     send(s ? { t: 'resume', ...s } : { t: 'lobby' });
     if (!queued) return;
@@ -93,7 +96,8 @@ function stopEffect() {
 function toLobby() {
   session.clear();
   state = null;
-  selected = null;
+  sentMove = null;
+  cancelHold();
   shown = {};
   lastMoves = null;
   stopEffect();
@@ -157,41 +161,58 @@ const affordable = (key) => {
 
 function renderHand() {
   const { me, myTurn } = state.game;
-  if (!me.hand.some((c) => c.id === selected)) selected = null;
+  cancelHold();
   $('hand').classList.toggle('waiting', !myTurn);
   $('hand').replaceChildren(...me.hand.map((c) => {
     const slot = document.createElement('div');
     slot.className = 'slot';
     const el = cardEl(c.key, 'button');
-    el.classList.toggle('poor', !affordable(c.key));
-    el.setAttribute('aria-pressed', c.id === selected);
-    el.onclick = () => {
-      selected = c.id === selected ? null : c.id;
-      play(selected && myTurn && !affordable(c.key) ? 'yetersiz' : 'kart-sec');
-      renderHand();
-    };
+    el.classList.toggle('poor', myTurn && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
+    listenCard(el, c);
     slot.append(el);
-    if (c.id === selected && myTurn) {
-      slot.classList.add('selected');
-      slot.append(actionsFor(c));
-    }
     return slot;
   }));
 }
 
-function actionsFor(card) {
-  const el = document.createElement('div');
-  el.className = 'actions';
-  for (const [action, label] of [['play', 'Oyna'], ['discard', 'At']]) {
-    const b = document.createElement('button');
-    b.id = action;
-    b.textContent = label;
-    b.classList.toggle('quiet', action === 'discard');
-    b.disabled = action === 'play' && !affordable(card.key);
-    b.onclick = () => send({ t: 'move', action, card: card.id });
-    el.append(b);
+function move(action, card) {
+  const { game } = state;
+  if (!game.myTurn || sentMove === game.moves) return; // sıra rakipteyken kartlar sessizce pasiftir
+  if (action === 'play' && !affordable(card.key)) {
+    play('yetersiz');
+    return toast('Kaynağın yetmiyor. Kartı atmak için basılı tut.');
   }
-  return el;
+  if (ws.readyState === WebSocket.OPEN) sentMove = game.moves;
+  play('kart-sec');
+  send({ t: 'move', action, card: card.id });
+}
+
+// Dokununca oynanır, basılı tutunca atılır. Klavyede Enter oynar, Delete atar.
+function listenCard(el, card) {
+  let held = false;
+  el.onpointerdown = (e) => {
+    held = false;
+    cancelHold();
+    if (e.button !== 0 || !state.game.myTurn) return;
+    const { clientX, clientY } = e;
+    const timer = setTimeout(() => {
+      held = true;
+      cancelHold();
+      navigator.vibrate?.(30);
+      move('discard', card);
+    }, HOLD_MS);
+    el.classList.add('holding');
+    cancelHold = () => {
+      clearTimeout(timer);
+      el.classList.remove('holding');
+      cancelHold = () => {};
+    };
+    // Parmak kayarsa atmaktan vazgeçilir
+    el.onpointermove = (m) => { if (Math.hypot(m.clientX - clientX, m.clientY - clientY) > 14) cancelHold(); };
+  };
+  el.onpointerup = el.onpointerleave = el.onpointercancel = () => cancelHold();
+  el.oncontextmenu = (e) => e.preventDefault(); // telefonda uzun basma menüsü açılmasın
+  el.onclick = () => { if (!held) move('play', card); };
+  el.onkeydown = (e) => { if (e.key === 'Delete' && !e.repeat) move('discard', card); };
 }
 
 function render() {
@@ -242,6 +263,10 @@ function render() {
     turnTimer = setTimeout(() => play('sira'), effect ? effect.end : game.last ? 700 : 1500);
   }
   lastMoves = game.moves;
+  if (!localStorage.getItem('hint')) {
+    localStorage.setItem('hint', '1');
+    toast('Karta dokun: oyna. Basılı tut: at.', 6000);
+  }
   if (!effect) renderResult();
 }
 
