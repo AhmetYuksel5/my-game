@@ -3,6 +3,7 @@
 // Yeni kart eklemek için CARDS içine bir satır eklemek yeterlidir:
 //   cost   : [kaynak, miktar]  kaynak: bricks | weapons | crystals
 //   copies : destede kaç adet bulunacağı
+//   anim   : (isteğe bağlı) effects.js'teki animasyonun adı
 //   text   : (isteğe bağlı) kartta yazan açıklama; yoksa effects'ten üretilir
 //   effects:
 //     { who: 'self' | 'enemy', stat, delta }  bir değeri artırır/azaltır
@@ -33,23 +34,23 @@ export const CARDS = {
   barikat: { name: 'Barikat', icon: '🚧', cost: ['bricks', 3], copies: 3, effects: [self('fence', 6)] },
   devsirme: { name: 'Devşirme Taş', icon: '♻️', cost: ['bricks', 3], copies: 2, effects: [self('castle', 8), self('fence', -4)] },
   burc: { name: 'Burç', icon: '🗼', cost: ['bricks', 5], copies: 3, effects: [self('castle', 5)] },
-  cirak: { name: 'Çırak', icon: '👷', cost: ['bricks', 8], copies: 3, effects: [self('builders', 1)] },
-  mancinik: { name: 'Mancınık', icon: '☄️', cost: ['bricks', 10], copies: 2, effects: [self('castle', 8), enemy('castle', -4)] },
+  cirak: { name: 'Çırak', icon: '👷', cost: ['bricks', 8], copies: 3, anim: 'recruit', effects: [self('builders', 1)] },
+  mancinik: { name: 'Mancınık', icon: '☄️', cost: ['bricks', 10], copies: 2, anim: 'catapult', effects: [self('castle', 8), enemy('castle', -4)] },
   tassur: { name: 'Taş Sur', icon: '🧱', cost: ['bricks', 12], copies: 2, effects: [self('fence', 22)] },
   ickale: { name: 'İç Kale', icon: '🏯', cost: ['bricks', 18], copies: 2, effects: [self('castle', 20)] },
   saray: { name: 'Saray', icon: '🕌', cost: ['bricks', 39], copies: 1, effects: [self('castle', 32)] },
 
   // Silah kartları
-  sapanci: { name: 'Sapancı', icon: '🎯', cost: ['weapons', 1], copies: 3, effects: [{ attack: 2 }] },
-  mizrakci: { name: 'Mızrakçı', icon: '🔱', cost: ['weapons', 2], copies: 3, effects: [{ attack: 3 }] },
-  akinci: { name: 'Akıncı', icon: '🐎', cost: ['weapons', 2], copies: 3, effects: [{ attack: 4 }] },
-  boluk: { name: 'Bölük', icon: '⚔️', cost: ['weapons', 4], copies: 3, effects: [{ attack: 6 }] },
-  acemi: { name: 'Acemi Er', icon: '🪖', cost: ['weapons', 8], copies: 3, effects: [self('soldiers', 1)] },
-  hucum: { name: 'Hücum', icon: '📯', cost: ['weapons', 10], copies: 2, effects: [{ attack: 12 }] },
-  kundakci: { name: 'Kundakçı', icon: '🔥', cost: ['weapons', 12], copies: 2, text: 'Rakibin her kaynağı −4', effects: [enemy('bricks', -4), enemy('weapons', -4), enemy('crystals', -4)] },
-  yagmaci: { name: 'Yağmacı', icon: '💰', cost: ['weapons', 15], copies: 2, effects: [{ steal: 5 }] },
-  lagimci: { name: 'Lağımcı', icon: '🧨', cost: ['weapons', 18], copies: 2, effects: [enemy('castle', -10)] },
-  dev: { name: 'Dev', icon: '👹', cost: ['weapons', 28], copies: 1, effects: [{ attack: 32 }] },
+  okcu: { name: 'Okçu', icon: '🏹', cost: ['weapons', 1], copies: 3, anim: 'archers', effects: [{ attack: 2 }] },
+  mizrakci: { name: 'Mızrakçı', icon: '🔱', cost: ['weapons', 2], copies: 3, anim: 'spears', effects: [{ attack: 3 }] },
+  akinci: { name: 'Akıncı', icon: '🐎', cost: ['weapons', 2], copies: 3, anim: 'cavalry', effects: [{ attack: 4 }] },
+  boluk: { name: 'Bölük', icon: '⚔️', cost: ['weapons', 4], copies: 3, anim: 'squad', effects: [{ attack: 6 }] },
+  acemi: { name: 'Acemi Er', icon: '🪖', cost: ['weapons', 8], copies: 3, anim: 'recruit', effects: [self('soldiers', 1)] },
+  hucum: { name: 'Hücum', icon: '📯', cost: ['weapons', 10], copies: 2, anim: 'charge', effects: [{ attack: 12 }] },
+  kundakci: { name: 'Kundakçı', icon: '🔥', cost: ['weapons', 12], copies: 2, anim: 'arson', text: 'Rakibin her kaynağı −4', effects: [enemy('bricks', -4), enemy('weapons', -4), enemy('crystals', -4)] },
+  yagmaci: { name: 'Yağmacı', icon: '💰', cost: ['weapons', 15], copies: 2, anim: 'thief', effects: [{ steal: 5 }] },
+  lagimci: { name: 'Lağımcı', icon: '🧨', cost: ['weapons', 18], copies: 2, anim: 'sapper', effects: [enemy('castle', -10)] },
+  dev: { name: 'Dev', icon: '👹', cost: ['weapons', 28], copies: 1, anim: 'giant', effects: [{ attack: 32 }] },
 
   // Kristal kartları
   tasbuyusu: { name: 'Taş Büyüsü', icon: '✨', cost: ['crystals', 4], copies: 2, effects: [self('bricks', 8)] },
@@ -58,12 +59,12 @@ export const CARDS = {
   toz: { name: 'Toza Çevir', icon: '🌪️', cost: ['crystals', 4], copies: 1, effects: [enemy('bricks', -8)] },
   pas: { name: 'Pas', icon: '🟤', cost: ['crystals', 4], copies: 1, effects: [enemy('weapons', -8)] },
   karanlik: { name: 'Karanlık', icon: '🌑', cost: ['crystals', 4], copies: 1, effects: [enemy('crystals', -8)] },
-  kahin: { name: 'Kâhin', icon: '🔮', cost: ['crystals', 8], copies: 3, effects: [self('mages', 1)] },
-  ejderha: { name: 'Ejderha', icon: '🐉', cost: ['crystals', 21], copies: 1, effects: [{ attack: 25 }] },
-  ankakusu: { name: 'Anka Kuşu', icon: '🦅', cost: ['crystals', 22], copies: 2, effects: [self('castle', 22)] },
+  kahin: { name: 'Kâhin', icon: '🔮', cost: ['crystals', 8], copies: 3, anim: 'recruit', effects: [self('mages', 1)] },
+  ejderha: { name: 'Ejderha', icon: '🐉', cost: ['crystals', 21], copies: 1, anim: 'dragon', effects: [{ attack: 25 }] },
+  ankakusu: { name: 'Anka Kuşu', icon: '🦅', cost: ['crystals', 22], copies: 2, anim: 'phoenix', effects: [self('castle', 22)] },
   lanet: {
-    name: 'Büyük Lanet', icon: '💀', cost: ['crystals', 45], copies: 1,
-    text: 'Senin her şeyin +1, rakibin her şeyi −1',
+    name: 'Büyük Lanet', icon: '💀', cost: ['crystals', 45], copies: 1, anim: 'curse',
+    text: 'Her şeyin +1, rakibin −1',
     effects: Object.keys(STATS).flatMap((s) => [self(s, 1), enemy(s, -1)]),
   },
 };

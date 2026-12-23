@@ -1,4 +1,4 @@
-// Bir simge setini denetler: node tools/check-icons.js art/icon-sets/<tarz>
+// Bir simge setini denetler: node tools/check-icons.js public/icons/<tarz>
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CARDS, STATS } from '../public/cards.js';

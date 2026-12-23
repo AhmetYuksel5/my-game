@@ -1,9 +1,11 @@
 // Tarayıcı tarafı: ekranı çizer ve hamleleri sunucuya yollar. Kuralları sunucu uygular.
 import { CARDS, STATS, describe } from './cards.js';
-import { createScene } from './scene.js';
+import { playEffect } from './effects.js';
+import { ICON_SETS, iconEl, saveSetting, settings } from './settings.js';
+import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
-const drawScene = createScene($('scene'));
+let view = null;
 // Sekme başına oturum: aynı bilgisayarda iki sekmeyle deneme yapılabilir
 const session = {
   get: () => JSON.parse(sessionStorage.getItem('session') ?? 'null'),
@@ -16,7 +18,9 @@ let state = null;
 let selected = null;
 let retry = 0;
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
-let lastMoves = 0;
+let lastMoves = null; // ekranda gösterilen son hamle
+let effect = null; // oynayan kart animasyonu
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let toastTimer;
 
 function toast(text) {
@@ -28,7 +32,7 @@ function toast(text) {
 
 function show(screen) {
   for (const id of ['lobby', 'waiting', 'game']) $(id).hidden = id !== screen;
-  if (screen !== 'game') $('result').close();
+  if (screen !== 'game') for (const id of ['result', 'menu']) $(id).close();
 }
 
 function send(msg) {
@@ -61,12 +65,20 @@ function connect() {
   };
 }
 
+function stopEffect() {
+  if (!effect) return;
+  effect.timers.forEach(clearTimeout);
+  effect.stop();
+  effect = null;
+}
+
 function toLobby() {
   session.clear();
   state = null;
   selected = null;
   shown = {};
-  lastMoves = 0;
+  lastMoves = null;
+  stopEffect();
   show('lobby');
 }
 
@@ -75,25 +87,30 @@ function cardEl(key, tag = 'div') {
   const [res, amount] = card.cost;
   const el = document.createElement(tag);
   el.className = `card ${res}`;
-  for (const [cls, text] of [['title', card.name], ['art', card.icon], ['text', describe(card)]]) {
+  for (const [cls, content] of [['title', card.name], ['art', iconEl('card', key, card.icon)], ['text', describe(card)]]) {
     const part = document.createElement('span');
     part.className = cls;
-    part.textContent = text;
+    part.append(content);
     el.append(part);
   }
   const cost = document.createElement('span');
   cost.className = 'cost';
-  cost.innerHTML = `<span>${STATS[res].icon}</span><span>${amount}</span>`;
+  cost.append(iconEl('stat', res, STATS[res].icon), String(amount));
   el.prepend(cost);
   return el;
 }
 
 function renderStats(id, stats) {
   const old = shown[id];
-  $(id).innerHTML = Object.entries(STATS).map(([key, s]) => {
+  $(id).replaceChildren(...Object.entries(STATS).map(([key, s]) => {
     const diff = old ? stats[key] - old[key] : 0;
-    return `<div class="${key} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}" title="${s.name}"><dt aria-label="${s.name}">${s.icon}<span>${s.name}</span></dt><dd>${stats[key]}</dd></div>`;
-  }).join('');
+    const row = document.createElement('div');
+    row.className = `${key} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
+    row.title = s.name;
+    row.innerHTML = `<dt aria-label="${s.name}"><span>${s.name}</span></dt><dd>${stats[key]}</dd>`;
+    row.firstChild.prepend(iconEl('stat', key, s.icon));
+    return row;
+  }));
   shown[id] = stats;
 }
 
@@ -107,16 +124,34 @@ function renderHand() {
   if (!me.hand.some((c) => c.id === selected)) selected = null;
   $('hand').classList.toggle('waiting', !myTurn);
   $('hand').replaceChildren(...me.hand.map((c) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
     const el = cardEl(c.key, 'button');
     el.classList.toggle('poor', !affordable(c.key));
-    el.classList.toggle('selected', c.id === selected);
     el.setAttribute('aria-pressed', c.id === selected);
     el.onclick = () => { selected = c.id === selected ? null : c.id; renderHand(); };
-    return el;
+    slot.append(el);
+    if (c.id === selected && myTurn) {
+      slot.classList.add('selected');
+      slot.append(actionsFor(c));
+    }
+    return slot;
   }));
-  const card = me.hand.find((c) => c.id === selected);
-  $('play').disabled = !myTurn || !card || !affordable(card.key);
-  $('discard').disabled = !myTurn || !card;
+}
+
+function actionsFor(card) {
+  const el = document.createElement('div');
+  el.className = 'actions';
+  for (const [action, label] of [['play', 'Oyna'], ['discard', 'At']]) {
+    const b = document.createElement('button');
+    b.id = action;
+    b.textContent = label;
+    b.classList.toggle('quiet', action === 'discard');
+    b.disabled = action === 'play' && !affordable(card.key);
+    b.onclick = () => send({ t: 'move', action, card: card.id });
+    el.append(b);
+  }
+  return el;
 }
 
 function render() {
@@ -126,15 +161,16 @@ function render() {
     return show('waiting');
   }
   show('game');
-  if (game.moves < lastMoves) shown = {}; // yeni oyun başladı
+  if (game.moves < lastMoves) { // yeni oyun başladı
+    stopEffect();
+    shown = {};
+    lastMoves = null;
+  }
   $('my-name').textContent = name;
   $('foe-name').textContent = foe.name;
   $('my-name').classList.toggle('active', game.myTurn);
   $('foe-name').classList.toggle('active', !game.myTurn && !game.result);
   $('status').textContent = !foe.online ? 'Rakibin bağlantısı koptu' : game.result ? 'Oyun bitti' : game.myTurn ? 'Sıra sende' : 'Rakip düşünüyor';
-  renderStats('my-stats', game.me.stats);
-  renderStats('foe-stats', game.foe.stats);
-  drawScene(game.me.stats, game.foe.stats);
   renderHand();
 
   if (!game.last) $('last').replaceChildren();
@@ -146,14 +182,62 @@ function render() {
     label.textContent = game.last.mine ? `Sen ${verb}n` : `${foe.name} ${verb}`;
     $('last').replaceChildren(el, label);
   }
-  lastMoves = game.moves;
 
+  const newMove = lastMoves !== null && game.moves === lastMoves + 1;
+  if (newMove && game.last.action === 'play' && !calm.matches) {
+    stopEffect();
+    const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
+    effect = playEffect(view, CARDS[game.last.key], game.last.mine, before);
+    // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
+    effect.timers = [
+      setTimeout(renderBoard, effect.impact),
+      setTimeout(() => { effect = null; renderResult(); }, effect.end + 300),
+    ];
+  } else if (game.moves !== lastMoves) {
+    stopEffect();
+    renderBoard();
+  }
+  lastMoves = game.moves;
+  if (!effect) renderResult();
+}
+
+function renderBoard() {
+  const { me, foe } = state.game;
+  renderStats('my-stats', me.stats);
+  renderStats('foe-stats', foe.stats);
+  view.update(me.stats, foe.stats);
+}
+
+function renderResult() {
+  const { game, foe } = state;
   const dialog = $('result');
   if (!game.result) return dialog.close();
   dialog.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
   dialog.querySelector('p').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) {
+    $('menu').close();
+    dialog.showModal();
+  }
+}
+
+// 2B hemen açılır; 3B kütüphanesi yalnızca seçilince indirilir
+async function setView(name, remember = true) {
+  try {
+    const module = name === '3d' ? await import('./view3d.js') : view2d;
+    stopEffect();
+    view?.destroy();
+    view = module.createView($('scene'));
+    if (remember) saveSetting('view', name);
+  } catch (err) {
+    console.error(err);
+    toast('Bu cihazda 3B görünüm açılamadı.');
+    view = view2d.createView($('scene'));
+    name = '2d';
+  }
+  document.body.classList.toggle('view-3d', name === '3d');
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
+  if (state?.game) { renderBoard(); renderResult(); }
 }
 
 function enter(msg) {
@@ -177,9 +261,9 @@ $('share').onclick = async () => {
     if (err.name !== 'AbortError') toast(url);
   }
 };
-for (const action of ['play', 'discard']) {
-  $(action).onclick = () => send({ t: 'move', action, card: selected });
-}
+$('pause').onclick = () => $('menu').showModal();
+$('continue').onclick = () => $('menu').close();
+$('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
 $('rematch').onclick = () => send({ t: 'rematch' });
 $('result').oncancel = (e) => e.preventDefault();
 for (const el of document.querySelectorAll('[data-leave]')) {
@@ -191,7 +275,22 @@ for (const el of document.querySelectorAll('[data-leave]')) {
   };
 }
 
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
+$('icons').append(...Object.entries(ICON_SETS).map(([key, label]) => new Option(label, key, false, key === settings.icons)));
+$('icons').onchange = () => {
+  saveSetting('icons', $('icons').value);
+  if (!state?.game) return;
+  $('last').replaceChildren(); // render() yeni simgeyle tekrar çizer
+  renderBoard();
+  render();
+};
+// 3B sahne kartların arkasına taşmasın
+new ResizeObserver(() => document.body.style.setProperty('--hand', `${Math.max(0, $('hand').offsetHeight - 24)}px`)).observe($('hand'));
+
 $('name').value = localStorage.getItem('name') ?? '';
 $('code').value = new URLSearchParams(location.search).get('oda') ?? '';
 if (!session.get()) show('lobby');
+const wanted = settings.view;
+await setView('2d', false);
 connect();
+if (wanted === '3d') setView('3d'); // yüklenirken oyun 2B olarak başlar

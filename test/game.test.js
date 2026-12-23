@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS, STATS, describe } from '../public/cards.js';
+import { ANIMATIONS, animationName } from '../public/effects.js';
 import { act, canPlay, createGame, HAND_SIZE, viewFor } from '../server/game.js';
 
 // Oyuncunun ilk kartını istenen kart yapar ve bol kaynak verir
@@ -18,6 +19,7 @@ test('kart tanımları geçerli', () => {
     assert.ok(card.copies > 0 && card.effects.length > 0, key);
     for (const e of card.effects) assert.ok(e.attack || e.steal || (e.stat in STATS && e.delta), key);
     assert.ok(describe(card), key);
+    assert.ok(animationName(card) in ANIMATIONS, key);
   }
 });
 

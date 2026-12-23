@@ -7,8 +7,10 @@ Kale Kapışması: iki kişilik, online, sıra tabanlı kart oyunu. Node.js sunu
 - `server/game.js`: oyun kuralları. Ağ ve ekran kodu buraya girmez.
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
-- `public/client.js`, `public/scene.js`, `public/style.css`: ekran, kale çizimi, görünüm.
-- `art/icon-sets/`: aday simge setleri. Denetim: `node tools/check-icons.js <klasör>`
+- `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
+- `public/view2d.js`, `public/view3d.js`: aynı savaş alanının 2B (SVG) ve 3B (three.js) çizimi. İkisi aynı arayüzü sunar; yeni figür ikisine de eklenir.
+- `public/effects.js`: kart animasyonları. Kart `anim` alanıyla seçer; animasyonlar hep soldan sağa yazılır, rakip için aynalanır.
+- `public/icons/`: simge setleri; adları `public/settings.js` içinde. Denetim: `node tools/check-icons.js <klasör>`
 
 ## Komutlar
 - `npm install`, `npm run dev` (http://localhost:8080), `npm test`
