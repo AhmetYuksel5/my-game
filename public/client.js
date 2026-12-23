@@ -24,7 +24,8 @@ let retry = 0;
 let queued = null; // bağlantı kurulmadan istenen oda işlemi
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
 let lastMoves = null; // ekranda gösterilen son hamle
-let effect = null; // oynayan kart animasyonu
+let effect = null; // oynayan kart animasyonu; bitene kadar kimse yeni kart oynayamaz
+let incoming = []; // animasyon sürerken gelen ve sırasını bekleyen durumlar
 let stopSound = () => {}; // son hamlenin sesleri
 let turnTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,10 +64,9 @@ function connect() {
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.t === 'state') {
-      if (state && !state.game && msg.game) play('katildi');
-      state = msg;
       session.set({ code: msg.code, token: msg.token });
-      render();
+      if (effect && (incoming.length || msg.game?.moves !== lastMoves)) incoming.push(msg);
+      else applyState(msg);
     } else if (msg.t === 'rooms') renderRooms(msg.rooms);
     else if (msg.t === 'closed') {
       toLobby();
@@ -82,6 +82,24 @@ function connect() {
     setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
   };
 }
+
+function applyState(msg) {
+  if (state && !state.game && msg.game) play('katildi');
+  state = msg;
+  render();
+}
+
+// Animasyon bitti: sıradaki hamle gösterilir, yoksa kartlar açılır
+function afterEffect() {
+  effect = null;
+  while (!effect && incoming.length) applyState(incoming.shift());
+  if (effect) return;
+  renderTurn();
+  renderHand();
+  renderResult();
+}
+
+const canAct = () => state.game.myTurn && !effect;
 
 function stopEffect() {
   stopSound();
@@ -100,6 +118,7 @@ function toLobby() {
   cancelHold();
   shown = {};
   lastMoves = null;
+  incoming = [];
   stopEffect();
   show('lobby');
   if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
@@ -162,10 +181,11 @@ const affordable = (key) => {
 // Yalnızca değişen kart yeniden kurulur. Her hamlede bütün eli baştan çizmek
 // bazı telefonlarda kartların bir bölümünün ekrana gelmemesine yol açıyordu.
 function renderHand() {
-  const { me, myTurn } = state.game;
+  const { me } = state.game;
+  const ready = canAct();
   const hand = $('hand');
   cancelHold();
-  hand.classList.toggle('waiting', !myTurn);
+  hand.classList.toggle('waiting', !ready);
   me.hand.forEach((c, i) => {
     const id = `${c.id}-${c.key}-${settings.icons}`;
     let slot = hand.children[i];
@@ -180,13 +200,13 @@ function renderHand() {
       else hand.append(fresh);
       slot = fresh;
     }
-    slot.firstChild.classList.toggle('poor', myTurn && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
+    slot.firstChild.classList.toggle('poor', ready && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
   });
 }
 
 function move(action, card) {
   const { game } = state;
-  if (!game.myTurn || sentMove === game.moves) return; // sıra rakipteyken kartlar sessizce pasiftir
+  if (!canAct() || sentMove === game.moves) return; // sıra rakipteyken ve animasyon sürerken kartlar sessizce pasiftir
   if (action === 'play' && !affordable(card.key)) {
     play('yetersiz');
     return toast('Kaynağın yetmiyor. Kartı atmak için basılı tut.');
@@ -202,7 +222,7 @@ function listenCard(el, card) {
   el.onpointerdown = (e) => {
     held = false;
     cancelHold();
-    if (e.button !== 0 || !state.game.myTurn) return;
+    if (e.button !== 0 || !canAct()) return;
     const { clientX, clientY } = e;
     const timer = setTimeout(() => {
       held = true;
@@ -225,6 +245,16 @@ function listenCard(el, card) {
   el.onkeydown = (e) => { if (e.key === 'Delete' && !e.repeat) move('discard', card); };
 }
 
+function renderTurn() {
+  const { game, foe } = state;
+  const mine = effect ? game.last.mine : game.myTurn; // animasyonu süren oyuncu öne çıkar
+  $('my-name').classList.toggle('active', mine && !(game.result && !effect));
+  $('foe-name').classList.toggle('active', !mine && !(game.result && !effect));
+  $('status').textContent = !foe.online ? 'Rakibin bağlantısı koptu'
+    : effect ? (mine ? 'Sen oynadın' : 'Rakip oynadı')
+      : game.result ? 'Oyun bitti' : mine ? 'Sıra sende' : 'Rakip düşünüyor';
+}
+
 function render() {
   const { game, foe, name } = state;
   if (!game) {
@@ -240,10 +270,6 @@ function render() {
   }
   $('my-name').textContent = name;
   $('foe-name').textContent = foe.name;
-  $('my-name').classList.toggle('active', game.myTurn);
-  $('foe-name').classList.toggle('active', !game.myTurn && !game.result);
-  $('status').textContent = !foe.online ? 'Rakibin bağlantısı koptu' : game.result ? 'Oyun bitti' : game.myTurn ? 'Sıra sende' : 'Rakip düşünüyor';
-  renderHand();
 
   if (!game.last) $('last').replaceChildren();
   else if (game.moves !== lastMoves || !$('last').children.length) {
@@ -264,15 +290,17 @@ function render() {
     // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
     effect.timers = [
       setTimeout(renderBoard, effect.impact),
-      setTimeout(() => { effect = null; renderResult(); }, effect.end + 300),
+      setTimeout(afterEffect, effect.end + 300),
     ];
   } else if (game.moves !== lastMoves) {
     renderBoard();
   }
   if (game.moves !== lastMoves && game.myTurn) {
-    turnTimer = setTimeout(() => play('sira'), effect ? effect.end : game.last ? 700 : 1500);
+    turnTimer = setTimeout(() => play('sira'), effect ? effect.end + 300 : game.last ? 700 : 1500);
   }
   lastMoves = game.moves;
+  renderTurn();
+  renderHand();
   if (!localStorage.getItem('hint')) {
     localStorage.setItem('hint', '1');
     toast('Karta dokun: oyna. Basılı tut: at.', 6000);
@@ -327,7 +355,7 @@ async function setView(name, remember = true) {
   }
   document.body.classList.toggle('view-3d', name === '3d');
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
-  if (state?.game) { renderBoard(); renderResult(); }
+  if (state?.game) { renderBoard(); afterEffect(); }
 }
 
 function enter(msg) {
