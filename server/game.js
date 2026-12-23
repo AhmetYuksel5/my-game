@@ -71,6 +71,13 @@ export function canPlay(stats, key) {
   return stats[res] >= amount;
 }
 
+// Kartın bedelini öder ve etkilerini iki tarafın değerlerine uygular
+export function playCard(key, me, foe) {
+  const [res, amount] = CARDS[key].cost;
+  change(me, res, -amount);
+  for (const effect of CARDS[key].effects) applyEffect(effect, me, foe);
+}
+
 // action: 'play' kartı oynar, 'discard' kartı atar. İkisi de sırayı bitirir.
 export function act(game, seat, action, cardId) {
   if (game.winner !== null) throw new RuleError('Oyun bitti.');
@@ -84,9 +91,7 @@ export function act(game, seat, action, cardId) {
 
   if (action === 'play') {
     if (!canPlay(player.stats, card.key)) throw new RuleError('Kaynağın yetmiyor.');
-    const [res, amount] = CARDS[card.key].cost;
-    change(player.stats, res, -amount);
-    for (const effect of CARDS[card.key].effects) applyEffect(effect, player.stats, foe.stats);
+    playCard(card.key, player.stats, foe.stats);
   } else if (action !== 'discard') {
     throw new RuleError('Geçersiz hamle.');
   }

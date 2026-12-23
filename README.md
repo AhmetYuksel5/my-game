@@ -1,9 +1,10 @@
 # Kale Kapışması
 
-İki kişinin internetten karşılıklı oynadığı, sıra tabanlı kale ve kart oyunu. Telefon ve bilgisayar tarayıcısında çalışır.
+İki kişinin internetten karşılıklı veya tek kişinin bilgisayara karşı oynadığı, sıra tabanlı kale ve kart oyunu. Telefon ve bilgisayar tarayıcısında çalışır.
 
 ## Nasıl oynanır
-- Biri **Yeni oda kur** der, çıkan kodu veya davet linkini arkadaşına yollar.
+- Tek başına oynamak için **Bilgisayara karşı oyna** de.
+- İki kişi için biri **Arkadaşınla oyna: oda kur** der, çıkan kodu veya davet linkini arkadaşına yollar.
 - Sırası gelen bir karta dokunur, kartın üstünde çıkan **Oyna** ya da **At** düğmesine basar. Yerine yeni kart gelir.
 - Usta tuğla, asker silah, büyücü kristal üretir. Üretim her sıra başında gelir.
 - Saldırı önce suru, sonra kaleyi yıkar.

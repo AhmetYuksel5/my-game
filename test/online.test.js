@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 import WebSocket from 'ws';
 
 process.env.PORT = '0';
+process.env.BOT_DELAY_MS = '5';
 const { server } = await import('../server/index.js');
 let port;
 before(async () => {
@@ -62,6 +63,29 @@ test('iki oyuncu buluşur, oynar, kopan geri döner, üçüncü giremez', { time
 
   b2.send({ t: 'leave' });
   assert.equal((await a.next()).t, 'closed');
+});
+
+test('bilgisayara karşı oyun biter ve tekrar başlar', { timeout: 20_000 }, async () => {
+  const a = await client();
+  a.send({ t: 'solo', name: 'Ali' });
+  let s = await a.next();
+  assert.deepEqual(s.foe, { name: 'Bilgisayar', online: true, rematch: false });
+  while (!s.game.result) {
+    if (s.game.myTurn) a.send({ t: 'move', action: 'discard', card: s.game.me.hand[0].id });
+    const { moves } = s.game;
+    s = await a.next();
+    assert.equal(s.game.moves, moves + 1);
+  }
+  assert.equal(s.game.result, 'lose');
+  a.send({ t: 'rematch' });
+  s = await a.next();
+  assert.equal(s.game.moves, 0);
+  assert.equal(s.game.result, null);
+
+  const b = await client(); // dolu odaya üçüncü kişi giremez
+  b.send({ t: 'join', code: s.code, name: 'Can' });
+  assert.match((await b.next()).message, /dolu/);
+  a.send({ t: 'leave' });
 });
 
 test('bozuk mesajlar sunucuyu düşürmez, klasör dışı dosya okunmaz', async () => {

@@ -1,11 +1,14 @@
 // Odalar: iki oyuncuyu bir oyunda buluşturur ve bağlantı kopmalarını yönetir.
 // Odalar bellekte tutulur; sunucu yeniden başlarsa süren oyunlar silinir.
 import { randomInt, randomUUID } from 'node:crypto';
+import { chooseMove } from './bot.js';
 import { act, createGame, RuleError, viewFor } from './game.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // karışan 0/O ve 1/I yok
 const MAX_ROOMS = 200;
 const EMPTY_ROOM_MS = 10 * 60_000;
+// Bilgisayar, oyuncunun kart animasyonu bitsin diye biraz bekler
+const BOT_DELAY_MS = Number(process.env.BOT_DELAY_MS ?? 2600);
 
 const rooms = new Map();
 
@@ -27,15 +30,35 @@ function broadcast(room) {
       code: room.code,
       token: p.token,
       name: p.name,
-      foe: foe && { name: foe.name, online: !!foe.ws, rematch: foe.rematch },
+      foe: foe && { name: foe.name, online: foe.bot || !!foe.ws, rematch: foe.rematch },
       rematch: p.rematch,
       game: room.game && viewFor(room.game, seat),
     });
   });
 }
 
+function openRoom() {
+  if (rooms.size >= MAX_ROOMS) throw new RuleError('Sunucu dolu, biraz sonra tekrar dene.');
+  const room = { code: newCode(), players: [], game: null, starter: randomInt(2), emptySince: null };
+  rooms.set(room.code, room);
+  return room;
+}
+
+// Sıra bilgisayardaysa kısa süre sonra onun yerine oynar
+function scheduleBot(room) {
+  const { game } = room;
+  if (game.winner !== null || !room.players[game.turn].bot) return;
+  setTimeout(() => {
+    if (rooms.get(room.code) !== room || room.game !== game) return; // oda kapandı
+    const { stats, hand } = game.players[game.turn];
+    const move = chooseMove(hand, stats, game.players[1 - game.turn].stats);
+    act(game, game.turn, move.action, move.card);
+    broadcast(room);
+  }, BOT_DELAY_MS);
+}
+
 function seatPlayer(room, ws, name) {
-  const player = { token: randomUUID(), name: cleanName(name), ws, rematch: false };
+  const player = { token: randomUUID(), name: cleanName(name), ws, rematch: false, bot: false };
   room.players.push(player);
   ws.session = { room, player };
 }
@@ -54,12 +77,20 @@ function leave(ws) {
 
 const handlers = {
   create(ws, msg) {
-    if (rooms.size >= MAX_ROOMS) throw new RuleError('Sunucu dolu, biraz sonra tekrar dene.');
+    const room = openRoom();
     leave(ws);
-    const room = { code: newCode(), players: [], game: null, starter: randomInt(2), emptySince: null };
-    rooms.set(room.code, room);
     seatPlayer(room, ws, msg.name);
     broadcast(room);
+  },
+  // Tek kişilik oyun: ikinci koltuğa bilgisayar oturur
+  solo(ws, msg) {
+    const room = openRoom();
+    leave(ws);
+    seatPlayer(room, ws, msg.name);
+    room.players.push({ token: randomUUID(), name: 'Bilgisayar', ws: null, rematch: false, bot: true });
+    room.game = createGame({ starter: room.starter });
+    broadcast(room);
+    scheduleBot(room);
   },
   join(ws, msg) {
     const room = rooms.get(String(msg.code ?? '').trim().toUpperCase());
@@ -90,15 +121,17 @@ const handlers = {
     if (!room?.game) throw new RuleError('Oyun henüz başlamadı.');
     act(room.game, room.players.indexOf(player), msg.action, msg.card);
     broadcast(room);
+    scheduleBot(room);
   },
   rematch(ws) {
     const { room, player } = ws.session ?? {};
     if (!room?.game || room.game.winner === null) throw new RuleError('Oyun henüz bitmedi.');
     player.rematch = true;
-    if (room.players.every((p) => p.rematch)) {
+    if (room.players.every((p) => p.bot || p.rematch)) {
       room.starter = 1 - room.starter;
       room.game = createGame({ starter: room.starter });
       for (const p of room.players) p.rematch = false;
+      scheduleBot(room);
     }
     broadcast(room);
   },
