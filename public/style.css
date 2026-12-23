@@ -134,7 +134,7 @@ input[type=range] { padding: 0; border: 0; background: none; min-width: 0; heigh
 dialog { border: 0; border-radius: 18px; padding: 24px; background: var(--paper); color: var(--ink); text-align: center; }
 dialog::backdrop { background: #0008; }
 dialog h2 { margin: 0; font-size: 1.8rem; }
-#toast { position: fixed; left: 50%; bottom: 70px; translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 5; max-width: 90vw; }
+#toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(var(--hand, 0px) + 50px); translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 5; max-width: 90vw; }
 
 @media (max-width: 640px) and (orientation: portrait) {
   #hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
