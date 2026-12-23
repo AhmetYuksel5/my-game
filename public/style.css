@@ -24,6 +24,15 @@ input { width: 100%; border: 2px solid #b9b39f; background: #fff; color: var(--i
 h1 { margin: 0; font-size: 1.8rem; }
 form { display: grid; gap: 14px; text-align: left; }
 .join { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; border-top: 1px solid #ddd3ba; padding-top: 14px; }
+#lobby { margin-bottom: 8vh; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: 20px; height: 20px; margin: 0; }
+#rooms { border-top: 1px solid #ddd3ba; padding-top: 14px; }
+#rooms h2 { margin: 0 0 8px; font-size: 1.05rem; }
+#rooms p { margin: 0; }
+#room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
+#room-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 10px; padding: 6px 6px 6px 12px; }
+#room-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 #code { text-transform: uppercase; }
 #room-code { font-size: 2.8rem; font-weight: 800; letter-spacing: .15em; margin: 8px 0 16px; user-select: all; }
 

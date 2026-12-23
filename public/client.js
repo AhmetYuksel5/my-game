@@ -46,7 +46,7 @@ function connect() {
   ws.onopen = () => {
     retry = 0;
     const s = session.get();
-    if (s) send({ t: 'resume', ...s });
+    send(s ? { t: 'resume', ...s } : { t: 'lobby' });
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -54,7 +54,8 @@ function connect() {
       state = msg;
       session.set({ code: msg.code, token: msg.token });
       render();
-    } else if (msg.t === 'closed') {
+    } else if (msg.t === 'rooms') renderRooms(msg.rooms);
+    else if (msg.t === 'closed') {
       toLobby();
       toast(msg.message);
     } else if (msg.t === 'error') toast(msg.message);
@@ -81,6 +82,24 @@ function toLobby() {
   lastMoves = null;
   stopEffect();
   show('lobby');
+  if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
+}
+
+function renderRooms(rooms) {
+  $('rooms').hidden = false;
+  $('no-rooms').hidden = rooms.length > 0;
+  $('room-list').replaceChildren(...rooms.map(({ code, name }) => {
+    const li = document.createElement('li');
+    const who = document.createElement('span');
+    who.textContent = name;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Katıl';
+    b.setAttribute('aria-label', `${name} ile oyna`);
+    b.onclick = () => enter({ t: 'join', code });
+    li.append(who, b);
+    return li;
+  }));
 }
 
 function cardEl(key, tag = 'div') {
@@ -158,6 +177,7 @@ function actionsFor(card) {
 function render() {
   const { game, foe, name } = state;
   if (!game) {
+    $('waiting-text').textContent = state.listed ? 'Odan listede görünüyor. Arkadaşın listeden ya da bu kodla katılabilir:' : 'Odan listede görünmüyor. Arkadaşın bu kodla katılsın:';
     $('room-code').textContent = state.code;
     return show('waiting');
   }
@@ -248,7 +268,7 @@ function enter(msg) {
 }
 
 $('solo').onclick = () => enter({ t: 'solo' });
-$('create').onclick = () => enter({ t: 'create' });
+$('create').onclick = () => enter({ t: 'create', listed: $('listed').checked });
 $('lobby-form').onsubmit = (e) => {
   e.preventDefault();
   if ($('code').value.trim().length !== 5) return toast('5 haneli oda kodunu yaz.');
