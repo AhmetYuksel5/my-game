@@ -91,11 +91,16 @@ function castle(x, wall, dark, flag, side) {
   </g></g></g>`;
 }
 
+// Kale ve surun altındaki sayı
+const label = (x, width, color, name, side) => `<g transform="translate(${x} ${GROUND + 28})">
+  <rect x="${-width / 2}" y="-15" width="${width}" height="30" rx="15" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+  <text data-${name}="${side}" y="8.5" text-anchor="middle" font-size="24" font-weight="800" fill="#fff"></text></g>`;
+
 const fence = (x, side) => `<g transform="translate(${x} ${GROUND})"><g class="rise" data-fence="${side}">
   <rect width="18" height="240" fill="url(#brick)"/><rect x="-3" width="24" height="7" fill="#e9dcc3"/></g></g>`;
 
 export function createView(el) {
-  el.innerHTML = `<svg viewBox="0 0 600 310" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  el.innerHTML = `<svg viewBox="0 0 600 336" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <defs>
       <clipPath id="above"><rect x="-50" y="-100" width="700" height="${GROUND + 100}"/></clipPath>
       <pattern id="brick" width="18" height="12" patternUnits="userSpaceOnUse">
@@ -107,6 +112,8 @@ export function createView(el) {
       ${fence(FENCE_LEFT, 'me')}${fence(600 - FENCE_LEFT - FENCE_WIDTH, 'foe')}
     </g>
     <ellipse cx="90" cy="${GROUND + 4}" rx="90" ry="9" fill="#4d8437"/><ellipse cx="510" cy="${GROUND + 4}" rx="90" ry="9" fill="#4d8437"/>
+    ${label(90, 64, '#2563a8', 'castle-value', 'me')}${label(199, 54, '#2563a8', 'fence-value', 'me')}
+    ${label(510, 64, '#b83a3a', 'castle-value', 'foe')}${label(401, 54, '#b83a3a', 'fence-value', 'foe')}
   </svg>`;
   const svg = el.firstElementChild;
   const find = (name, side) => svg.querySelector(`[data-${name}="${side}"]`);
@@ -116,7 +123,13 @@ export function createView(el) {
       for (const [side, s] of [['me', me], ['foe', foe]]) {
         find('castle', side).style.transform = `translateY(${-castleHeight(s.castle)}px)`;
         find('fence', side).style.transform = `translateY(${-fenceHeight(s.fence)}px)`;
+        find('castle-value', side).textContent = s.castle;
+        find('fence-value', side).textContent = s.fence;
       }
+    },
+    castlePoint(side) { // kalenin üstünün ekrandaki yeri
+      const { left, top, width } = find('castle', side).getBoundingClientRect();
+      return { x: left + width / 2, y: top + 30 };
     },
     shake: (side, dx) => find('shake', side).setAttribute('transform', `translate(${dx} 0)`),
     guard(side, visible) { find('guard', side).style.display = visible ? '' : 'none'; },
