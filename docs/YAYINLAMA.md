@@ -1,33 +1,31 @@
-# Google Cloud'da yayınlama
+# Yayınlama
 
-Oyun Cloud Run üzerinde tek bir sunucu olarak çalışır. Bunu yalnızca depo sahibinin yapması yeterlidir.
+Oyun iki parçadır:
+- **Sayfa:** GitHub Pages'te durur. Adresi: https://ahmetyuksel5.github.io/my-game/
+- **Sunucu:** Google Cloud Run'da çalışır, iki oyuncuyu birbirine bağlar. GitHub Pages sunucu çalıştıramaz.
 
-## İlk kurulum
-1. [Google Cloud Console](https://console.cloud.google.com)'da yeni proje oluştur ve faturalandırma hesabı bağla.
-2. **Billing → Budgets & alerts** bölümünde düşük bir bütçe uyarısı kur. Uyarı e-posta gönderir, harcamayı durdurmaz.
-3. Sağ üstten **Cloud Shell**'i aç ve proje kimliğini yazarak çalıştır:
+Bunları yalnızca depo sahibi yapar.
 
-```
-gcloud config set project PROJE_KIMLIGI
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
-git clone https://github.com/AhmetYuksel5/my-game.git
-cd my-game
-```
-
-## Yayınlama ve güncelleme
+## 1. Sunucu (Google Cloud)
+1. [Cloud Shell](https://shell.cloud.google.com)'i aç ve terminale yapıştır:
 
 ```
-git pull
-gcloud run deploy kale-kapismasi --source . --region europe-west1 \
-  --allow-unauthenticated --min-instances 0 --max-instances 1 \
-  --concurrency 500 --timeout 3600 --memory 512Mi
+[ -d my-game ] || git clone https://github.com/AhmetYuksel5/my-game.git; bash my-game/tools/yayinla.sh
 ```
 
-Komut bitince oyunun `https://….run.app` adresini yazar. Arkadaşlarına bu adresi gönder.
+2. İzin penceresi çıkarsa onayla, sorunca faturalandırma hesabının numarasını yaz.
+3. Sonda yazan `https://….run.app` adresini kopyala. Oyun bu adresten de açılır.
+
+Komut oyuna özel yeni bir proje açar, diğer projelere dokunmaz. Güncellemek için aynı komut tekrar çalıştırılır.
+
+## 2. Sayfa (GitHub Pages)
+1. Depoda **Settings → Pages → Source** için **GitHub Actions** seç.
+2. Sunucu adresini `public/config.js` içindeki `SERVER` alanına yaz ve `main`'e birleştir. Sayfa kendiliğinden güncellenir.
 
 ## Bilinmesi gerekenler
-- **`--max-instances 1` şarttır.** Odalar sunucunun belleğinde durur; ikinci sunucu açılırsa oyuncular birbirini bulamaz.
-- **Güncelleme süren oyunları bitirebilir.** Kimse oynamıyorken yayınla.
-- Cloud Run bir bağlantıyı en çok 60 dakika açık tutar. Oyun kendiliğinden yeniden bağlanır.
-- `--min-instances 0` ile kimse yokken sunucu kapanır; ilk açılış birkaç saniye sürebilir. Açık kalan her oyun sekmesi sunucuyu çalışır tutar ve ücretlendirilen süreye yazılır. Güncel ücretsiz kota ve fiyatlar: https://cloud.google.com/run/pricing
-- Kalıcı üyelik, puan tablosu veya çok sayıda oyuncu istenirse Firestore ya da Redis eklenmelidir.
+- **Sunucu tek kopya çalışmalıdır** (`--max-instances=1`). Odalar bellekte durur; ikinci kopyada oyuncular birbirini bulamaz.
+- **Sunucuyu güncellemek süren oyunları bitirebilir.** Kimse oynamıyorken yap. Yalnızca sayfayı güncellemek oyunları bitirmez.
+- Kart veya kural değişince sayfa ve sunucu birlikte güncellenmelidir; ikisi de `public/cards.js` dosyasını kullanır.
+- Kimse yokken sunucu kapanır, ilk bağlantı birkaç saniye sürebilir. Açık kalan her oyun sekmesi sunucuyu çalışır tutar ve ücretlendirilen süreye yazılır. Güncel kota ve fiyatlar: https://cloud.google.com/run/pricing
+- [Bütçe uyarısı](https://console.cloud.google.com/billing/budgets) kurmak iyi olur. Uyarı e-posta gönderir, harcamayı durdurmaz.
+- Kalıcı üyelik, puan tablosu veya çok sayıda oyuncu için Firestore ya da Redis gerekir.

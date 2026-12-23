@@ -6,12 +6,13 @@
   <title>Kale Kapışması</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
   <main id="lobby" hidden>
     <h1>Kale Kapışması</h1>
     <p>Kaleni 100'e çıkar ya da rakibinkini yık.</p>
+    <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
     <form id="lobby-form">
       <label>Adın <input id="name" maxlength="16" autocomplete="nickname" required></label>
       <div class="segments" role="group" aria-label="Görünüm">

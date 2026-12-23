@@ -24,5 +24,5 @@ npm run dev
 
 ## Belgeler
 - [Arkadaşlar için başlangıç rehberi (Antigravity)](docs/BASLANGIC.md)
-- [Google Cloud'da yayınlama](docs/YAYINLAMA.md)
+- [Yayınlama (GitHub Pages + Google Cloud)](docs/YAYINLAMA.md)
 - [Yapay zekâ ajanları için kurallar](AGENTS.md)

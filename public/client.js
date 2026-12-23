@@ -1,5 +1,6 @@
 // Tarayıcı tarafı: ekranı çizer ve hamleleri sunucuya yollar. Kuralları sunucu uygular.
 import { CARDS, STATS, describe } from './cards.js';
+import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { ICON_SETS, iconEl, saveSetting, settings } from './settings.js';
 import * as view2d from './view2d.js';
@@ -41,7 +42,7 @@ function send(msg) {
 }
 
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws = new WebSocket(`${(SERVER || location.origin).replace(/^http/, 'ws')}/ws`);
   ws.onopen = () => {
     retry = 0;
     const s = session.get();
@@ -253,7 +254,7 @@ $('lobby-form').onsubmit = (e) => {
   enter({ t: 'join', code: $('code').value });
 };
 $('share').onclick = async () => {
-  const url = `${location.origin}/?oda=${state.code}`;
+  const url = `${location.origin}${location.pathname}?oda=${state.code}`;
   try {
     if (navigator.share) await navigator.share({ title: 'Kale Kapışması', text: 'Gel kapışalım!', url });
     else { await navigator.clipboard.writeText(url); toast('Davet linki kopyalandı.'); }
@@ -271,7 +272,7 @@ for (const el of document.querySelectorAll('[data-leave]')) {
     if (state?.game && !state.game.result && !confirm('Oyundan ayrılırsan oyun biter. Ayrılıyor musun?')) return;
     send({ t: 'leave' });
     toLobby();
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', location.pathname);
   };
 }
 
@@ -292,5 +293,9 @@ $('code').value = new URLSearchParams(location.search).get('oda') ?? '';
 if (!session.get()) show('lobby');
 const wanted = settings.view;
 await setView('2d', false);
-connect();
+if (!SERVER && location.hostname.endsWith('.github.io')) {
+  $('create').disabled = true;
+  $('lobby-form').querySelector('[type=submit]').disabled = true;
+  $('no-server').hidden = false;
+} else connect();
 if (wanted === '3d') setView('3d'); // yüklenirken oyun 2B olarak başlar
