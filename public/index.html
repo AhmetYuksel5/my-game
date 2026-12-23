@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kale Kapışması</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+  <main id="lobby" hidden>
+    <h1>Kale Kapışması</h1>
+    <p>Kaleni 100'e çıkar ya da rakibinkini yık.</p>
+    <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
+    <form id="lobby-form">
+      <label>Adın <input id="name" maxlength="16" autocomplete="nickname" required></label>
+      <div class="segments" role="group" aria-label="Görünüm">
+        <button type="button" data-view="2d">2B Klasik</button>
+        <button type="button" data-view="3d">3B</button>
+      </div>
+      <button type="button" id="create">Yeni oda kur</button>
+      <div class="join">
+        <label>Oda kodu <input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+        <button type="submit">Odaya katıl</button>
+      </div>
+    </form>
+  </main>
+
+  <main id="waiting" hidden>
+    <h1>Rakip bekleniyor</h1>
+    <p>Arkadaşın bu kodla odaya katılsın:</p>
+    <p id="room-code"></p>
+    <button id="share">Davet linkini paylaş</button>
+    <button class="quiet" data-leave>Vazgeç</button>
+  </main>
+
+  <main id="game" hidden>
+    <header>
+      <span id="my-name" class="name mine"></span>
+      <span id="status" role="status"></span>
+      <span id="foe-name" class="name theirs"></span>
+      <button id="pause" class="quiet" aria-label="Menü"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/></svg></button>
+    </header>
+    <section id="field">
+      <dl id="my-stats" class="stats"></dl>
+      <div id="scene"></div>
+      <div id="last"></div>
+      <dl id="foe-stats" class="stats"></dl>
+    </section>
+    <section id="hand" aria-label="Elindeki kartlar"></section>
+  </main>
+
+  <dialog id="menu">
+    <h2>Menü</h2>
+    <div class="menu-row"><span>Görünüm</span>
+      <div class="segments" role="group" aria-label="Görünüm">
+        <button type="button" data-view="2d">2B Klasik</button>
+        <button type="button" data-view="3d">3B</button>
+      </div>
+    </div>
+    <label class="menu-row"><span>Simgeler</span> <select id="icons"></select></label>
+    <button id="continue">Devam et</button>
+    <button class="quiet" data-leave>Oyundan ayrıl</button>
+  </dialog>
+
+  <dialog id="result">
+    <h2></h2>
+    <p></p>
+    <button id="rematch">Tekrar oyna</button>
+    <button class="quiet" data-leave>Çık</button>
+  </dialog>
+  <div id="toast" role="alert" hidden></div>
+  <script type="module" src="client.js"></script>
+</body>
+</html>

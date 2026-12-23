@@ -1,0 +1,391 @@
+// Kart animasyonları. Her animasyon "soldaki saldırıyor" diye yazılır;
+// rakip oynadığında sahne aynalanır, ayrıca çizmek gerekmez.
+//
+// Yeni animasyon: ANIMATIONS içine bir fonksiyon ekle, cards.js'te karta `anim: 'adı'` yaz.
+// Fonksiyon, darbenin indiği anı (ms) döndürür; sayılar ve kaleler o anda güncellenir.
+//
+// Figürler burada çizilmez; `s.add('person', {...})` ile istenir. Aynı senaryoyu
+// view2d.js SVG ile, view3d.js üç boyutlu modellerle oynatır. Yeni figür ikisine de eklenmelidir.
+import { CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleTop } from './layout.js';
+
+const HOME = CASTLE_LEFT + CASTLE_WIDTH / 2; // kendi kalenin ortası
+const TARGET = 600 - HOME; // rakip kalenin ortası
+const GUARD_X = TARGET - 20;
+const RES_COLOR = { bricks: '#d9653f', weapons: '#9fb4c8', crystals: '#b48cff' };
+const TAU = Math.PI * 2;
+
+// ---- Zaman çizelgesi ve ortak hareketler ----
+function stage(view, mine, foeStats, meStats) {
+  const layer = view.addLayer(!mine);
+  const tweens = [];
+  const cleanups = [];
+  const foeSide = mine ? 'foe' : 'me';
+  const s = {
+    tint: mine ? '#2563a8' : '#b83a3a',
+    foeTint: mine ? '#b83a3a' : '#2563a8',
+    foeTop: castleTop(foeStats.castle),
+    meTop: castleTop(meStats.castle),
+    end: 0,
+    add: (kind, opts = {}) => layer.add(kind, opts),
+    at(start, dur, fn) {
+      tweens.push({ start, dur, fn, done: false });
+      s.end = Math.max(s.end, start + dur);
+    },
+    // z yalnızca 3B'de görünür: + izleyiciye yakın
+    put(el, x, y, { rot = 0, scale = 1, opacity = 1, z = 0 } = {}) {
+      el.place(x, y, rot, scale, scale, z);
+      el.opacity(opacity);
+    },
+    // Yürüyüş/koşu: her adımda hafif zıplar. x1 < x0 ise figür geri döner.
+    walk(el, start, dur, x0, x1, { y = GROUND, scale = 1.25, hop = 4, z = 0 } = {}) {
+      const steps = Math.abs(x1 - x0) / 26;
+      s.at(start, dur, (p) => {
+        const up = Math.abs(Math.sin(p * steps * Math.PI)) * hop;
+        el.place(x0 + (x1 - x0) * p, y - up, 0, x1 < x0 ? -scale : scale, scale, z);
+      });
+    },
+    // Kavisli atış: nesne uçuş yönüne döner, hedefe varınca kaybolur
+    shot(kind, start, dur, x0, y0, x1, y1, lift, spin = false, opts = {}) {
+      const el = s.add(kind, opts);
+      s.at(start, dur, (p) => {
+        const slope = (y1 - y0) - 4 * lift * (1 - 2 * p);
+        s.put(el, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - 4 * lift * p * (1 - p),
+          { rot: spin ? p * 540 : Math.atan2(slope, x1 - x0) * 360 / TAU });
+        if (p === 1) el.remove();
+      });
+    },
+    burst(x, y, start, colors, count = 12, reach = 32, dur = 500) {
+      for (let i = 0; i < count; i++) {
+        const el = s.add('dot', { r: 2 + Math.random() * 4, color: colors[i % colors.length] });
+        const a = Math.random() * TAU;
+        const d = reach * (0.4 + Math.random() * 0.6);
+        const depth = (Math.random() - 0.3) * reach;
+        s.at(start, dur, (p) => s.put(el, x + Math.cos(a) * d * p, y + Math.sin(a) * d * p + 18 * p * p, { opacity: 1 - p, z: depth * p }));
+      }
+    },
+    fade(el, start, dur = 250) {
+      s.at(start, dur, (p) => { el.opacity(1 - p); if (p === 1) el.remove(); });
+    },
+    arm(el, start, dur, angle) {
+      s.at(start, dur, (p) => el.arm(angle(p)));
+    },
+    flap(el, start, dur, speed = 5) {
+      s.at(start, dur, (p) => el.flap(Math.cos(p * dur / 1000 * speed * TAU) * 0.8 + 0.2));
+    },
+    shake(start, power = 5, dur = 450) {
+      s.at(start, dur, (p) => view.shake(foeSide, Math.sin(p * 40) * power * (1 - p)));
+      cleanups.push(() => view.shake(foeSide, 0));
+    },
+    flames(start, dur, spots) {
+      spots.forEach(([x, y, scale], i) => {
+        const el = s.add('flame');
+        s.at(start, dur, (p) => s.put(el, x, y, { scale: scale * Math.min(1, p * 6, (1 - p) * 5) * (1 + Math.sin(p * 50 + i * 2) * 0.12) }));
+      });
+    },
+    // Kaledeki muhafız vurulur, surdan aşağı düşer; bir süre sonra yenisi gelir
+    dropGuard(start) {
+      const el = s.add('person', { color: s.foeTint, gear: ['helmet'], flip: true });
+      const y0 = s.foeTop + 12;
+      const fall = 650;
+      s.at(start, fall, (p) => {
+        view.guard(foeSide, false);
+        s.put(el, GUARD_X - 60 * p, y0 + (GROUND - 4 - y0) * p * p, { rot: -90 - 360 * p + 90 * (1 - p) });
+      });
+      s.burst(GUARD_X - 60, GROUND, start + fall, ['#cbb98e', '#9c8a63'], 8, 20, 350);
+      s.fade(el, start + fall + 350);
+      cleanups.push(() => { view.guard(foeSide, true); });
+    },
+  };
+  let raf;
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    layer.remove();
+    cleanups.forEach((fn) => fn());
+  };
+  s.run = () => {
+    const began = performance.now();
+    const frame = (now) => {
+      const t = now - began;
+      for (const w of tweens) {
+        if (w.done || t < w.start) continue;
+        const p = Math.min(1, (t - w.start) / w.dur);
+        w.fn(p);
+        w.done = p === 1;
+      }
+      if (t < s.end) raf = requestAnimationFrame(frame);
+      else finish();
+    };
+    raf = requestAnimationFrame(frame);
+    return finish;
+  };
+  return s;
+}
+
+const home = (el, s, start, from) => { s.walk(el, start, 450, from, HOME + 40); s.fade(el, start + 300, 150); };
+
+function volley(s, gear, ammo, count) {
+  for (let i = 0; i < count; i++) {
+    const x = 215 + i * 28;
+    const el = s.add('person', { color: s.tint, gear });
+    s.walk(el, i * 60, 550, HOME + 40, x);
+    s.shot(ammo, 800 + i * 90, 600, x + 12, GROUND - 26, GUARD_X, s.foeTop - 10, 55);
+    home(el, s, 1500, x);
+  }
+  s.burst(GUARD_X, s.foeTop - 10, 1400, ['#fff', '#ffd54a'], 7, 18, 300);
+  s.dropGuard(1400);
+  return 1400;
+}
+
+function infantry(s, count) {
+  for (let i = 0; i < count; i++) {
+    const el = s.add('person', { color: s.tint, gear: ['helmet', 'sword'] });
+    const x = TARGET - 72 - (i % 4) * 22;
+    const t = i * 90;
+    const [y, z] = i > 3 ? [GROUND - 7, -16] : [GROUND, 0]; // arka sıra
+    s.walk(el, t, 1000, HOME + 40, x, { y, z });
+    s.at(1100 + t / 2, 600, (p) => s.put(el, x + Math.abs(Math.sin(p * 9)) * 12, y, { scale: 1.25, z }));
+    home(el, s, 1800, x);
+  }
+  for (let i = 0; i < 3; i++) s.burst(TARGET - 55, GROUND - 20 - i * 16, 1150 + i * 200, ['#fff', '#ffd54a', '#aaa'], 8, 26, 350);
+  s.shake(1200, 4, 600);
+  return 1300;
+}
+
+function wizard(s) {
+  const el = s.add('person', { color: '#5b49b5', gear: ['wizard'] });
+  s.at(0, 300, (p) => s.put(el, 228, GROUND, { scale: 1.35 * p }));
+  s.burst(228, GROUND - 25, 0, ['#d9ccff', '#8f74ff'], 10, 30, 400);
+  s.fade(el, 1900, 300);
+}
+
+function swirl(s, x, y, start, dur, colors, radius = 70) {
+  for (let i = 0; i < 16; i++) {
+    const el = s.add('star', { color: colors[i % colors.length] });
+    s.at(start, dur, (p) => {
+      const a = i / 16 * TAU + p * 7;
+      s.put(el, x + Math.cos(a) * radius * (1 - p * 0.4), y - p * 110 * (i % 4) / 3 + Math.sin(a) * 16,
+        { scale: 1.5 * Math.min(1, p * 5), rot: p * 360, opacity: Math.min(1, (1 - p) * 3), z: Math.sin(a) * radius - 60 });
+    });
+  }
+}
+
+function hammering(s, x, start, dur, flip = false) {
+  const g = s.add('person', { color: '#e08a2e', gear: ['hardHat', 'hammer'], flip });
+  s.at(start, 150, (p) => s.put(g, x, GROUND, { scale: 1.25 * p }));
+  s.arm(g, start, dur, (p) => Math.abs(Math.sin(p * dur / 1000 * 8)) * -75);
+  s.fade(g, start + dur, 200);
+}
+
+export const ANIMATIONS = {
+  archers: (s) => volley(s, ['hood', 'bow'], 'arrow', 3),
+  spears: (s) => volley(s, ['helmet'], 'spear', 3),
+  squad: (s) => infantry(s, 4),
+  charge: (s) => infantry(s, 8),
+
+  cavalry(s) {
+    for (let i = 0; i < 3; i++) {
+      const el = s.add('rider', { color: s.tint });
+      const x = TARGET - 90 - i * 48;
+      s.walk(el, i * 80, 850, HOME, x, { hop: 9, scale: 1.05 });
+      s.walk(el, 1250 + i * 60, 750, x, HOME, { hop: 9, scale: 1.05 });
+    }
+    s.burst(TARGET - 55, GROUND - 35, 900, ['#fff', '#ffd54a', '#bbb'], 14, 40);
+    s.shake(900);
+    return 900;
+  },
+
+  catapult(s) {
+    const x = 240;
+    const el = s.add('catapult');
+    s.at(0, 500, (p) => s.put(el, HOME + 50 + (x - HOME - 50) * p, GROUND, { scale: 1.2 }));
+    for (let i = 0; i < 3; i++) {
+      const t = 600 + i * 520;
+      s.arm(el, t, 450, (p) => (p < 0.25 ? p * 4 * 85 : 85 * (1 - (p - 0.25) / 0.75)));
+      s.at(t, 480, (p) => { el.load(p <= 0.25 || p === 1); });
+      const y = s.foeTop + 25 + i * 14;
+    s.shot('boulder', t + 110, 620, x, GROUND - 80, TARGET - 40, y, 75, true);
+      s.burst(TARGET - 40, y, t + 730, ['#6d747c', '#cbb98e', '#98a1aa'], 13, 45);
+      s.shake(t + 730, 6, 300);
+    }
+    s.fade(el, 2450);
+    return 1330;
+  },
+
+  sapper(s) {
+    const el = s.add('person', { color: s.tint, gear: ['hood', 'barrel'] });
+    s.walk(el, 0, 1000, HOME + 40, TARGET - 70, { hop: 3 });
+    s.fade(el, 1000, 120);
+    const keg = s.add('barrel');
+    s.at(1000, 450, (p) => { s.put(keg, TARGET - 66, GROUND + 6, { scale: 1.3 + Math.sin(p * 40) * 0.08 }); if (p === 1) keg.remove(); });
+    const blast = s.add('blast');
+    s.at(1450, 350, (p) => s.put(blast, TARGET - 50, GROUND - 25, { scale: 0.3 + p * 1.7, opacity: 1 - p }));
+    s.burst(TARGET - 50, GROUND - 25, 1450, ['#ff7a1a', '#ffe05a', '#555', '#8b98a6'], 30, 95, 850);
+    s.shake(1450, 10, 700);
+    s.dropGuard(1500);
+    return 1450;
+  },
+
+  arson(s) {
+    for (let i = 0; i < 3; i++) {
+      const x = 215 + i * 28;
+      const el = s.add('person', { color: '#40384a', gear: ['hood'] });
+      s.walk(el, i * 60, 500, HOME + 40, x);
+      s.shot('torch', 700 + i * 130, 550, x + 10, GROUND - 30, TARGET - 30 + i * 28, s.foeTop + 30, 60, true);
+      home(el, s, 1500, x);
+    }
+    s.flames(1250, 1300, [[TARGET - 34, s.foeTop + 40, 1.3], [TARGET, s.foeTop + 28, 1.7], [TARGET + 32, s.foeTop + 45, 1.2]]);
+    return 1350;
+  },
+
+  thief(s) {
+    const go = s.add('person', { color: '#40384a', gear: ['hood'] });
+    s.walk(go, 0, 950, HOME + 40, TARGET - 50, { hop: 3 });
+    s.fade(go, 950, 60);
+    const back = s.add('person', { color: '#40384a', gear: ['hood', 'sack'] });
+    s.walk(back, 1200, 1000, TARGET - 50, HOME + 30, { hop: 5 });
+    for (let i = 0; i < 6; i++) s.burst(TARGET - 70 - i * 48, GROUND - 25, 1300 + i * 140, ['#ffd54a', '#ffb52e'], 3, 15, 400);
+    return 1200;
+  },
+
+  giant(s) {
+    const el = s.add('giant');
+    s.walk(el, 0, 1300, HOME, TARGET - 105, { hop: 7, scale: 1.3 });
+    for (const t of [1350, 1850]) {
+      s.arm(el, t, 450, (p) => (p < 0.5 ? -50 * p * 2 : -50 + 130 * (p - 0.5) * 2));
+      s.burst(TARGET - 50, GROUND - 60, t + 430, ['#8b98a6', '#cbb98e', '#fff'], 18, 60);
+      s.shake(t + 430, 11, 420);
+    }
+    s.dropGuard(1800);
+    s.fade(el, 2400, 350);
+    return 1780;
+  },
+
+  dragon(s) {
+    const el = s.add('dragon');
+    const y = Math.max(70, s.foeTop - 30);
+    s.at(0, 1000, (p) => s.put(el, -80 + (TARGET - 100) * p, y - 40 + 40 * p + Math.sin(p * 12) * 5));
+    s.at(1000, 900, (p) => s.put(el, TARGET - 180, y + Math.sin(p * 10) * 4));
+    s.at(1900, 700, (p) => s.put(el, TARGET - 180 + 420 * p, y - 190 * p));
+    s.flap(el, 0, 2600, 3);
+    for (let i = 0; i < 36; i++) {
+      const puff = s.add('dot', { r: 6 + Math.random() * 6, color: ['#ff7a1a', '#ffb02e', '#ffe05a'][i % 3] });
+      const dy = Math.random() * 70;
+      s.at(1000 + i * 22, 380, (p) => s.put(puff, TARGET - 108 + 100 * p, y - 14 + (20 + dy) * p, { scale: 0.5 + p * 1.3, opacity: 1 - p * 0.8 }));
+    }
+    s.flames(1350, 1250, [[TARGET - 36, s.foeTop + 45, 1.5], [TARGET - 4, s.foeTop + 25, 2], [TARGET + 30, s.foeTop + 50, 1.5]]);
+    s.shake(1300, 4, 600);
+    s.dropGuard(1350);
+    return 1350;
+  },
+
+  // Kendi kalende iskele, vinç ve çekiç sallayan ustalar
+  build(s) {
+    const top = s.meTop;
+    const scaffold = s.add('scaffold', { top });
+    s.at(0, 300, (p) => s.put(scaffold, 0, 0, { opacity: p }));
+    const crane = s.add('crane', { top });
+    s.at(0, 300, (p) => s.put(crane, 0, 60 * (1 - p), { opacity: p }));
+    const block = s.add('block');
+    s.at(300, 1000, (p) => s.put(block, 160 - 58 * Math.max(0, p * 2 - 1), GROUND - 10 + (top - GROUND) * Math.min(1, p * 2)));
+    s.fade(block, 1300, 200);
+    hammering(s, 172, 200, 1700, true);
+    hammering(s, 12, 300, 1600);
+    for (let i = 0; i < 6; i++) s.burst(40 + Math.random() * 100, top + 15, 1200 + i * 110, ['#e6dcc4', '#c9b98f'], 5, 22, 400);
+    s.fade(scaffold, 2000, 350);
+    s.fade(crane, 2000, 350);
+    return 1300;
+  },
+
+  // Sur kartları: tuğlalar surun üstüne düşer
+  wall(s) {
+    const x = FENCE_LEFT + FENCE_WIDTH / 2;
+    hammering(s, x - 34, 0, 1500);
+    hammering(s, x + 36, 100, 1400, true);
+    for (let i = 0; i < 7; i++) {
+      const el = s.add('brick');
+      const y = GROUND - 12 - i * 11;
+      s.at(250 + i * 130, 280, (p) => s.put(el, x + (i % 2 ? 2 : -2), y - 90 * (1 - p * p), { opacity: Math.min(1, p * 4) }));
+      s.burst(x, y, 530 + i * 130, ['#e6dcc4'], 4, 16, 300);
+      s.fade(el, 1500, 200);
+    }
+    return 1200;
+  },
+
+  // Yeni usta / asker / büyücü kaleye katılır
+  recruit(s, card) {
+    const res = card.cost[0];
+    const [color, gear] = { bricks: ['#e08a2e', ['hardHat', 'hammer']], weapons: [s.tint, ['helmet', 'sword']], crystals: ['#5b49b5', ['wizard']] }[res];
+    const el = s.add('person', { color, gear });
+    s.walk(el, 0, 1100, 300, HOME + 50, { scale: 1.5 });
+    s.fade(el, 1100, 200);
+    s.burst(HOME, GROUND - 30, 1150, ['#ffd54a', '#fff', RES_COLOR[res]], 22, 65, 700);
+    return 1150;
+  },
+
+  // Büyücü kendi kalesine kaynak yağdırır
+  conjure(s, card) {
+    const color = RES_COLOR[card.effects[0].stat];
+    wizard(s);
+    swirl(s, HOME, GROUND - 30, 400, 1500, [color, '#fff', '#ffe27a'], 80);
+    for (let i = 0; i < 10; i++) {
+      const el = s.add('gem', { color });
+      const x = HOME - 55 + Math.random() * 110;
+      s.at(500 + i * 90, 600, (p) => s.put(el, x, s.meTop - 80 + (GROUND - s.meTop + 60) * p * p, { scale: 1.3, opacity: Math.min(1, (1 - p) * 4) }));
+    }
+    return 1300;
+  },
+
+  // Büyücü rakibin kaynağını yok eder
+  hex(s, card) {
+    const color = RES_COLOR[card.effects[0].stat];
+    wizard(s);
+    s.shot('orb', 500, 550, 243, GROUND - 56, TARGET, GROUND - 40, 35, false, { color });
+    s.burst(TARGET, GROUND - 40, 1050, [color, '#2b2140', '#fff'], 24, 75, 700);
+    swirl(s, TARGET, GROUND - 25, 1050, 1000, [color, '#2b2140'], 78);
+    return 1100;
+  },
+
+  phoenix(s) {
+    const el = s.add('phoenix');
+    s.at(0, 2200, (p) => {
+      const a = Math.PI + p * TAU * 1.5;
+      s.put(el, HOME + 20 + Math.cos(a) * 95, s.meTop + 40 + Math.sin(a) * 28 - p * 60, { scale: 1.2, opacity: Math.min(1, p * 6, (1 - p) * 5) });
+    });
+    s.flap(el, 0, 2200, 4);
+    swirl(s, HOME, GROUND - 20, 500, 1500, ['#ffb52e', '#ff6a1f', '#fff3b0'], 82);
+    return 1200;
+  },
+
+  curse(s) {
+    const cloud = s.add('cloud');
+    const y = Math.max(45, s.foeTop - 65);
+    wizard(s);
+    s.at(300, 600, (p) => s.put(cloud, TARGET, y, { scale: p, opacity: p }));
+    for (const [i, t] of [1000, 1300, 1600].entries()) {
+      const bolt = s.add('bolt');
+      s.at(t, 240, (p) => s.put(bolt, TARGET - 35 + i * 32, y + 14, { scale: 1.1, opacity: p < 1 ? 1 - p * 0.5 : 0 }));
+      s.burst(TARGET - 35 + i * 32, s.foeTop + 25, t + 60, ['#ffe27a', '#b48cff', '#fff'], 10, 35);
+    }
+    s.shake(1000, 7, 900);
+    s.dropGuard(1350);
+    swirl(s, HOME, GROUND - 25, 900, 1200, ['#ffe27a', '#b48cff'], 80);
+    s.fade(cloud, 2050, 400);
+    return 1300;
+  },
+};
+
+// Kartta `anim` yoksa etkisine bakıp uygun olanı seçer
+export function animationName(card) {
+  if (card.anim) return card.anim;
+  const [first] = card.effects;
+  if (first.attack || first.steal) return 'squad';
+  if (card.cost[0] === 'crystals') return first.who === 'enemy' ? 'hex' : 'conjure';
+  return first.stat === 'fence' ? 'wall' : 'build';
+}
+
+// before: hamleden önceki { me, foe } değerleri (ekran sahibine göre)
+export function playEffect(view, card, mine, before) {
+  const s = stage(view, mine, mine ? before.foe : before.me, mine ? before.me : before.foe);
+  const impact = ANIMATIONS[animationName(card)](s, card);
+  return { impact, end: s.end, stop: s.run() };
+}
