@@ -21,6 +21,12 @@
       </div>
       <button type="button" id="solo">Bilgisayara karşı oyna</button>
       <button type="button" id="create">Arkadaşınla oyna: oda kur</button>
+      <label class="check"><input type="checkbox" id="listed" checked> Odam listede görünsün</label>
+      <section id="rooms" hidden aria-labelledby="rooms-title">
+        <h2 id="rooms-title">Bekleyen odalar</h2>
+        <p id="no-rooms">Şu an bekleyen oda yok.</p>
+        <ul id="room-list"></ul>
+      </section>
       <div class="join">
         <label>Oda kodu <input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
         <button type="submit">Odaya katıl</button>
@@ -30,7 +36,7 @@
 
   <main id="waiting" hidden>
     <h1>Rakip bekleniyor</h1>
-    <p>Arkadaşın bu kodla odaya katılsın:</p>
+    <p id="waiting-text"></p>
     <p id="room-code"></p>
     <button id="share">Davet linkini paylaş</button>
     <button class="quiet" data-leave>Vazgeç</button>

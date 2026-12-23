@@ -4,7 +4,7 @@
 
 ## Nasıl oynanır
 - Tek başına oynamak için **Bilgisayara karşı oyna** de.
-- İki kişi için biri **Arkadaşınla oyna: oda kur** der, çıkan kodu veya davet linkini arkadaşına yollar.
+- İki kişi için biri **Arkadaşınla oyna: oda kur** der, arkadaşı **Bekleyen odalar** listesinden katılır. Kod veya davet linkiyle de katılınabilir; **Odam listede görünsün** işareti kaldırılırsa yalnızca bu yolla girilir.
 - Sırası gelen bir karta dokunur, kartın üstünde çıkan **Oyna** ya da **At** düğmesine basar. Yerine yeni kart gelir.
 - Usta tuğla, asker silah, büyücü kristal üretir. Üretim her sıra başında gelir.
 - Saldırı önce suru, sonra kaleyi yıkar.
