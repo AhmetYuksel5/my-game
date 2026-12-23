@@ -19,6 +19,7 @@ let ws;
 let state = null;
 let selected = null;
 let retry = 0;
+let queued = null; // bağlantı kurulmadan istenen oda işlemi
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
 let lastMoves = null; // ekranda gösterilen son hamle
 let effect = null; // oynayan kart animasyonu
@@ -27,11 +28,11 @@ let turnTimer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let toastTimer;
 
-function toast(text) {
+function toast(text, ms = 3500) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3500);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
 }
 
 function show(screen) {
@@ -51,6 +52,10 @@ function connect() {
     retry = 0;
     const s = session.get();
     send(s ? { t: 'resume', ...s } : { t: 'lobby' });
+    if (!queued) return;
+    send(queued);
+    queued = null;
+    $('toast').hidden = true;
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -293,7 +298,11 @@ async function setView(name, remember = true) {
 function enter(msg) {
   if (!$('name').reportValidity()) return;
   localStorage.setItem('name', $('name').value);
-  send({ ...msg, name: $('name').value });
+  const request = { ...msg, name: $('name').value };
+  if (ws.readyState === WebSocket.OPEN) return send(request);
+  // Uyuyan sunucunun açılması birkaç saniye sürebilir; son istek bağlanınca gönderilir
+  queued = request;
+  toast('Sunucuya bağlanıyor, hazır olunca başlayacak…', 60_000);
 }
 
 $('solo').onclick = () => enter({ t: 'solo' });
