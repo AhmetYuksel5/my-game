@@ -1,10 +1,11 @@
 # Ajanlar için proje kuralları
 
-Kale Kapışması: iki kişilik, online, sıra tabanlı kart oyunu. Node.js sunucu + sade HTML/CSS/JS. Derleme adımı yoktur.
+Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı kart oyunu. Node.js sunucu + sade HTML/CSS/JS. Derleme adımı yoktur.
 
 ## Dosyalar
 - `public/cards.js`: kart ve kaynak tanımları. Sunucu ve tarayıcı ortak kullanır. Yeni kart buraya eklenir.
 - `server/game.js`: oyun kuralları. Ağ ve ekran kodu buraya girmez.
+- `server/bot.js`: bilgisayar oyuncusunun hamle seçimi. Yalnızca kendi elini ve görünen değerleri kullanır.
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.

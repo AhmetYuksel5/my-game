@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS, STATS, describe } from '../public/cards.js';
 import { ANIMATIONS, animationName } from '../public/effects.js';
+import { chooseMove } from '../server/bot.js';
 import { act, canPlay, createGame, HAND_SIZE, viewFor } from '../server/game.js';
 
 // Oyuncunun ilk kartını istenen kart yapar ve bol kaynak verir
@@ -83,4 +84,32 @@ test('rastgele oynanan oyunlar biter ve hiç kart kaybolmaz', () => {
       assert.ok(game.moves < 5000, 'oyun bitmiyor');
     }
   }
+});
+
+test('bilgisayar kazandıran kartı oynar, kural dışına çıkmaz', () => {
+  const { game } = setup('lagimci', {}, { castle: 10 });
+  const [me, foe] = game.players;
+  assert.deepEqual(chooseMove(me.hand, me.stats, foe.stats), { action: 'play', card: me.hand[0].id });
+  Object.assign(me.stats, { bricks: 0, weapons: 0, crystals: 0 });
+  assert.equal(chooseMove(me.hand, me.stats, foe.stats).action, 'discard');
+});
+
+test('bilgisayar, eline geleni oynayan rakibi çoğunlukla yener', () => {
+  let wins = 0;
+  for (let i = 0; i < 300; i++) {
+    const game = createGame({ starter: i % 2 });
+    while (game.winner === null) {
+      const p = game.players[game.turn];
+      let move;
+      if (game.turn === 0) move = chooseMove(p.hand, p.stats, game.players[1].stats);
+      else {
+        const card = p.hand.find((c) => canPlay(p.stats, c.key));
+        move = { action: card ? 'play' : 'discard', card: (card ?? p.hand[0]).id };
+      }
+      act(game, game.turn, move.action, move.card);
+      assert.ok(game.moves < 5000, 'oyun bitmiyor');
+    }
+    wins += game.winner === 0;
+  }
+  assert.ok(wins > 195, `${wins}/300`);
 });

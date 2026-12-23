@@ -247,6 +247,7 @@ function enter(msg) {
   send({ ...msg, name: $('name').value });
 }
 
+$('solo').onclick = () => enter({ t: 'solo' });
 $('create').onclick = () => enter({ t: 'create' });
 $('lobby-form').onsubmit = (e) => {
   e.preventDefault();
@@ -294,6 +295,7 @@ if (!session.get()) show('lobby');
 const wanted = settings.view;
 await setView('2d', false);
 if (!SERVER && location.hostname.endsWith('.github.io')) {
+  $('solo').disabled = true;
   $('create').disabled = true;
   $('lobby-form').querySelector('[type=submit]').disabled = true;
   $('no-server').hidden = false;
