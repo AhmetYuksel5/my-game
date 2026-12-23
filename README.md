@@ -13,6 +13,9 @@
 ## Görünüm
 Sağ üstteki duraklat düğmesinden **2B Klasik / 3B** görünüm ve 10 simge setinden biri seçilir. Telefonu çevirince ekran yatay veya dikey düzene kendiliğinden geçer.
 
+## Ses
+Efekt ve müzik yüksekliği duraklat menüsünden ayarlanır. Savaş alanındaki hoparlör düğmesi hepsini susturur.
+
 ## Bilgisayarında çalıştırma
 [Node.js](https://nodejs.org) 20 veya üstü gerekir.
 
@@ -26,4 +29,5 @@ npm run dev
 ## Belgeler
 - [Arkadaşlar için başlangıç rehberi (Antigravity)](docs/BASLANGIC.md)
 - [Yayınlama (GitHub Pages + Google Cloud)](docs/YAYINLAMA.md)
+- [Sesler: kaynak ve üretim](docs/SESLER.md)
 - [Yapay zekâ ajanları için kurallar](AGENTS.md)

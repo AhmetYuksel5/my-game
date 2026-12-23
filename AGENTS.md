@@ -11,6 +11,7 @@ Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanl
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
 - `public/view2d.js`, `public/view3d.js`: aynı savaş alanının 2B (SVG) ve 3B (three.js) çizimi. İkisi aynı arayüzü sunar; yeni figür ikisine de eklenir.
 - `public/effects.js`: kart animasyonları. Kart `anim` alanıyla seçer; animasyonlar hep soldan sağa yazılır, rakip için aynalanır.
+- `public/sound.js`: ses motoru ve her animasyonun ses zamanları (`CUES`, `IMPACT`). Yeni animasyona ses de eklenir; test denetler. Sesler `public/sounds/` içinde, `tools/make-sounds.py` ile üretilir (`docs/SESLER.md`).
 - `public/config.js`: GitHub Pages'in bağlanacağı sunucu adresi. `tools/yayinla.sh`: Cloud Run kurulumu.
 - `public/icons/`: simge setleri; adları `public/settings.js` içinde. Denetim: `node tools/check-icons.js <klasör>`
 

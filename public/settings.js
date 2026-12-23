@@ -18,9 +18,17 @@ const saved = (key, options, fallback) => {
   return options.includes(value) ? value : fallback;
 };
 
+const level = (key, fallback) => { // 0-100
+  const value = localStorage.getItem(key);
+  return value !== null && value >= 0 && value <= 100 ? Number(value) : fallback;
+};
+
 export const settings = {
   view: saved('view', ['2d', '3d'], '2d'),
   icons: saved('icons', Object.keys(ICON_SETS), '03-karinca'),
+  effectsVolume: level('effectsVolume', 80),
+  musicVolume: level('musicVolume', 40),
+  muted: localStorage.getItem('muted') === 'true',
 };
 
 export function saveSetting(key, value) {
