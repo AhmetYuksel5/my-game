@@ -41,6 +41,11 @@ function toast(text, ms = 3500) {
 function show(screen) {
   for (const id of ['lobby', 'waiting', 'game']) $(id).hidden = id !== screen;
   setMusic(screen === 'game');
+  // Oda listesi giriş ekranında da, kendi odanda rakip beklerken de görünür
+  if (screen === 'lobby') document.querySelector('.join').before($('rooms'));
+  if (screen === 'waiting') $('waiting').querySelector('[data-leave]').before($('rooms'));
+  $('rooms-title').textContent = screen === 'waiting' ? 'Diğer açık odalar' : 'Bekleyen odalar';
+  watchRooms(screen === 'waiting');
   if (screen !== 'game') for (const id of ['result', 'menu']) $(id).close();
 }
 
@@ -49,8 +54,33 @@ function send(msg) {
   else toast('Bağlantı kuruluyor, birazdan tekrar dene.');
 }
 
+const socketUrl = () => `${(SERVER || location.origin).replace(/^http/, 'ws')}/ws`;
+
+// Sunucu listeyi yalnızca odası olmayan bağlantılara yollar; beklerken bunun için ikinci bağlantı açılır
+let watcher = null;
+function watchRooms(on) {
+  if (on === !!watcher) return;
+  if (!on) {
+    const old = watcher;
+    watcher = null;
+    return old.close();
+  }
+  const socket = new WebSocket(socketUrl());
+  watcher = socket;
+  socket.onopen = () => socket.send(JSON.stringify({ t: 'lobby' }));
+  socket.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.t === 'rooms' && watcher === socket) renderRooms(msg.rooms);
+  };
+  socket.onclose = () => setTimeout(() => {
+    if (watcher !== socket) return; // bekleme bitti
+    watcher = null;
+    watchRooms(true);
+  }, 3000);
+}
+
 function connect() {
-  ws = new WebSocket(`${(SERVER || location.origin).replace(/^http/, 'ws')}/ws`);
+  ws = new WebSocket(socketUrl());
   ws.onopen = () => {
     retry = 0;
     sentMove = null;
@@ -124,9 +154,11 @@ function toLobby() {
   if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
 }
 
-function renderRooms(rooms) {
+function renderRooms(all) {
+  const rooms = all.filter((r) => r.code !== state?.code); // kendi odan listede çıkmaz
   $('rooms').hidden = false;
   $('no-rooms').hidden = rooms.length > 0;
+  $('no-rooms').textContent = state ? 'Şu an başka bekleyen oda yok.' : 'Şu an bekleyen oda yok.';
   $('room-list').replaceChildren(...rooms.map(({ code, name }) => {
     const li = document.createElement('li');
     const who = document.createElement('span');
