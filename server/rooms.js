@@ -1,0 +1,132 @@
+// Odalar: iki oyuncuyu bir oyunda buluşturur ve bağlantı kopmalarını yönetir.
+// Odalar bellekte tutulur; sunucu yeniden başlarsa süren oyunlar silinir.
+import { randomInt, randomUUID } from 'node:crypto';
+import { act, createGame, RuleError, viewFor } from './game.js';
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // karışan 0/O ve 1/I yok
+const MAX_ROOMS = 200;
+const EMPTY_ROOM_MS = 10 * 60_000;
+
+const rooms = new Map();
+
+const send = (ws, msg) => { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); };
+const cleanName = (name) => String(name ?? '').trim().slice(0, 16) || 'Oyuncu';
+
+function newCode() {
+  let code;
+  do code = Array.from({ length: 5 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
+  while (rooms.has(code));
+  return code;
+}
+
+function broadcast(room) {
+  room.players.forEach((p, seat) => {
+    const foe = room.players[1 - seat];
+    send(p.ws, {
+      t: 'state',
+      code: room.code,
+      token: p.token,
+      name: p.name,
+      foe: foe && { name: foe.name, online: !!foe.ws, rematch: foe.rematch },
+      rematch: p.rematch,
+      game: room.game && viewFor(room.game, seat),
+    });
+  });
+}
+
+function seatPlayer(room, ws, name) {
+  const player = { token: randomUUID(), name: cleanName(name), ws, rematch: false };
+  room.players.push(player);
+  ws.session = { room, player };
+}
+
+function leave(ws) {
+  if (!ws.session) return;
+  const { room, player } = ws.session;
+  ws.session = null;
+  rooms.delete(room.code);
+  for (const p of room.players) {
+    if (p === player || !p.ws) continue;
+    p.ws.session = null;
+    send(p.ws, { t: 'closed', message: `${player.name} oyundan ayrıldı.` });
+  }
+}
+
+const handlers = {
+  create(ws, msg) {
+    if (rooms.size >= MAX_ROOMS) throw new RuleError('Sunucu dolu, biraz sonra tekrar dene.');
+    leave(ws);
+    const room = { code: newCode(), players: [], game: null, starter: randomInt(2), emptySince: null };
+    rooms.set(room.code, room);
+    seatPlayer(room, ws, msg.name);
+    broadcast(room);
+  },
+  join(ws, msg) {
+    const room = rooms.get(String(msg.code ?? '').trim().toUpperCase());
+    if (!room) throw new RuleError('Bu kodla bir oda bulunamadı.');
+    if (ws.session?.room === room) throw new RuleError('Zaten bu odadasın.');
+    if (room.players.length > 1) throw new RuleError('Bu oda dolu.');
+    leave(ws);
+    seatPlayer(room, ws, msg.name);
+    room.game = createGame({ starter: room.starter });
+    broadcast(room);
+  },
+  // Sayfa yenilenince veya internet kopunca aynı koltuğa geri dönmek için
+  resume(ws, msg) {
+    const room = rooms.get(msg.code);
+    const player = room?.players.find((p) => p.token === msg.token);
+    if (!player) return send(ws, { t: 'closed', message: 'Önceki oyun artık açık değil.' });
+    if (player.ws && player.ws !== ws) {
+      player.ws.session = null;
+      player.ws.close(4000, 'replaced');
+    }
+    player.ws = ws;
+    ws.session = { room, player };
+    room.emptySince = null;
+    broadcast(room);
+  },
+  move(ws, msg) {
+    const { room, player } = ws.session ?? {};
+    if (!room?.game) throw new RuleError('Oyun henüz başlamadı.');
+    act(room.game, room.players.indexOf(player), msg.action, msg.card);
+    broadcast(room);
+  },
+  rematch(ws) {
+    const { room, player } = ws.session ?? {};
+    if (!room?.game || room.game.winner === null) throw new RuleError('Oyun henüz bitmedi.');
+    player.rematch = true;
+    if (room.players.every((p) => p.rematch)) {
+      room.starter = 1 - room.starter;
+      room.game = createGame({ starter: room.starter });
+      for (const p of room.players) p.rematch = false;
+    }
+    broadcast(room);
+  },
+  leave,
+};
+
+export function onMessage(ws, raw) {
+  let msg;
+  try { msg = JSON.parse(raw); } catch { return; }
+  if (!msg || !Object.hasOwn(handlers, msg.t)) return;
+  try {
+    handlers[msg.t](ws, msg);
+  } catch (err) {
+    if (!(err instanceof RuleError)) console.error(err);
+    send(ws, { t: 'error', message: err instanceof RuleError ? err.message : 'Bir hata oluştu.' });
+  }
+}
+
+export function onClose(ws) {
+  if (!ws.session) return;
+  const { room, player } = ws.session;
+  player.ws = null;
+  if (room.players.every((p) => !p.ws)) room.emptySince = Date.now();
+  broadcast(room);
+}
+
+export function sweepRooms(now = Date.now()) {
+  for (const room of rooms.values()) {
+    if (room.emptySince && now - room.emptySince > EMPTY_ROOM_MS) rooms.delete(room.code);
+  }
+}
