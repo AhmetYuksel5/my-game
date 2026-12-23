@@ -159,19 +159,29 @@ const affordable = (key) => {
   return state.game.me.stats[res] >= amount;
 };
 
+// Yalnızca değişen kart yeniden kurulur. Her hamlede bütün eli baştan çizmek
+// bazı telefonlarda kartların bir bölümünün ekrana gelmemesine yol açıyordu.
 function renderHand() {
   const { me, myTurn } = state.game;
+  const hand = $('hand');
   cancelHold();
-  $('hand').classList.toggle('waiting', !myTurn);
-  $('hand').replaceChildren(...me.hand.map((c) => {
-    const slot = document.createElement('div');
-    slot.className = 'slot';
-    const el = cardEl(c.key, 'button');
-    el.classList.toggle('poor', myTurn && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
-    listenCard(el, c);
-    slot.append(el);
-    return slot;
-  }));
+  hand.classList.toggle('waiting', !myTurn);
+  me.hand.forEach((c, i) => {
+    const id = `${c.id}-${c.key}-${settings.icons}`;
+    let slot = hand.children[i];
+    if (slot?.dataset.card !== id) {
+      const fresh = document.createElement('div');
+      fresh.className = 'slot';
+      fresh.dataset.card = id;
+      const el = cardEl(c.key, 'button');
+      listenCard(el, c);
+      fresh.append(el);
+      if (slot) slot.replaceWith(fresh);
+      else hand.append(fresh);
+      slot = fresh;
+    }
+    slot.firstChild.classList.toggle('poor', myTurn && !affordable(c.key)); // sıra rakipteyken hiçbir kart soluk durmaz
+  });
 }
 
 function move(action, card) {
