@@ -36,6 +36,22 @@ export const THEMES = {
       },
     },
   },
+  hamamcan3d: {
+    name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#36190d', shade: 0.16 }, solid: { geo: 'smooth', pbr: true },
+    me: { main: '#2c6fb8', wall: '#f6f2e9', dark: '#dfd7c8' }, foe: { main: '#cc3d32', wall: '#f6f2e9', dark: '#dfd7c8' },
+    land: { sky: ['#9ed0e4', '#f7e7c8'], hill: '#b9c68b', grass: '#819f56', tree: '#446e3c', tree2: '#5d8a4b', trunk: '#53764f', path: '#b4afa4' },
+    css: { ink: '#36190d', paper: '#fbf1df', surface: '#fffcf5', bricks: '#b54a28', weapons: '#4e5f2b', crystals: '#1c7685', stone: '#575b62', mine: '#2362a6', theirs: '#bf362b', segment: '#e5d4b7', edge: '#b89a76', radius: '14px' },
+    anims: { dev: 'rocket', ankakusu: 'diva' },
+    words: {
+      win: 'Yiğidim, buraları aydınlattın!', lose: 'Duktur yok mu duktuuur?', quips: HAMAMCAN_QUIPS,
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
+      cards: {
+        siper: 'Kum Torbası', temel: 'Bol Harç', barikat: 'Diva Bariyeri', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Terlik Topu', tassur: 'Tuğla Duvar', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
+        okcu: 'Terlikçi', mizrakci: 'Süpürgeci', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Ampulüm Lülülü', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Aydınlat Hele!',
+        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Terlik Reçetesi', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Kopuk Terlik', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
+      },
+    },
+  },
   sovalye: {
     name: 'Şövalye', kind: 'knight', style: { line: 0, shade: 0.2 }, solid: { geo: 'low' }, me: blue, foe: red,
     land: { sky: ['#8fc7e8', '#e3f1f4'], hill: '#9cc48a', grass: '#7fb35a', tree: '#4c8a57', tree2: '#5f9e62', trunk: '#7a5230', path: '#cdb283' },
