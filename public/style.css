@@ -22,6 +22,7 @@ input { width: 100%; border: 2px solid var(--edge); background: var(--surface); 
   background: var(--paper); border-radius: 18px; padding: 24px; text-align: center;
 }
 h1 { margin: 0; font-size: 1.8rem; }
+.logo { display: block; margin: -12px auto 0; }
 form { display: grid; gap: 14px; text-align: left; }
 .join { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; border-top: 1px solid var(--edge); padding-top: 14px; }
 #lobby { margin-bottom: 8vh; }

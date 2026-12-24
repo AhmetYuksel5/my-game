@@ -177,10 +177,11 @@ function renderRooms(all) {
 
 function cardEl(key, tag = 'div') {
   const card = CARDS[key];
+  const words = THEMES[settings.theme].words ?? {};
   const [res, amount] = card.cost;
   const el = document.createElement(tag);
   el.className = `card ${res}`;
-  for (const [cls, content] of [['title', card.name], ['art', iconEl('card', key)], ['text', describe(card)]]) {
+  for (const [cls, content] of [['title', words.cards?.[key] ?? card.name], ['art', iconEl('card', key)], ['text', describe(card, words.stats)]]) {
     const part = document.createElement('span');
     part.className = cls;
     part.append(content);
@@ -195,12 +196,14 @@ function cardEl(key, tag = 'div') {
 
 function renderStats(id, stats) {
   const old = shown[id];
+  const names = THEMES[settings.theme].words?.stats ?? {};
   $(id).replaceChildren(...Object.entries(STATS).map(([key, s]) => {
+    const name = names[key] ?? s.name;
     const diff = old ? stats[key] - old[key] : 0;
     const row = document.createElement('div');
     row.className = `${key} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
-    row.title = s.name;
-    row.innerHTML = `<dt aria-label="${s.name}"><span>${s.name}</span></dt><dd>${stats[key]}</dd>`;
+    row.title = name;
+    row.innerHTML = `<dt aria-label="${name}"><span>${name}</span></dt><dd>${stats[key]}</dd>`;
     row.firstChild.prepend(iconEl('stat', key));
     return row;
   }));
@@ -444,7 +447,7 @@ $('lobby-form').onsubmit = (e) => {
 $('share').onclick = async () => {
   const url = `${location.origin}${location.pathname}?oda=${state.code}`;
   try {
-    if (navigator.share) await navigator.share({ title: 'Kale Kapışması', text: 'Gel kapışalım!', url });
+    if (navigator.share) await navigator.share({ title: 'Hamamcan Tower', text: 'Gel kapışalım!', url });
     else { await navigator.clipboard.writeText(url); toast('Davet linki kopyalandı.'); }
   } catch (err) {
     if (err.name !== 'AbortError') toast(url);
