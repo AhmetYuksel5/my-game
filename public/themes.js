@@ -8,9 +8,12 @@
 //   solid : 3B çizim dili (view3d.js)  geo smooth | low | voxel, shine parlak metal
 //   me/foe: takım renkleri { main, wall, dark }
 //   land  : gökyüzü, tepe, çimen, ağaç
-//   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları; kurallar değişmez
+//   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları, konuşma balonları (quips); kurallar değişmez
+//   anims : (isteğe bağlı) kartın bu temadaki animasyonu
 //   css   : style.css değişkenleri; yazılmayanlar varsayılan değerini korur
 // Simgeler public/icons/<tema>/ içindedir.
+
+import { HAMAMCAN_QUIPS } from './quips.js';
 
 const blue = { main: '#2f63b0', wall: '#bcc7d6', dark: '#8d99ae' };
 const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
@@ -18,16 +21,18 @@ const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
 export const THEMES = {
   hamamcan: {
     name: 'Hamamcan', kind: 'roach', style: { line: 1.8, ink: '#3b1d10', shade: 0.12 }, solid: { geo: 'smooth' },
-    me: { main: '#2f7fd0', wall: '#fbf3e4', dark: '#ecdcc2' }, foe: { main: '#e2473a', wall: '#fbf3e4', dark: '#ecdcc2' },
-    land: { sky: ['#ffc48a', '#fff3dc'], hill: '#f3cfa4', grass: '#56b5ab', tiled: true, tree: '#ff9db4', tree2: '#d8f4fa', trunk: '#8a94a0', path: '#f6efe2' },
-    css: { ink: '#3b1d10', paper: '#fff4e0', bricks: '#c9486a', weapons: '#c2571f', crystals: '#22809c', stone: '#6b5344', mine: '#2368b0', theirs: '#c93a2e', segment: '#f3dcb8', edge: '#c9a27a', radius: '14px' },
+    me: { main: '#2f7fd0', wall: '#fbfaf5', dark: '#e6e2d8' }, foe: { main: '#e2473a', wall: '#fbfaf5', dark: '#e6e2d8' },
+    land: { sky: ['#a9dcee', '#fff3d6'], hill: '#c9d39a', grass: '#93b065', tree: '#4f7d46', tree2: '#6a9a58', trunk: '#5f8a5a', path: '#b9b6ad' },
+    css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#b9502f', weapons: '#5b6b2f', crystals: '#1f7f8c', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
+    // Bu temada bazı kartların animasyonu farklıdır
+    anims: { dev: 'rocket', ankakusu: 'diva' },
     words: {
-      win: 'Hamamın yeni ağası sensin!', lose: 'Duktur yok mu duktur?',
-      stats: { builders: 'Tellak', bricks: 'Sabun', soldiers: 'Böcek', weapons: 'Terlik', mages: 'Falcı', crystals: 'Köpük', castle: 'Hamam', fence: 'Fayans' },
+      win: 'Yiğidim, buraları aydınlattın!', lose: 'Duktur yok mu duktuuur?', quips: HAMAMCAN_QUIPS,
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
       cards: {
-        siper: 'Peştemal', temel: 'Göbek Taşı', barikat: 'Takunya', devsirme: 'Fayans Sök', burc: 'Kubbe', cirak: 'Tellak Çırağı', mancinik: 'Sabun Topu', tassur: 'Fayans Duvar', ickale: 'Mahalle Hamamı', saray: 'Saray Hamamı',
-        okcu: 'Terlikçi', mizrakci: 'Fırçacı', akinci: 'Ördek Süvari', boluk: 'Böcek Bölüğü', acemi: 'Acemi Böcek', hucum: 'Hücuum!', kundakci: 'Kolonyacı', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Dev Tellak',
-        tasbuyusu: 'Sabun Yağmuru', demirbuyusu: 'Terlik Yağmuru', kristalbuyusu: 'Köpüklü Kurna', toz: 'Eriyen Sabun', pas: 'Kopuk Terlik', karanlik: 'Sular Kesik', kahin: 'Kahve Falı', ejderha: 'Uçan Böcek', ankakusu: 'Martı Abi', lanet: 'Böcek İlacı',
+        siper: 'Kum Torbası', temel: 'Bol Harç', barikat: 'Diva Bariyeri', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Terlik Topu', tassur: 'Tuğla Duvar', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
+        okcu: 'Terlikçi', mizrakci: 'Süpürgeci', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Ampulüm Lülülü', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Aydınlat Hele!',
+        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Terlik Reçetesi', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Kopuk Terlik', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -97,6 +102,9 @@ const DEFAULTS = {
   mine: '#2563a8', theirs: '#b83a3a', name1: '', name2: '', bricks: '#a8452f', weapons: '#39743c', crystals: '#4a4fa8', stone: '#56606e',
   poor: '#c9c6bd', veil: '#c9c6bd8c', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
+
+// Kartın temadaki hali: aynı kural, gerekirse başka animasyon
+export const themedCard = (card, key, theme) => (theme.anims?.[key] ? { ...card, anim: theme.anims[key] } : card);
 
 export function applyTheme(id) {
   const { css, land } = THEMES[id];

@@ -7,7 +7,6 @@ export const DEFS = `
   <pattern id="ov-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 1h5" stroke="#1d1611" stroke-width="1" opacity=".42"/></pattern>
   <pattern id="ov-scribble" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)"><path d="M0 2q3.5 2 7 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/></pattern>
   <linearGradient id="ov-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".38" stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset=".62" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
-  <pattern id="ov-tile" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M22 0l22 11-22 11L0 11z" fill="#fff" opacity=".22"/><path d="M0 0l44 22M44 0L0 22" stroke="#fff" stroke-width="1" opacity=".5"/></pattern>
   <radialGradient id="ov-glass" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>`;
 
 const SKIN = '#f0c9a0';
@@ -114,20 +113,26 @@ export function createArt(theme) {
       knight: () => shape('M-7-29a7 7 0 0 1 14 0h3v2.5H-7z', '#ffc928'),
       ottoman: () => shape('M-5-32l1-8h8l1 8z', '#d1432f') + shape('M-7-30q7-4 14 0v2q-7 2-14 0z', '#f7f4ea'),
       ant: () => shape('M-9-32a10 9 0 0 1 20 0h3v3H-9z', '#ffc928'),
-      roach: () => shape('M-7-38q0-10 8.5-10t8.5 10q-8 3-17 0z', '#8fdcf2') + dot(-1.5, -42.5, 1.3, '#ffffff') + dot(4, -44, 1.3, '#ffffff'), // bone
+      roach: () => shape('M-7-38q0-10 8.5-10t8.5 10q-8 3-17 0z', '#ffc928') + shape('M-8.5-38.5q10 3 20 0v2.4q-10 3-20 0z', '#ffc928'), // baret
     },
     wizard: {
       knight: () => shape('M-9-31h18L1-51z', '#5b3fb0') + shape('M-4-25q4 14 8 0z', '#eeeeee'),
       ottoman: () => shape('M-9-31h18L2-51z', '#2453b8') + shape('M-9-32h18v3H-9z', '#d1432f') + shape('M-4-26q4 15 8 0z', '#f7f4ea'),
       ant: () => shape('M-10-33h22L3-54z', '#5fae3a') + dot(2, -40, 2, GOLD),
-      roach: () => shape('M-7-38q-3-9 4-11 5-2 9 0 7 2 4 11-8 3-17 0z', '#ffffff') + dot(1.5, -42, 2, '#8d5fd6'),
+      roach: () => shape('M-7-23l-1.5 17h6l2-17zM7-23l1.5 17h-6l-1-17z', '#ffffff') + shape('M-6.5-39h16v2.5h-16z', '#ffffff') + dot(1.5, -40, 3, '#dfe8ef'), // Duktur: önlük, alın aynası
     },
   };
   const TOOLS = {
     bow: () => (kind === 'roach' ? line('M5-20l6-5', hand, 2.6) + slipper(13, -29, -30) : line('M9-30L4-19l5 11', '#ffffff', 0.8) + line('M9-31q12 12 0 24', WOOD, 2.6) + line('M1-19h8', hand, 2.6)),
     sword: () => (kind === 'roach' ? line('M5-18l5 0', hand, 2.6) + slipper(15, -24, -60) : line('M5-18l5 1', hand, 2.6) + shape('M9-18l9-15 3 1-8 16z', STEEL) + line('M8-20l6 5', GOLD, 2)),
     hammer: () => `<g data-arm transform="translate(4 -19)">${line('M0 0l11-3', hand, 2.6)}${line('M9 2l4-13', WOOD, 2.6)}${shape('M7-18h13v8H7z', '#7d8894')}</g>`,
-    wizard: () => line('M12 0v-37', WOOD, 2.4) + ball(12, -41, 4.5, '#ffe27a'),
+    wizard: () => (kind === 'roach'
+      ? line('M13 0v-42h-4', '#8a94a0', 1.6) + shape('M5-40h7v10q-3.5 4-7 0z', '#7fd3f0') // serum askısı
+      : line('M12 0v-37', WOOD, 2.4) + ball(12, -41, 4.5, '#ffe27a')),
+    // Omuzda roketatar
+    launcher: () => shape('M-17-25h32v7h-32z', '#5c6b34') + shape('M15-27h4v11h-4z', '#4b5631') + line('M4-18v6', '#4b5631', 2.4),
+    // Diva: taç, tüylü şal, gözlük
+    diva: () => shape('M-5-40l-2-9 5 4 4-7 4 7 5-4-2 9z', GOLD) + ball(-6, -21, 3.4, '#ff9fcb') + ball(-1, -19, 3.4, '#ff9fcb') + ball(4, -19, 3.4, '#ff9fcb') + ball(9, -21, 3.4, '#ff9fcb') + flat('M-8-34h7.5v5h-7.5zM3-34h7.5v5H3z', '#3a1460') + line('M-1-32h4', '#3a1460', 1),
     sack: () => shape('M-6-12q-17 0-14-14 4-8 10-5 9 4 4 19z', '#b98a52') + dot(-13, -22, 2.6, GOLD),
     barrel: () => keg(9, -17),
   };
@@ -143,9 +148,9 @@ export function createArt(theme) {
     ottoman: (c) => shape('M-6-4h5v4h-6zM1-4h5l2 4H1z', '#8a3a24') + shape('M-5-24H5l4 20H-9z', c) + shape('M-7-15H7l.8 4H-7.8z', '#f7f4ea') + ball(0, -28.5, 5.5, SKIN),
     ant: (c) => line('M-6-9l-4 8M2-9l4 8M-1-9v8', '#3a2118', 1.8) + ball(-9, -13, 7.5, c, 5.5) + ball(0, -16, 5, c, 6)
       + line('M-2-36q-3-7-8-6M5-36q2-6 7-5', '#3a2118', 1.4) + ball(1, -28, 9, c),
-    // Hamamcan: baştan ve sırttan sarkan kanatlar, boğumlu göbek, belde takım renginde peştemal
-    roach: (c) => shape('M-3-22q-11 6-8 20 8 0 11-12z', WINGS) + line('M-3-7l-2 6M4-7l2 6', LIMB, 2.2) + ball(0, -14, 6.5, '#d9a673', 8.5) + (style.pixel ? '' : line('M-5-18h10', '#8a5a38', 0.6)) + line('M-5-16l-6 5 1 4', LIMB, 1.6)
-      + shape('M-7.5-12h15l1 9h-17z', c) + flat('M-7.8-8.5H8v2H-8z', '#ffffff')
+    // Hamamcan: baştan ve sırttan sarkan kanatlar, beyaz atlet, takım renginde çizgili pijama
+    roach: (c) => shape('M-3-22q-11 6-8 20 8 0 11-12z', WINGS) + line('M-3-7l-2 6M4-7l2 6', LIMB, 2.2) + ball(0, -14, 6.5, '#d9a673', 8.5) + shape('M-6-21h3.5q2.5 5 5 0H6l1.5 11h-15z', '#ffffff') + line('M-5-17l-6 5 1 4', LIMB, 1.6)
+      + shape('M-7.5-11h15l1 8h-17z', c) + flat('M-5-10.5h1.5v7H-5zM-.8-10.5H.8v7H-.8zM3.5-10.5H5v7H3.5z', '#ffffff')
       + shape('M-5-38q-9 5-8 20 4 2 7-3z', WINGS) + shape('M8-38q9 5 8 20-4 2-7-3z', WINGS) + line('M-1-40q-1-9-10-11M4-40q1-9 10-11', '#9a3d1d', 1)
       + shape('M-5-39q6-4 13 0c3 5 5 9 4 14-1 6-6 8-10.5 8s-9.5-2-10.5-8c-1-5 1-9 4-14z', ROACH),
   };
@@ -161,21 +166,21 @@ export function createArt(theme) {
 
   const rider = (color) => {
     const steed = kind === 'roach'
-      ? shape('M-30-12q-4-12 6-9 6 4 14 2 5-10 17-8 14 1 14 13-2 14-24 14T-30-12z', '#ffd23f') + ball(21, -28, 9, '#ffd23f') + shape('M29-31q9 0 6 6-6 2-9 0z', '#ff8a1f') + dot(23, -30, 1.8, '#1a120c')
+      ? shape('M-26-12q0-9 9-9h16l4 7h6l5-15h-6v-4h11l3 22q-4 6-11 5h-28q-8 1-9-6z', '#e2473a') + shape('M-34-34h17v14h-17z', '#ffd23f') + ball(-18, -7, 7, '#4a4f57') + ball(17, -7, 7, '#4a4f57') + dot(-18, -7, 2.6, '#dfe6ee') + dot(17, -7, 2.6, '#dfe6ee')
       : kind === 'ant'
       ? line('M-14-12l-10-12-3 23M-4-10l-4 9M10-10l4 9M16-12l7 11', '#4d8f2c', 2.6) + shape('M-24-14q14-12 34-6 12-1 16 7-6 8-20 6-18 3-30-7z', '#6cc04a') + ball(26, -22, 7, '#6cc04a') + dot(28, -23, 2.4, '#ffffff') + dot(29, -23, 1.1, '#111111') + line('M29-28q3-9 10-9', '#4d8f2c', 1.4)
       : line('M-13-13l-5 12M-9-13l3 12M10-13l-3 12M14-13l6 12', '#5a3820', 3.4) + line('M-19-21q-9 3-8 13', '#3d2614', 3.4)
         + shape('M-19-22q15-6 30-1l8-15 10 6 2 5-9 1-6 15q-15 6-31 2z', kind === 'ottoman' ? '#f0ece0' : '#8a5a34');
-    return steed + `<g transform="translate(${kind === 'roach' ? -8 : -2} -14)">${person(color, ['helmet'])}${kind === 'roach' ? slipper(17, -22, -50) : line('M-4-13l42-7', '#d8c39c', 2) + shape('M36-24l11 2-9 5z', STEEL)}</g>`;
+    return steed + `<g transform="translate(${kind === 'roach' ? -5 : -2} -14)">${person(color, ['helmet'])}${kind === 'roach' ? slipper(17, -22, -50) : line('M-4-13l42-7', '#d8c39c', 2) + shape('M36-24l11 2-9 5z', STEEL)}</g>`;
   };
 
   const SKINS = { knight: ['#7fae5a', '#7b5232', '#e9dcc3'], ottoman: ['#2aa3a8', '#d1432f', '#f7f4ea'], ant: ['#5b4a9b', '#8d5fd6', '#ffc928'] };
-  // Dev Tellak: elinde dev terlik
-  const tellak = () => line('M-10-22l-2 17M10-22l2 17', '#e8b184', 12) + shape('M-20-24q-4-34 12-40H8q16 6 12 40z', '#e8b184') + shape('M-21-34h42l3 22h-48z', '#e2473a') + flat('M-22-26h44v4h-44z', '#ffffff')
+  // Mahallenin abisi: elinde dev terlik
+  const abi = () => line('M-10-22l-2 17M10-22l2 17', '#e8b184', 12) + shape('M-20-24q-4-34 12-40H8q16 6 12 40z', '#ffffff') + shape('M-21-34h42l3 22h-48z', '#3f86d8') + flat('M-12-33h3v20h-3zM-2-33h3v20h-3zM8-33h3v20H8z', '#ffffff')
     + ball(1, -80, 15, '#f0bd90', 17) + dot(6, -84, 2, '#1a120c') + dot(13, -84, 1.8, '#1a120c') + line('M2-90l7 2M16-90l-5 2', '#3b1d10', 2) + shape('M-2-75q10-7 20 0-2 7-10 4-8 3-10-4z', '#3b1d10')
     + `<g data-arm transform="translate(14 -58)">${line('M0 0l20 4', '#e8b184', 9)}<g transform="translate(29 -18) rotate(-80) scale(2.6)">${slipper(0, 0, 0, '#ffd23f')}</g></g>`;
   const giant = () => {
-    if (kind === 'roach') return tellak();
+    if (kind === 'roach') return abi();
     const [skin, cloth, horn] = SKINS[kind];
     return line('M-10-22l-2 17M10-22l2 17', skin, 12) + shape('M-22-20l6-46h32l6 46z', cloth) + shade('M2-66h14l6 46H2z')
       + shape('M-12-88l-6-14 14 8zM12-88l8-14-1 17z', horn) + ball(0, -78, 15, skin)
@@ -196,9 +201,9 @@ export function createArt(theme) {
       + shape('M24-6q14-24 28-20l22 8-1 8-20 2q-9 13-22 12z', skin) + shape('M44-24l-9-12 17 8z', belly) + dot(54, -19, 2.8, '#ffe04a') + dot(55, -19, 1.2, '#111111')
       + `<g data-wing>${shape('M-10-8L-34-56l20 9 12-11 12 14 16-2L14-8z', wing)}</g>`;
   };
-  // Martı: boynunda simit
+  // Martı
   const gull = () => shape('M-18 0l-16-5 3 7-3 6 17-1z', '#ffffff') + ball(0, 0, 22, '#ffffff', 11) + ball(20, -9, 9, '#ffffff') + shape('M28-11l13 3-12 4z', '#ffb02e') + dot(23, -11, 1.8, '#1a120c') + line('M19-15l6 1', '#3b1d10', 1.4)
-    + line(round(12, 4, 6), '#d98a35', 3.4) + `<g data-wing>${shape('M-10-5L-30-40 2-30 14-6z', '#f1f4f6')}${flat('M-30-40l14 4-7 8z', '#8a94a0')}</g>`;
+    + `<g data-wing>${shape('M-10-5L-30-40 2-30 14-6z', '#f1f4f6')}${flat('M-30-40l14 4-7 8z', '#8a94a0')}</g>`;
   const phoenix = () => (kind === 'roach' ? gull() : line('M-16 2q-26 4-38 20M-16 4q-20 12-22 26', kind === 'ottoman' ? '#2aa3a8' : '#ff8a1f', 5) + ball(0, 0, 20, kind === 'ottoman' ? '#d1432f' : '#ff6a1f', 10)
     + ball(20, -8, 8, '#ffb52e') + shape('M27-10l10 3-10 4z', '#8a4a1a') + dot(22, -10, 1.7, '#111111')
     + `<g data-wing>${shape('M-8-4L-22-38 2-26 14-38 12-4z', kind === 'ottoman' ? '#2453b8' : '#ffb52e')}</g>`);
@@ -207,7 +212,7 @@ export function createArt(theme) {
   // İskele ve vinç savaş alanının kendi koordinatlarıyla çizilir
   const beams = (d, color, size) => (style.pixel ? `<path d="${d}" stroke="${color}" stroke-width="${size}" fill="none" shape-rendering="crispEdges"/>` : line(d, color, size));
 
-  const bar = (x, y) => shape(`M${x - 9} ${y - 5}h18q2 0 2 2v6q0 2-2 2h-18q-2 0-2-2v-6q0-2 2-2z`, '#ff9db4') + flat(`M${x - 8} ${y - 3}h11v1.8h-11z`, '#ffffff'); // sabun
+
 
   const figures = {
     person: (o) => `<g transform="scale(${o.flip ? -1 : 1} 1)">${person(o.color, o.gear)}</g>`,
@@ -216,13 +221,15 @@ export function createArt(theme) {
     star: (o) => shape('M0-8l2.4 5.6L8 0 2.4 2.4 0 8l-2.4-5.6L-8 0l5.6-2.4z', o.color),
     dot: (o) => (style.pixel ? `<path d="M${-o.r} ${-o.r}h${2 * o.r}v${2 * o.r}h${-2 * o.r}z" fill="${o.color}"/>` : `<circle r="${o.r}" fill="${tone(o.color)}"${w > 1 ? ` stroke="${ink}" stroke-width="${w * 0.6}"` : ''}/>`),
     arrow: () => (kind === 'roach' ? slipper(0, 0) : line('M-14 0h22', WOOD, 1.8) + shape('M8-4l9 4-9 4z', STEEL) + line('M-16-3l4 3-4 3', '#ffffff', 1.2)),
-    spear: () => line('M-22 0h37', '#a87a45', 2.4) + (kind === 'roach' ? shape('M12-8h6V8h-6z', '#b9793f') + line('M20-6h5M20-2h5M20 2h5M20 6h5', '#ffe9b0', 1.4) : shape('M14-4.5l13 4.5-13 4.5z', STEEL)),
-    boulder: () => (kind === 'roach' ? bar(0, 0) : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
-    torch: () => line('M-13 0h16', WOOD, 3.4) + `<g transform="translate(6 5) scale(.55)">${flame()}</g>`,
+    spear: () => line('M-22 0h37', '#a87a45', 2.4) + (kind === 'roach' ? shape('M11-4l13-5v18L11 4z', '#ffd23f') + shape('M9-5h4V5H9z', '#e2473a') : shape('M14-4.5l13 4.5-13 4.5z', STEEL)),
+    boulder: () => (kind === 'roach' ? slipper(0, 0) : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
+    torch: () => (kind === 'roach' ? ball(0, -3, 7, '#ffe45c') + shape('M-3 3h6v6h-6z', '#9aa3ad') : line('M-13 0h16', WOOD, 3.4) + `<g transform="translate(6 5) scale(.55)">${flame()}</g>`),
     barrel: () => keg(9, -17),
+    rocket: () => shape('M-16-4h22q8 1 12 4-4 3-12 4h-22z', '#6f7a4a') + shape('M7-4q8 1 11 4-3 3-11 4z', '#e2473a') + shape('M-16-4l-6-5v18l6-5z', '#4b5631') + `<g transform="translate(-22 0) rotate(-90) scale(.6)">${flame()}</g>`,
+    flash: () => '<path d="M-3000-3000H3000V3000H-3000z" fill="#fff6c8"/>', // ortalık aydınlanır
     blast: () => ball(0, 0, 40, '#ffb02e') + ball(0, 0, 24, '#fff3b0'),
     catapult: () => line('M-20-8L0-34 20-8', WOOD, 5) + line('M-28-8h56', WOOD, 5)
-      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${kind === 'roach' ? bar(-39, -13) : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
+      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${kind === 'roach' ? slipper(-39, -12) : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
       + [-20, 20].map((x) => ball(x, -7, 8, '#8a5a34') + dot(x, -7, 2.4, '#e9dcc3')).join(''),
     scaffold({ top }) {
       const levels = [];
@@ -231,7 +238,7 @@ export function createArt(theme) {
     },
     crane: ({ top }) => beams(`M176 ${GROUND}V${top - 62}M184 ${GROUND}V${top - 62}M196 ${top - 58}H84`, '#e0a21b', 3.4),
     block: () => beams('M0-60V-12', '#555555', 1.2) + shape('M-15-12h30v18h-30z', '#c9d3dd'),
-    brick: () => shape('M-9-6h18v11H-9z', { ant: '#a8642c', ottoman: '#f7f4ea', roach: '#5cc3b8' }[kind] ?? '#b5533c'),
+    brick: () => shape('M-9-6h18v11H-9z', { ant: '#a8642c', ottoman: '#f7f4ea', roach: '#c9583a' }[kind] ?? '#b5533c'),
     gem: (o) => shape('M-7-4l7-7 7 7-7 13z', o.color),
     orb: (o) => ball(0, 0, 12, o.color) + dot(0, 0, 6, '#ffffff'),
     cloud: () => shape('M-66 6q-2-24 22-26 6-24 34-22 14-12 34 4 26-4 28 18 20 2 20 18-6 14-24 10H-50q-14 2-16-2z', '#3a2e55'),
@@ -271,24 +278,23 @@ export function createArt(theme) {
       };
     },
   };
-  // Hamam: cam fanuslu kubbeler, çini kuşak, tüten bacalar
-  const bulbs = (x, y, r) => [[-0.55, -0.25], [-0.25, -0.62], [0.2, -0.75], [0.55, -0.4], [0, -0.3]].map(([a, b]) => dot(x + a * r, y + b * r, r * 0.12, '#fff3b0')).join('');
+  // Hastane: düz çatılar, parmaklıklı pencereler, çatıda çanak, su deposu ve yarım kalmış kat filizleri
   CASTLES.roach = (t) => {
-    const turret = (x) => shape(`M${x} 2h28v238H${x}z`, t.wall) + shade(`M${x + 19} 2h9v238h-9z`) + rows((y) => shape(`M${x + 9} ${y + 18}v-9a5 5 0 0 1 10 0v9z`, '#ffd95a'))
-      + shape(`M${x - 3} 2a17 20 0 0 1 34 0z`, t.main) + bulbs(x + 14, 1, 17) + shape(`M${x - 4} 0h36v8H${x - 4}z`, '#5cc3b8') + dot(x + 14, -20, 2.6, GOLD);
+    const barred = (x, y, w, lit) => shape(`M${x} ${y}h${w}v15h-${w}z`, lit ? '#ffd95a' : '#a9d3e6') + flat(`M${x + w / 2 - 0.6} ${y}h1.2v15h-1.2zM${x} ${y + 7}h${w}v1.2h-${w}z`, '#5b5f66');
+    let floor = 0;
+    const wing = (x) => shape(`M${x} 2h28v238H${x}z`, t.wall) + shade(`M${x + 20} 4h8v236h-8z`) + rows((y) => barred(x + 8, y + 2, 12, floor++ % 3 !== 1)) + shape(`M${x - 3}-4h34v9H${x - 3}z`, t.main);
     return {
-      back: line('M60-30v-16', WOOD, 2.2) + shape('M61-45h22v13l-3.6-2.4-3.7 2.4-3.6-2.4-3.7 2.4-3.6-2.4L61-32z', t.main) + flat('M62-42h20v2.6H62z', '#ffffff') + shape('M28 8a32 38 0 0 1 64 0z', t.main) + bulbs(60, 6, 34),
-      front: shape('M22 240V8h76v232z', t.dark) + shape('M22 6h76v9H22z', '#5cc3b8')
-        + rows((y) => [40, 60, 80].map((x) => shape(`M${x - 5} ${y + 18}v-10a5 5 0 0 1 10 0v10z`, '#5a3416')).join('') + flat(`M30 ${y + 25}h60v4H30z`, '#5cc3b8') + flat(`M38 ${y + 27}l3-3 3 3-3 3zM57 ${y + 27}l3-3 3 3-3 3zM76 ${y + 27}l3-3 3 3-3 3z`, '#ffffff'))
-        + turret(0) + turret(92),
+      back: line('M6-4v-13M11-4v-9M17-4v-14M22-4v-10', '#a5552f', 1.6) + line('M106-4v-8', '#8a94a0', 1.8) + shape('M95-24q3 14 18 13-2-14-18-13z', '#eef2f5') // filizler, çanak
+        + line('M50 6v-16M70 6v-16', '#8a94a0', 2) + shape('M45-40h30v30H45z', t.main) + flat('M52-34h4v7h8v-7h4v18h-4v-7h-8v7h-4z', '#ffffff'),
+      front: shape('M22 240V8h76v232z', t.dark) + rows((y) => barred(33, y, 12, floor++ % 2) + barred(54, y, 12, floor++ % 3) + barred(75, y, 12, floor++ % 2) + flat(`M22 ${y + 21}h76v4H22z`, t.main)) + shape('M20 4h80v9H20z', '#b9b3a6') + wing(0) + wing(92),
     };
   };
   const FENCES = {
-    // Fayans duvar, üstünde peştemal
+    // Tuğla duvar, üstünde dikenli tel
     roach: () => {
-      let tiles = '';
-      for (let y = 0; y < 240; y += 9) tiles += `M${(y / 9) % 2 ? 9 : 0} ${y}h9v9h-9z`;
-      return shape('M0 0h18v240H0z', '#f6efe2') + flat(tiles, '#5cc3b8') + shape('M-3-3h24v6H-3z', '#dd8f45') + shape('M2-3h14v15l-3.5-2-3.5 2-3.5-2-3.5 2z', '#e2473a') + flat('M2 3h14v3H2z', '#ffffff');
+      let marks = '';
+      for (let y = 10; y < 240; y += 10) marks += `M0 ${y}h18v1.5H0zM${y % 20 ? 5 : 12} ${y}h1.5v10h-1.5z`;
+      return line('M-3-9q3-7 6 0t6 0 6 0 6 0', '#8a94a0', 1.2) + shape('M0 0h18v240H0z', '#c9583a') + flat(marks, '#f0c4ad') + shape('M-3-4h24v7H-3z', '#cfcabf');
     },
     knight: () => {
       let marks = '';
@@ -316,8 +322,10 @@ export function createArt(theme) {
 
   // ---- Arka plan: tepeler ve ağaçlar iki yana doğru sürer, çimen aşağıya uzanır ----
   const TREES = {
-    // Dev şampuan şişeleri ve köpük
-    roach: () => shape('M-11 0v-30q0-8 7-9v-6h8v6q7 1 7 9V0z', land.tree) + shape('M-11-9v-14h22v14z', '#ffffff') + line('M0-45v-6h9', land.trunk, 2.6) + shape(round(15, -7, 7), land.tree2) + shape(round(-16, -5, 5), land.tree2),
+    // Hastane bahçesi: çam, sokak lambası, çöp konteyneri
+    roach: (i) => (i % 4 === 1 ? shape('M-18-4v-20h36v20z', land.trunk) + shape('M-20-24q20-9 40 0v4h-40z', land.tree) + ball(-11, -3, 3.5, '#4a4f57') + ball(11, -3, 3.5, '#4a4f57')
+      : i % 4 === 3 ? line('M0 0v-62q0-8 12-8', '#6b7280', 2.6) + shape('M9-73h13v6H9z', '#ffe45c')
+        : TREES.knight()),
     knight: () => line('M0-2v-10', land.trunk, 4) + shape('M-17-10L0-46l17 36z', land.tree) + shade('M0-46l17 36H4z') + shape('M-12-30L0-62l12 32z', land.tree2),
     ottoman: () => line('M0-2v-8', land.trunk, 3.4) + shape('M0-76q13 34 8 60-8 9-16 0-5-26 8-60z', land.tree) + shade('M0-76q13 34 8 60-3 3-6 4 4-32-2-64z'),
     ant: () => shape('M-5 0q3-14 1-26h8q-2 12 1 26z', land.trunk) + shape('M-20-22q1-24 20-24t20 24q-20 8-40 0z', land.tree) + dot(-7, -34, 3.4, land.tree2) + dot(6, -37, 3, land.tree2) + dot(11, -28, 2.6, land.tree2),
@@ -329,11 +337,11 @@ export function createArt(theme) {
     let trees = '';
     for (let x = -960, i = 0; x < 1560; x += 76, i++) {
       const size = 0.6 + ((i * 37) % 10) / 18;
-      trees += `<g transform="translate(${x + ((i * 53) % 34)} ${horizon + 3}) scale(${size})">${TREES[kind]()}</g>`;
+      trees += `<g transform="translate(${x + ((i * 53) % 34)} ${horizon + 3}) scale(${size})">${TREES[kind](i)}</g>`;
     }
     const dark = neon ? ` stroke="${land.grass}" stroke-width="2"` : w > 1 ? ` stroke="${ink}" stroke-width="${w}"` : '';
     return `<path d="${hills}V${horizon + 30}z" fill="${neon ? '#1a0f38' : land.hill}"${neon ? ` stroke="${land.hill}" stroke-width="2"` : ''}/>${style.overlay === 'hatch' || style.overlay === 'scribble' ? `<path d="${hills}V${horizon + 30}z" fill="url(#ov-${style.overlay})"/>` : ''}
-      ${trees}<path d="M-3000 ${horizon}H3600V3000H-3000z" fill="${neon ? '#120a26' : land.grass}"${dark}/>${land.tiled ? `<path d="M-3000 ${horizon}H3600V3000H-3000z" fill="url(#ov-tile)"/>` : ''}`;
+      ${trees}<path d="M-3000 ${horizon}H3600V3000H-3000z" fill="${neon ? '#120a26' : land.grass}"${dark}/>`;
   }
 
   return {

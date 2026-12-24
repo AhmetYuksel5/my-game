@@ -10,3 +10,14 @@ test('her temanın bütün simgeleri var', () => {
     assert.deepEqual(readdirSync(new URL(`../public/icons/${id}`, import.meta.url)).sort(), wanted, id);
   }
 });
+
+test('temaya özel adlar ve laflar gerçek kartlara ait', () => {
+  for (const [id, { words = {}, anims = {} }] of Object.entries(THEMES)) {
+    for (const key of [...Object.keys(words.cards ?? {}), ...Object.keys(anims)]) assert.ok(key in CARDS, `${id}: ${key}`);
+    for (const key of Object.keys(words.stats ?? {})) assert.ok(key in STATS, `${id}: ${key}`);
+    for (const [key, { say, reply }] of Object.entries(words.quips ?? {})) {
+      assert.ok(key === 'at' || key in CARDS, `${id}: ${key}`);
+      for (const line of [...say, ...(reply ?? [])]) assert.ok(line === null || line.length <= 48, line); // balona sığsın
+    }
+  }
+});

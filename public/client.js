@@ -4,7 +4,7 @@ import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
-import { THEMES, applyTheme } from './themes.js';
+import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -137,6 +137,7 @@ function stopEffect() {
   stopSound();
   stopSound = () => {};
   clearTimeout(turnTimer);
+  hush();
   if (!effect) return;
   effect.timers.forEach(clearTimeout);
   effect.stop();
@@ -337,7 +338,7 @@ function render() {
   if (game.moves !== lastMoves) stopEffect();
   if (newMove) soundMove(game, before);
   if (newMove && game.last.action === 'play' && !calm.matches) {
-    effect = playEffect(view, CARDS[game.last.key], game.last.mine, before);
+    effect = playEffect(view, themedCard(CARDS[game.last.key], game.last.key, currentTheme()), game.last.mine, before);
     // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
     effect.timers = [
       setTimeout(renderBoard, effect.impact),
@@ -349,6 +350,7 @@ function render() {
   if (game.moves !== lastMoves && game.myTurn) {
     turnTimer = setTimeout(() => play('sira'), effect ? effect.end + 300 : game.last ? 700 : 1500);
   }
+  if (newMove) speak(game);
   lastMoves = game.moves;
   renderTurn();
   renderHand();
@@ -357,6 +359,41 @@ function render() {
     toast('Karta dokun: oyna. Basılı tut: at.', 6000);
   }
   if (!effect) renderResult();
+}
+
+// ---- Konuşma balonları: önce kartı oynayan, darbeden sonra rakip konuşur ----
+let speech = [];
+function hush() {
+  speech.forEach(clearTimeout);
+  speech = [];
+  $('bubbles').replaceChildren();
+}
+function speak({ last, moves }) {
+  const lines = THEMES[settings.theme].words?.quips?.[last.action === 'discard' ? 'at' : last.key];
+  if (!lines) return;
+  const pick = (list) => list?.[moves % list.length]; // iki oyuncu da aynı lafı görür
+  const say = (text, side, at) => {
+    if (text) speech.push(setTimeout(bubble, at, text, side), setTimeout(() => $('bubbles').querySelector(`.${side}`)?.remove(), at + 2400));
+  };
+  say(pick(lines.say), last.mine ? 'me' : 'foe', 150);
+  say(pick(lines.reply), last.mine ? 'foe' : 'me', (effect?.impact ?? 700) + 250);
+}
+function bubble(text, side) {
+  const el = document.createElement('div');
+  el.className = `bubble ${side}`;
+  el.textContent = text;
+  $('bubbles').querySelector(`.${side}`)?.remove();
+  $('bubbles').append(el);
+  const { x, y } = view.castlePoint(side);
+  let left = x - el.offsetWidth / 2;
+  if (innerWidth > innerHeight) { // yatayda ortadaki kartın üstüne binmesin
+    const card = $('last').getBoundingClientRect();
+    left = side === 'me' ? Math.min(left, card.left - el.offsetWidth - 8) : Math.max(left, card.right + 8);
+  }
+  left = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, left));
+  el.style.left = `${left}px`;
+  el.style.top = `${Math.max(46, y - el.offsetHeight - 52)}px`;
+  el.style.setProperty('--tail', `${Math.max(16, Math.min(el.offsetWidth - 16, x - left))}px`);
 }
 
 // Kart, oynayanın kalesinden fırlayıp ortaya gelir
@@ -379,7 +416,7 @@ function soundMove({ last, me, foe }, before) {
   else {
     const [was, is] = last.mine ? [before.foe, foe.stats] : [before.me, me.stats]; // kartın hedefi
     const damage = { fence: is.fence < was.fence, castle: is.castle < was.castle };
-    stopSound = playCard(CARDS[last.key], { mine: last.mine, damage, still: calm.matches });
+    stopSound = playCard(themedCard(CARDS[last.key], last.key, currentTheme()), { mine: last.mine, damage, still: calm.matches });
   }
 }
 

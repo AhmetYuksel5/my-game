@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { THEMES } from '../public/themes.js';
+import { THEMES, themedCard } from '../public/themes.js';
 import { CARDS } from '../public/cards.js';
 import { ANIMATIONS, animationName, playEffect } from '../public/effects.js';
 import { cuesFor, fileName, IMPACT, MUSIC, SOUNDS } from '../public/sound.js';
@@ -31,7 +31,8 @@ test('her kartın ve animasyonun sesi var, darbe sesi animasyonla aynı anda', (
   const view = { theme: THEMES.sovalye, addLayer: () => ({ add: () => figure, remove() {} }), shake() {}, guard() {} };
   const stats = { castle: 30, fence: 10 };
   const seen = new Set();
-  for (const [key, card] of Object.entries(CARDS)) {
+  const themed = Object.values(THEMES).flatMap((theme) => Object.keys(theme.anims ?? {}).map((key) => [key, themedCard(CARDS[key], key, theme)]));
+  for (const [key, card] of [...Object.entries(CARDS), ...themed]) {
     const anim = animationName(card);
     seen.add(anim);
     const { impact, end } = playEffect(view, card, true, { me: stats, foe: stats });

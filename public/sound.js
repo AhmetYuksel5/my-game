@@ -32,6 +32,8 @@ const volley = (launch, rate) => [
 ];
 
 const CUES = {
+  rocket: () => [[0, 'yuruyus', 0.7], [560, 'fitil', 0.8], [950, 'mesale', 1], [1650, 'patlama', 1], [1650, 'hasar'], [1860, 'patlama', 0.7], [2060, 'patlama', 0.6], [1800, 'alev', 0.8]],
+  diva: () => [[0, 'yuruyus', 0.5], [150, 'buyu-isilti', 0.7], [1200, 'anka', 0.8], [1200, 'para', 0.6]],
   archers: () => volley('yay', 1),
   spears: () => volley('mizrak', 0.8),
   squad: () => [
@@ -106,7 +108,7 @@ const CUES = {
 export const IMPACT = {
   archers: 1400, spears: 1400, squad: 1300, charge: 1300, cavalry: 900, catapult: 1330, sapper: 1450, arson: 1350,
   thief: 1200, giant: 1780, dragon: 1350, build: 1300, wall: 1200, recruit: 1150, conjure: 1300, hex: 1100,
-  phoenix: 1200, curse: 1300,
+  phoenix: 1200, curse: 1300, rocket: 1650, diva: 1200,
 };
 
 export const cuesFor = (card) => CUES[animationName(card)]?.(card) ?? [];
