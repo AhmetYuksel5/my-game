@@ -188,3 +188,5 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 .how { margin: 0; font-size: .9rem; }
 .view-3d #hand .poor .art { filter: none; }
 @media (max-width: 400px) { .name { font-size: .8rem; padding: 6px; } #status { font-size: .8rem; } #pause { padding: 6px 9px; } header { gap: 6px; } }
+#quip { margin: 8px 0 0; font-weight: 700; }
+#quip:empty { display: none; }

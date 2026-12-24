@@ -14,8 +14,9 @@ const SKIN = '#f0c9a0';
 const WOOD = '#7a4e2d';
 const STEEL = '#dfe6ee';
 const GOLD = '#f2c230';
-const ROACH = '#d79460';
-const COPPER = '#dd8f45';
+const ROACH = '#cf9166';
+const LIMB = '#a9603a';
+const WINGS = '#c9581f';
 
 // Ağaç baskıda yalnızca mürekkep, kâğıt ve al vardır
 function printColor(hex) {
@@ -95,31 +96,31 @@ export function createArt(theme) {
   const shade = (d) => (style.shade ? `<path d="${d}" opacity="${style.shade}"${style.pixel ? ' shape-rendering="crispEdges"' : ''}/>` : '');
 
   // ---- Kişiler ----
-  const hand = { ant: '#3a2118', roach: ROACH }[kind] ?? SKIN;
+  const hand = { ant: '#3a2118', roach: LIMB }[kind] ?? SKIN;
   const GEAR = {
     helmet: {
       knight: () => shape('M-7-28a7 7.5 0 0 1 14 0z', '#9aa6b4') + line('M0-36q-4-5-8-3', '#c73a3a', 2.6),
       ottoman: () => shape('M-7-29q1-7 7-13 6 6 7 13z', '#2aa3a8') + line('M0-42v-4', GOLD, 1.6),
       ant: () => shape('M-9-32a10 9 0 0 1 20 0q-10 3-20 0z', '#c3ccd6'),
-      roach: () => shape('M-8-34a9.5 9 0 0 1 19 0q-9 3-19 0z', COPPER) + dot(1.5, -43, 1.5, COPPER), // hamam tası
+      roach: () => shape('M-6.5-39q-1-8 1-9 6-2.4 13 0 2 1 1 9z', '#7d8553') + flat('M-4-46q4 1 4 4l-3 1zM4-46q4 1 3 5l-4-1z', '#4b5631') + shape('M-7-39.5q9-2 17-.5l2 3q-9-2-19 .5z', '#636c40'), // asker kepi
     },
     hood: {
       knight: () => shape('M-8-24q-1-13 9-12 7 1 6 7-8-1-9 5z', '#3f7a45'),
       ottoman: () => shape('M-4-33q3-9 8 0z', '#1f8a5f') + shape('M-7-30q0-5 7-5t7 5q-7 3-14 0z', '#f7f4ea'),
       ant: () => shape('M-9-32q2-12 14-10 6 3 7 9-10-2-21 1z', '#6cc04a'),
-      roach: () => shape('M-9-36q10-4 21 0v4q-11-3-21 0z', '#2c2440') + line('M-9-34l-6 3', '#2c2440', 2),
+      roach: () => '',
     },
     hardHat: {
       knight: () => shape('M-7-29a7 7 0 0 1 14 0h3v2.5H-7z', '#ffc928'),
       ottoman: () => shape('M-5-32l1-8h8l1 8z', '#d1432f') + shape('M-7-30q7-4 14 0v2q-7 2-14 0z', '#f7f4ea'),
       ant: () => shape('M-9-32a10 9 0 0 1 20 0h3v3H-9z', '#ffc928'),
-      roach: () => shape('M-9-34q0-11 10.5-11T12-34q-10 4-21 0z', '#8fdcf2') + dot(-2, -39, 1.4, '#ffffff') + dot(5, -40, 1.4, '#ffffff'), // bone
+      roach: () => shape('M-7-38q0-10 8.5-10t8.5 10q-8 3-17 0z', '#8fdcf2') + dot(-1.5, -42.5, 1.3, '#ffffff') + dot(4, -44, 1.3, '#ffffff'), // bone
     },
     wizard: {
       knight: () => shape('M-9-31h18L1-51z', '#5b3fb0') + shape('M-4-25q4 14 8 0z', '#eeeeee'),
       ottoman: () => shape('M-9-31h18L2-51z', '#2453b8') + shape('M-9-32h18v3H-9z', '#d1432f') + shape('M-4-26q4 15 8 0z', '#f7f4ea'),
       ant: () => shape('M-10-33h22L3-54z', '#5fae3a') + dot(2, -40, 2, GOLD),
-      roach: () => shape('M-9-34q-3-10 5-12 6-3 11 0 8 2 5 12-10 4-21 0z', '#ffffff') + dot(1.5, -38, 2.2, '#8d5fd6'),
+      roach: () => shape('M-7-38q-3-9 4-11 5-2 9 0 7 2 4 11-8 3-17 0z', '#ffffff') + dot(1.5, -42, 2, '#8d5fd6'),
     },
   };
   const TOOLS = {
@@ -142,14 +143,15 @@ export function createArt(theme) {
     ottoman: (c) => shape('M-6-4h5v4h-6zM1-4h5l2 4H1z', '#8a3a24') + shape('M-5-24H5l4 20H-9z', c) + shape('M-7-15H7l.8 4H-7.8z', '#f7f4ea') + ball(0, -28.5, 5.5, SKIN),
     ant: (c) => line('M-6-9l-4 8M2-9l4 8M-1-9v8', '#3a2118', 1.8) + ball(-9, -13, 7.5, c, 5.5) + ball(0, -16, 5, c, 6)
       + line('M-2-36q-3-7-8-6M5-36q2-6 7-5', '#3a2118', 1.4) + ball(1, -28, 9, c),
-    // Hamamcan: arkada kanatlar, belde takım renginde peştemal
-    roach: (c) => shape('M-2-24q-13 5-11 21 9-1 13-12z', '#b04a1c') + line('M-3-7l-2 6M4-7l2 6', ROACH, 2.4) + ball(0, -15, 6.5, '#eab985', 8.5) + line('M-5-17l-5 6M-5-13l-3 5', ROACH, 1.8)
-      + shape('M-7.5-13h15l1 9h-17z', c) + flat('M-7.8-9.5H8v2H-8z', '#ffffff')
-      + line('M-3-37q-3-12-13-9M5-37q3-12 13-9', '#b04a1c', 1.3) + shape('M-8.5-31c-1-10 21-10 20 0 2 8-3 14-10 14s-12-6-10-14z', ROACH),
+    // Hamamcan: baştan ve sırttan sarkan kanatlar, boğumlu göbek, belde takım renginde peştemal
+    roach: (c) => shape('M-3-22q-11 6-8 20 8 0 11-12z', WINGS) + line('M-3-7l-2 6M4-7l2 6', LIMB, 2.2) + ball(0, -14, 6.5, '#d9a673', 8.5) + (style.pixel ? '' : line('M-5-18h10', '#8a5a38', 0.6)) + line('M-5-16l-6 5 1 4', LIMB, 1.6)
+      + shape('M-7.5-12h15l1 9h-17z', c) + flat('M-7.8-8.5H8v2H-8z', '#ffffff')
+      + shape('M-5-38q-9 5-8 20 4 2 7-3z', WINGS) + shape('M8-38q9 5 8 20-4 2-7-3z', WINGS) + line('M-1-40q-1-9-10-11M4-40q1-9 10-11', '#9a3d1d', 1)
+      + shape('M-5-39q6-4 13 0c3 5 5 9 4 14-1 6-6 8-10.5 8s-9.5-2-10.5-8c-1-5 1-9 4-14z', ROACH),
   };
   const face = () => (kind === 'roach'
-    ? shape(round(-1.6, -31, 4), '#ffffff') + shape(round(6.6, -31, 4), '#ffffff') + dot(-0.6, -31, 1.5, '#1a120c') + dot(7.6, -31, 1.5, '#1a120c')
-      + flat('M-4-25q6 3 12 0-1 6-6 6t-6-6z', '#6b1a1a') + flat('M-1.6-24.2h2.4v2h-2.4zM4-24.2h2.2v2H4z', '#ffffff')
+    ? shape(round(-3.6, -32, 4.7), '#fffdf6') + shape(round(7, -32, 4.7), '#fffdf6') + dot(-2.8, -31.6, 1.4, '#1a120c') + dot(7.8, -31.6, 1.4, '#1a120c')
+      + flat('M-6.5-25.6q8 4 16.4 0-1 6.6-8.2 6.6t-8.2-6.6z', '#4a1512') + flat('M-3.6-24.4l2.8.6v2.8h-2.8zM4.4-23.8l2.8-.6v3.4H4.4z', '#fdf3d6')
     : kind === 'ant'
     ? dot(-1, -29, 3.2, '#ffffff') + dot(6, -29, 3.2, '#ffffff') + dot(0, -29, 1.4, '#111111') + dot(7, -29, 1.4, '#111111')
     : dot(3, -29, 1, '#2a1a12')
@@ -185,8 +187,8 @@ export function createArt(theme) {
   const DRAKE = { knight: ['#c8372d', '#f0803a', '#f1d489'], ottoman: ['#1f8a5f', '#d1432f', '#f7f4ea'], ant: ['#5fae3a', '#bfe6fa', '#ffe08a'] };
   // Uçan böcek
   const flyer = () => shape('M-46 4q-2-14 14-17 30-6 60 2 12 6 8 16-8 14-40 13-34 1-42-14z', '#eab985') + line('M-24-8q-3 12 1 24M-8-11q-3 14 0 28M8-11q-2 14 1 26', '#3b1d10', 1.4)
-    + line('M-18 14l-6 9M-2 16l-3 10M14 15l3 9', ROACH, 2.4) + `<g transform="translate(43 22) scale(1.35)">${line('M-3-37q-3-12-13-9M5-37q3-12 13-9', '#b04a1c', 1.3)}${shape('M-8.5-31c-1-10 21-10 20 0 2 8-3 14-10 14s-12-6-10-14z', ROACH)}${face()}</g>`
-    + `<g data-wing>${shape('M14-10Q-6-58-44-48q-12 12 18 38z', '#e98a4a')}${line('M8-14Q-10-42-34-42', '#b04a1c', 1.4)}</g>`;
+    + line('M-18 14l-6 9M-2 16l-3 10M14 15l3 9', ROACH, 2.4) + `<g transform="translate(42 24) scale(1.35)">${line('M-1-40q-1-9-10-11M4-40q1-9 10-11', '#9a3d1d', 1)}${shape('M-5-39q6-4 13 0c3 5 5 9 4 14-1 6-6 8-10.5 8s-9.5-2-10.5-8c-1-5 1-9 4-14z', ROACH)}${face()}</g>`
+    + `<g data-wing>${shape('M14-10Q-6-58-44-48q-12 12 18 38z', WINGS)}${line('M8-14Q-10-42-34-42', '#8f3a12', 1.4)}</g>`;
   const dragon = () => {
     if (kind === 'roach') return flyer();
     const [skin, wing, belly] = DRAKE[kind];

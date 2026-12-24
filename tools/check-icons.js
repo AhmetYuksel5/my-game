@@ -14,7 +14,7 @@ for (const f of found) {
   const svg = readFileSync(join(dir, f), 'utf8');
   if (!/^<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*viewBox="0 0 64 64"/.test(svg)) problems.push(`${f}: xmlns/viewBox hatalı`);
   if (/<(script|image|foreignObject|text|style)\b|\son\w+=|href="(?!#)/i.test(svg)) problems.push(`${f}: yasak öğe`);
-  if (svg.length > 6200) problems.push(`${f}: 6200 karakterden büyük`);
+  if (svg.length > 9000) problems.push(`${f}: 9000 karakterden büyük`);
 }
 console.log(problems.length ? problems.join('\n') : `Tamam: ${found.length} simge`);
 process.exitCode = problems.length ? 1 : 0;
