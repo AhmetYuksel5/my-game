@@ -1,7 +1,7 @@
 // Nokta Kuşatma odaları: katılma, hamle denetimi, puan ve yeniden bağlanma.
 // Odalar bellekte durur. Sunucu uyuyup sıfırlanırsa oda, oyuncunun telefonundaki yedekten geri kurulur.
 import { createHash, randomInt } from 'node:crypto';
-import { NIBS, PAGES, SAY, build, ended, matchOf, replay, score, step } from '../public/nokta/rules.js';
+import { NIBS, OPS, PAGES, SAY, build, ended, matchOf, replay, score, step, unlocked } from '../public/nokta/rules.js';
 
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 const DAY = 24 * 3600_000;
@@ -64,9 +64,13 @@ export function cleanBackup(b) {
   if (doc.p2 && m && PAGES[m.lv] && Array.isArray(m.mv) && m.mv.length <= 600) {
     const n = PAGES[m.lv][1] * PAGES[m.lv][2];
     const cells = (a) => (Array.isArray(a) ? a.filter((i) => Number.isInteger(i) && i >= 0 && i < n).slice(0, 20) : []);
+    const nums = (a, hi, max) => (Array.isArray(a) ? a.filter((v) => Number.isInteger(v) && v > 0 && v <= hi).slice(0, max) : []);
+    const seq = nums(m.seq, 9, 60), slots = (Array.isArray(m.slots) ? m.slots : []).slice(0, 4).map((a) => nums(a, 99, 20));
+    const op = (Array.isArray(m.op) ? m.op : []).filter((o) => Array.isArray(o) && cells([o[0]]).length && OPS[o[1]]).slice(0, 20).map((o) => [o[0], o[1]]);
     doc.match = {
       id: String(m.id).slice(0, 20), lv: m.lv, first: int(m.first, 1, 2, 1), blot: cells(m.blot), gold: cells(m.gold),
       mv: m.mv.map((i) => int(i, -1, n - 1, -1)), old: [0, int(m.old?.[1], 0, 99999, 0), int(m.old?.[2], 0, 99999, 0)], quit: int(m.quit, 0, 2, 0),
+      ...(op.length && { op }), ...(seq.length && slots.length && slots.every((a) => a.length) && { seq, slots }),
     };
   }
   return doc;
@@ -90,8 +94,8 @@ function finish(room) {
   const { doc, g } = room;
   const a = score(g, 1), b = score(g, 2);
   const w = doc.match.quit ? 3 - doc.match.quit : a > b ? 1 : b > a ? 2 : 0;
-  doc.xp[1] += a + (w === 1 ? 5 : 0);
-  doc.xp[2] += b + (w === 2 ? 5 : 0);
+  doc.xp[1] += Math.max(0, a) + (w === 1 ? 5 : 0);
+  doc.xp[2] += Math.max(0, b) + (w === 2 ? 5 : 0);
   if (w) { doc.wins[w]++; doc.streak = doc.streak[0] === w ? [w, doc.streak[1] + 1] : [w, 1]; }
   doc.first = w ? 3 - w : 3 - doc.first;
   doc.won[doc.match.lv] = w;
@@ -134,8 +138,8 @@ const handlers = {
   leave(ws) { detach(ws); lobby.add(ws); send(ws, { t: 'rooms', list: waiting() }); },
   start(ws, m) {
     const room = ws.room; if (!room?.doc.p2) return;
-    const { doc } = room, next = PAGES.findIndex((_, i) => doc.won[i] === undefined);
-    if (active(room) || !PAGES[m.lv] || (next >= 0 && m.lv > next)) return sendRoom(ws);
+    const { doc } = room;
+    if (active(room) || !PAGES[m.lv] || !unlocked(doc.won, m.lv)) return sendRoom(ws);
     const id = `${Date.now().toString(36)}${randomInt(1e6).toString(36)}`;
     doc.match = matchOf(build(m.lv, doc.first), id, doc.first, doc.xp.slice());
     room.g = replay(doc.match);
