@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
+import { THEMES } from '../public/themes.js';
 import { CARDS } from '../public/cards.js';
 import { ANIMATIONS, animationName, playEffect } from '../public/effects.js';
 import { cuesFor, fileName, IMPACT, MUSIC, SOUNDS } from '../public/sound.js';
@@ -27,7 +28,7 @@ test('her kartın ve animasyonun sesi var, darbe sesi animasyonla aynı anda', (
   globalThis.requestAnimationFrame = () => 0;
   globalThis.cancelAnimationFrame = () => {};
   const figure = new Proxy({}, { get: () => () => {} });
-  const view = { addLayer: () => ({ add: () => figure, remove() {} }), shake() {}, guard() {} };
+  const view = { theme: THEMES.sovalye, addLayer: () => ({ add: () => figure, remove() {} }), shake() {}, guard() {} };
   const stats = { castle: 30, fence: 10 };
   const seen = new Set();
   for (const [key, card] of Object.entries(CARDS)) {

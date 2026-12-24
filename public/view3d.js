@@ -4,48 +4,77 @@ import * as THREE from 'three';
 import { CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleHeight, fenceHeight } from './layout.js';
 
 const FRONT = 72; // yürüyenlerin ve atışların derinliği (kalelerin önü)
-const SKY = 0x9fd4ee;
-const GRASS = 0x6fae52;
 const rad = (deg) => deg * Math.PI / 180;
 
-// Şekiller ve renkler paylaşılır; boyut scale ile verilir
-const GEO = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  ball: new THREE.SphereGeometry(1, 14, 10),
-  dome: new THREE.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2),
-  tube: new THREE.CylinderGeometry(1, 1, 1, 14),
-  robe: new THREE.CylinderGeometry(0.6, 1, 1, 12),
-  cone: new THREE.ConeGeometry(1, 1, 14),
-  gem: new THREE.OctahedronGeometry(1),
-  rock: new THREE.IcosahedronGeometry(1),
-  arc: new THREE.TorusGeometry(11, 0.9, 6, 14, Math.PI),
-  wing: new THREE.BufferGeometry().setFromPoints(
-    [[14, 0], [-10, 0], [16, 52], [-10, 0], [-34, 46], [16, 52]].map(([x, z]) => new THREE.Vector3(x, 0, z))),
-};
-GEO.wing.computeVertexNormals();
+// Tema bu değişkenlerle bütün modellere yansır (createView ayarlar)
+let theme;
+let geo;
 const materials = new Map();
-function material(color, glow) {
-  const key = `${color}${glow}`;
+
+// Şekiller paylaşılır; boyut scale ile verilir. low: köşeli, voxel: küp küp
+function shapes(kind) {
+  const n = { smooth: 14, low: 7, voxel: 4 }[kind];
+  const turn = kind === 'voxel' ? Math.PI / 4 : 0; // dört köşeli koni ve silindir öne düz baksın
+  const wide = kind === 'voxel' ? Math.SQRT2 : 1;
+  const tube = (top, bottom) => new THREE.CylinderGeometry(top * wide, bottom * wide, 1, n, 1, false, turn);
+  const wing = new THREE.BufferGeometry().setFromPoints(
+    [[14, 0], [-10, 0], [16, 52], [-10, 0], [-34, 46], [16, 52]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
+  wing.computeVertexNormals();
+  return {
+    box: new THREE.BoxGeometry(1, 1, 1),
+    ball: kind === 'voxel' ? new THREE.BoxGeometry(1.7, 1.7, 1.7) : new THREE.SphereGeometry(1, n, kind === 'low' ? 5 : 10),
+    dome: kind === 'voxel' ? new THREE.BoxGeometry(1.8, 0.9, 1.8).translate(0, 0.45, 0) : new THREE.SphereGeometry(1, n, kind === 'low' ? 3 : 7, 0, Math.PI * 2, 0, Math.PI / 2),
+    tube: tube(1, 1),
+    robe: tube(0.6, 1),
+    cone: new THREE.ConeGeometry(wide, 1, n, 1, false, turn),
+    gem: new THREE.OctahedronGeometry(1),
+    rock: kind === 'voxel' ? new THREE.BoxGeometry(1.6, 1.6, 1.6) : new THREE.IcosahedronGeometry(1),
+    arc: new THREE.TorusGeometry(11, 0.9, 5, kind === 'smooth' ? 14 : 6, Math.PI),
+    wing,
+  };
+}
+
+function material(color, look) {
+  const key = `${color}|${look}`;
   if (!materials.has(key)) {
-    materials.set(key, glow
-      ? new THREE.MeshBasicMaterial({ color })
-      : new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+    const { solid } = theme;
+    const common = { color, side: THREE.DoubleSide };
+    const flatShading = solid.geo !== 'smooth';
+    materials.set(key, look === 'glow' ? new THREE.MeshBasicMaterial({ color })
+      : look === 'line' ? new THREE.MeshBasicMaterial({ color, side: THREE.BackSide })
+        : solid.shine && look !== 'dull' ? new THREE.MeshPhongMaterial({ ...common, flatShading, shininess: solid.shine, specular: 0x999999 })
+          : new THREE.MeshLambertMaterial({ ...common, flatShading }));
   }
   return materials.get(key);
 }
+
+// Kontur: aynı şeklin biraz büyüğü, yalnızca arka yüzüyle çizilir. Neonda gövde koyu, kontur renklidir.
+function outline(mesh, color) {
+  const { solid, style } = theme;
+  const width = solid.neon ? 2 : style.line > 1 ? style.line * 0.55 : 0;
+  if (!width) return;
+  const line = new THREE.Mesh(mesh.geometry, material(solid.neon ? color : style.ink, 'line'));
+  const { x, y, z } = mesh.scale;
+  const half = mesh.geometry === geo.box ? 2 : 1; // kutunun boyu 1, diğerlerinin yarıçapı 1
+  line.scale.set(1 + half * width / x, 1 + 2 * width / y, 1 + half * width / z);
+  mesh.add(line);
+}
+
 // Kısa yazım: şekil, renk, konum, boyut, dönüş (derece)
-function m(geo, color, [x, y, z = 0], size, { rot = [0, 0, 0], glow = false } = {}) {
-  const mesh = new THREE.Mesh(GEO[geo], material(color, glow));
+function m(shape, color, [x, y, z = 0], size, { rot = [0, 0, 0], glow = false, line = true, dull = false } = {}) {
+  const dark = theme.solid.neon && !glow && shape !== 'wing' && shape !== 'arc';
+  const mesh = new THREE.Mesh(geo[shape], material(dark ? theme.solid.neon : color, glow ? 'glow' : dull ? 'dull' : 'solid'));
   mesh.position.set(x, y, z);
   mesh.scale.set(...(Array.isArray(size) ? size : [size, size, size]));
   mesh.rotation.set(...rot.map(rad));
   mesh.castShadow = !glow;
   mesh.receiveShadow = !glow;
+  if (!glow && line && shape !== 'wing' && shape !== 'arc') outline(mesh, color);
   return mesh;
 }
 function group(...children) {
   const g = new THREE.Group();
-  g.add(...children);
+  if (children.length) g.add(...children);
   return g;
 }
 function pivot(name, [x, y, z = 0], ...children) {
@@ -57,27 +86,55 @@ function pivot(name, [x, y, z = 0], ...children) {
 
 // ---- Figürler: ayaklar (0,0), yüz +x yönünde ----
 const SKIN = '#f0c9a0';
-const WOOD = '#6b4423';
+const WOOD = '#7a4e2d';
 const STEEL = '#dfe6ee';
 const barrel = (x, y) => [
   m('tube', '#7a4a24', [x, y], [7, 16, 7]), m('tube', '#333', [x, y + 5], [7.3, 1.5, 7.3]), m('tube', '#333', [x, y - 5], [7.3, 1.5, 7.3]),
   m('ball', '#ff9a1f', [x + 3, y + 12], 2.5, { glow: true })];
+const hat = (choices) => () => choices[theme.kind]();
 const GEAR = {
-  helmet: () => [m('dome', '#8b98a6', [0, 28], 6.6), m('cone', '#8b98a6', [0, 37], [1.2, 6, 1.2])],
-  hood: () => [m('ball', '#3c5b34', [-1.6, 29.5], 6.3), m('cone', '#3c5b34', [-6, 34], [3, 8, 3], { rot: [0, 0, 60] })],
-  hardHat: () => [m('dome', '#ffc928', [0, 29], 6.8), m('tube', '#ffc928', [2, 29], [8, 1, 7])],
+  helmet: hat({
+    knight: () => [m('dome', '#9aa6b4', [0, 28], 6.8), m('box', '#c73a3a', [-2, 37], [8, 4, 2.5])],
+    ottoman: () => [m('cone', '#2aa3a8', [0, 36], [6.8, 15, 6.8]), m('ball', '#f2c230', [0, 44], 1.4)],
+    ant: () => [m('dome', '#c3ccd6', [1, 31], 9.6)],
+  }),
+  hood: hat({
+    knight: () => [m('ball', '#3f7a45', [-1.6, 29.5], 6.3), m('cone', '#3f7a45', [-6, 34], [3, 8, 3], { rot: [0, 0, 60] })],
+    ottoman: () => [m('ball', '#f7f4ea', [0, 32], [7.4, 4, 7.4]), m('dome', '#1f8a5f', [0, 34], [4.4, 5, 4.4])],
+    ant: () => [m('dome', '#6cc04a', [1, 31], [10, 8, 10]), m('cone', '#6cc04a', [-8, 36], [2.4, 8, 2.4], { rot: [0, 0, 50] })],
+  }),
+  hardHat: hat({
+    knight: () => [m('dome', '#ffc928', [0, 29], 6.8), m('tube', '#ffc928', [2, 29], [8, 1, 7])],
+    ottoman: () => [m('tube', '#d1432f', [0, 37], [4.6, 8, 4.6]), m('tube', '#f7f4ea', [0, 32.5], [6.8, 3.4, 6.8])],
+    ant: () => [m('dome', '#ffc928', [1, 31], 9.8), m('tube', '#ffc928', [3, 31], [11, 1, 10])],
+  }),
   bow: () => [m('box', SKIN, [5, 19, 4], [11, 3, 3]), Object.assign(m('arc', WOOD, [9, 19, 4], 1, { rot: [0, 0, -90] })), m('box', '#ffffff', [9, 19, 4], [0.6, 22, 0.6])],
   sword: () => [m('box', SKIN, [7, 18, 5], [9, 3, 3]), m('box', STEEL, [15, 25, 5], [2.5, 20, 1.2], { rot: [0, 0, -35] }), m('box', WOOD, [10, 18, 5], [8, 2, 2.5], { rot: [0, 0, -35] })],
   hammer: () => [pivot('arm', [4, 19, 5], m('box', SKIN, [6, 2], [12, 3, 3]), m('box', WOOD, [12, 7], [2.5, 16, 2.5]), m('box', '#59636e', [13, 15], [13, 7, 7]))],
-  wizard: () => [m('cone', '#4b3a9b', [0, 40], [7.5, 19, 7.5]), m('tube', '#4b3a9b', [0, 31.5], [10, 1.2, 10]), m('cone', '#eeeeee', [4, 20], [4, 11, 4], { rot: [180, 0, 0] }), m('tube', WOOD, [11, 19, 4], [1.2, 38, 1.2]), m('ball', '#ffe27a', [11, 41, 4], 4.5, { glow: true })],
+  wizard: () => [
+    ...(theme.kind === 'ant'
+      ? [m('cone', '#5fae3a', [1, 44], [9, 20, 9]), m('tube', '#5fae3a', [1, 34], [12, 1.4, 12])]
+      : [m('cone', theme.kind === 'ottoman' ? '#2453b8' : '#5b3fb0', [0, 40], [7.5, 19, 7.5]), m('tube', theme.kind === 'ottoman' ? '#d1432f' : '#5b3fb0', [0, 31.5], [10, 1.2, 10]), m('cone', '#eeeeee', [4, 20], [4, 11, 4], { rot: [180, 0, 0] })]),
+    m('tube', WOOD, [11, 19, 4], [1.2, 38, 1.2]), m('ball', '#ffe27a', [11, 41, 4], 4.5, { glow: true })],
   sack: () => [m('ball', '#a97a45', [-11, 20], [9, 10, 9]), m('ball', '#ffd54a', [-11, 29], 4)],
   barrel: () => barrel(10, 17),
 };
-const person = (color, gear) => group(
-  m('box', '#33291f', [-3, 5, -2.5], [3.5, 10, 3.5]), m('box', '#33291f', [3, 5, 2.5], [3.5, 10, 3.5]),
-  m('robe', color, [0, 16], [7, 14, 6]), m('ball', SKIN, [0, 28], 5.5),
-  m('ball', '#222222', [5, 29, 2], 0.9), m('ball', '#222222', [5, 29, -2], 0.9),
-  ...gear.flatMap((g) => GEAR[g]()));
+const eyes = (x, y, z, size) => [z, -z].flatMap((side) => [m('ball', '#ffffff', [x, y, side], size), m('ball', '#111111', [x + size * 0.8, y, side], size * 0.5, { line: false })]);
+const BODY = {
+  knight: (color) => [
+    m('box', '#4a4038', [-3, 5, -2.5], [3.5, 10, 3.5]), m('box', '#4a4038', [3, 5, 2.5], [3.5, 10, 3.5]),
+    m('robe', color, [0, 16], [7, 14, 6]), m('ball', SKIN, [0, 28], 5.5),
+    m('ball', '#222222', [5, 29, 2], 0.9, { line: false }), m('ball', '#222222', [5, 29, -2], 0.9, { line: false })],
+  ottoman: (color) => [
+    m('box', '#8a3a24', [-3, 2, -3], [6, 4, 4]), m('box', '#8a3a24', [4, 2, 3], [6, 4, 4]),
+    m('robe', color, [0, 13], [9, 20, 8]), m('tube', '#f7f4ea', [0, 14], [7.6, 3.4, 7]), m('ball', SKIN, [0, 28], 5.5),
+    m('box', '#2a1a12', [5.2, 26.5], [1.6, 1.4, 6], { line: false }), m('ball', '#222222', [5, 30, 2], 0.9, { line: false }), m('ball', '#222222', [5, 30, -2], 0.9, { line: false })],
+  ant: (color) => [
+    ...[-6, 0, 6].flatMap((x) => [5, -5].map((z) => m('tube', '#3a2118', [x, 5, z], [1, 11, 1], { rot: [z * 4, 0, x * 3], line: false }))),
+    m('ball', color, [-10, 14], [8, 6.5, 7]), m('ball', color, [0, 16], [5, 6, 5]), m('ball', color, [1, 28], 8.6), ...eyes(7, 30, 3.6, 2.8),
+    ...[4, -4].flatMap((z) => [m('tube', '#3a2118', [3, 39, z], [0.7, 8, 0.7], { rot: [z * 5, 0, -20], line: false }), m('ball', color, [5, 43, z * 1.5], 1.8)])],
+};
+const person = (color, gear) => group(...BODY[theme.kind](color), ...gear.flatMap((g) => GEAR[g]()));
 
 function flipped(obj) { obj.scale.x = -1; return group(obj); }
 function wings(color, y) {
@@ -92,23 +149,30 @@ function flame() {
 const FIGURES = {
   person: (o) => (o.flip ? flipped(person(o.color, o.gear)) : person(o.color, o.gear)),
   rider(o) {
+    const coat = { knight: '#8a5a34', ottoman: '#f0ece0', ant: '#6cc04a' }[theme.kind];
     const man = person(o.color, ['helmet']);
     man.position.set(-2, 14, 0);
     const legs = [[-12, -5], [-9, 5], [11, -5], [14, 5]].map(([x, z]) => m('box', '#5a3820', [x, 7, z], [4, 15, 4]));
-    return group(man, ...legs, m('ball', '#7a4e2d', [0, 19], [20, 8, 8]), m('box', '#7a4e2d', [18, 28], [8, 19, 7], { rot: [0, 0, -25] }),
-      m('box', '#7a4e2d', [27, 36], [15, 7, 6], { rot: [0, 0, -20] }), m('box', '#3d2614', [13, 32], [3, 17, 3], { rot: [0, 0, -25] }),
+    return group(man, ...legs, m('ball', coat, [0, 19], [20, 8, 8]), m('box', coat, [18, 28], [8, 19, 7], { rot: [0, 0, -25] }),
+      m('box', coat, [27, 36], [15, 7, 6], { rot: [0, 0, -20] }), m('box', '#3d2614', [13, 32], [3, 17, 3], { rot: [0, 0, -25] }),
       m('box', '#3d2614', [-21, 14], [3, 16, 3], { rot: [0, 0, -20] }), m('tube', '#d8c39c', [18, 32, 9], [1.2, 46, 1.2], { rot: [0, 0, -80] }), m('cone', STEEL, [43, 36.5, 9], [3, 9, 3], { rot: [0, 0, -80] }));
   },
-  giant: () => group(
-    m('tube', '#5c7a45', [-10, 12, -4], [7, 26, 7]), m('tube', '#5c7a45', [10, 12, 4], [7, 26, 7]), m('robe', '#7b5232', [0, 43], [23, 48, 18]),
-    m('ball', '#86a867', [0, 78], 15), m('ball', '#ffffff', [12, 82, 6], 3.4), m('ball', '#ffffff', [12, 82, -6], 3.4), m('ball', '#111111', [15, 82, 6], 1.5), m('ball', '#111111', [15, 82, -6], 1.5),
-    m('cone', '#e9dcc3', [-2, 94, 8], [3, 12, 3], { rot: [25, 0, 0] }), m('cone', '#e9dcc3', [-2, 94, -8], [3, 12, 3], { rot: [-25, 0, 0] }),
-    pivot('arm', [14, 58, 14], m('tube', '#86a867', [10, -2], [5, 24, 5], { rot: [0, 0, 80] }), m('robe', '#5b3a1e', [29, 18], [9, 50, 9], { rot: [180, 0, 14] }))),
-  dragon: () => group(
-    m('ball', '#36a067', [0, 0], [36, 14, 14]), m('ball', '#f1d489', [3, -5], [28, 10, 11]), m('cone', '#2f8a57', [-52, 2], [9, 48, 9], { rot: [0, 0, 95] }),
-    m('tube', '#36a067', [36, 12], [7, 28, 7], { rot: [0, 0, -45] }), m('ball', '#36a067', [50, 21], [13, 9, 9]), m('box', '#36a067', [65, 18], [20, 8, 10]),
-    m('cone', '#f1d489', [40, 31, 5], [2.5, 14, 2.5], { rot: [0, 0, 50] }), m('cone', '#f1d489', [40, 31, -5], [2.5, 14, 2.5], { rot: [0, 0, 50] }),
-    m('ball', '#ffd400', [56, 26, 7], 2.6, { glow: true }), m('ball', '#ffd400', [56, 26, -7], 2.6, { glow: true }), ...wings('#1f6b43', 9)),
+  giant() {
+    const [skin, cloth, horn] = { knight: ['#7fae5a', '#7b5232', '#e9dcc3'], ottoman: ['#2aa3a8', '#d1432f', '#f7f4ea'], ant: ['#5b4a9b', '#8d5fd6', '#ffc928'] }[theme.kind];
+    return group(
+    m('tube', skin, [-10, 12, -4], [7, 26, 7]), m('tube', skin, [10, 12, 4], [7, 26, 7]), m('robe', cloth, [0, 43], [23, 48, 18]),
+    m('ball', skin, [0, 78], 15), m('ball', '#ffffff', [12, 82, 6], 3.4), m('ball', '#ffffff', [12, 82, -6], 3.4), m('ball', '#111111', [15, 82, 6], 1.5), m('ball', '#111111', [15, 82, -6], 1.5),
+    m('cone', horn, [-2, 94, 8], [3, 12, 3], { rot: [25, 0, 0] }), m('cone', horn, [-2, 94, -8], [3, 12, 3], { rot: [-25, 0, 0] }),
+    pivot('arm', [14, 58, 14], m('tube', skin, [10, -2], [5, 24, 5], { rot: [0, 0, 80] }), m('robe', '#5b3a1e', [29, 18], [9, 50, 9], { rot: [180, 0, 14] })));
+  },
+  dragon() {
+    const [skin, wing, belly] = { knight: ['#c8372d', '#f0803a', '#f1d489'], ottoman: ['#1f8a5f', '#d1432f', '#f7f4ea'], ant: ['#5fae3a', '#bfe6fa', '#ffe08a'] }[theme.kind];
+    return group(
+    m('ball', skin, [0, 0], [36, 14, 14]), m('ball', belly, [3, -5], [28, 10, 11]), m('cone', skin, [-52, 2], [9, 48, 9], { rot: [0, 0, 95] }),
+    m('tube', skin, [36, 12], [7, 28, 7], { rot: [0, 0, -45] }), m('ball', skin, [50, 21], [13, 9, 9]), m('box', skin, [65, 18], [20, 8, 10]),
+    m('cone', belly, [40, 31, 5], [2.5, 14, 2.5], { rot: [0, 0, 50] }), m('cone', belly, [40, 31, -5], [2.5, 14, 2.5], { rot: [0, 0, 50] }),
+    m('ball', '#ffd400', [56, 26, 7], 2.6, { glow: true }), m('ball', '#ffd400', [56, 26, -7], 2.6, { glow: true }), ...wings(wing, 9));
+  },
   phoenix: () => group(
     m('ball', '#ff6a1f', [0, 0], [20, 9, 9], { glow: true }), m('ball', '#ffb52e', [20, 8], 8, { glow: true }), m('cone', '#7a3b10', [31, 8], [3, 9, 3], { rot: [0, 0, -90] }),
     m('cone', '#ff8a1f', [-34, -8, 5], [5, 40, 5], { rot: [0, 0, 110], glow: true }), m('cone', '#ffb52e', [-32, -14, -4], [4, 36, 4], { rot: [0, 0, 125], glow: true }), ...wings('#ffb52e', 4)),
@@ -146,7 +210,7 @@ const FIGURES = {
     return group(m('box', '#e0a21b', [180, -(GROUND - h / 2)], [8, h, 8]), m('box', '#e0a21b', [140, -(top - 58)], [112, 6, 6]), m('box', '#59636e', [194, -(top - 52)], [14, 14, 12]));
   },
   block: () => group(m('tube', '#444444', [0, 36], [0.7, 48, 0.7]), m('box', '#c9d3dd', [0, 3], [30, 18, 20])),
-  brick: () => m('box', '#b5533c', [0, 0], [18, 11, 40]),
+  brick: () => m('box', { knight: '#b5533c', ottoman: '#f7f4ea', ant: '#a8642c' }[theme.kind], [0, 0], [18, 11, 40]),
   gem: (o) => m('gem', o.color, [0, 0], [7, 10, 7]),
   orb: (o) => group(m('ball', o.color, [0, 0], 12, { glow: true }), m('ball', '#ffffff', [0, 0, 8], 7, { glow: true })),
   cloud: () => group(...[[-42, 0, 24], [-12, 12, 30], [26, 6, 28], [52, -4, 20]].map(([x, y, r]) => m('ball', '#3a2e55', [x, y, -40], r))),
@@ -154,31 +218,79 @@ const FIGURES = {
 };
 
 // ---- Kale, sur, çevre. Kalenin yerel y=0 noktası üst hizasıdır, gövde aşağı uzanır. ----
-function buildCastle(wall, dark, flagColor, guardX) {
-  const parts = [];
-  for (const z of [-38, 38]) {
-    for (const x of [-46, 46]) {
-      parts.push(m('tube', wall, [x, -120, z], [15, 240, 15]), m('tube', dark, [x, -3, z], [17, 6, 17]), m('cone', flagColor, [x, 19, z], [19, 38, 19]));
+const floors = (draw) => [0, 1, 2, 3, 4].flatMap((i) => draw(-34 - i * 38));
+const CASTLES = {
+  knight({ main, wall, dark }, guardX) {
+    const parts = [];
+    for (const z of [-38, 38]) {
+      for (const x of [-46, 46]) parts.push(m('tube', wall, [x, -120, z], [15, 240, 15]), m('tube', dark, [x, -3, z], [17, 6, 17]), m('cone', main, [x, 19, z], [19, 38, 19]));
+      parts.push(m('box', dark, [0, -132, z], [92, 240, 12]));
+      for (let x = -26; x <= 26; x += 13) if (z < 0 || Math.abs(x - guardX) > 9) parts.push(m('box', dark, [x, -8, z], [7, 8, 12]));
     }
-    parts.push(m('box', dark, [0, -132, z], [92, 240, 12]));
-    for (let x = -26; x <= 26; x += 13) if (z < 0 || Math.abs(x - guardX) > 9) parts.push(m('box', dark, [x, -8, z], [7, 8, 12]));
-  }
-  for (const x of [-46, 46]) parts.push(m('box', dark, [x, -132, 0], [12, 240, 76]));
-  parts.push(m('box', wall, [0, -100, -4], [44, 240, 40]), m('box', dark, [0, 21, -4], [50, 5, 46]), m('box', '#caa56a', [0, -14, 0], [80, 3, 70]));
-  for (let y = -34; y > -220; y -= 38) {
-    for (const x of [-18, 0, 18]) parts.push(m('box', '#27303f', [x, y, 44.2], [8, 14, 1]), m('tube', '#27303f', [x, y + 7, 44.2], [4, 1, 4], { rot: [90, 0, 0] }));
-    for (const x of [-46, 46]) parts.push(m('box', '#27303f', [x, y - 8, 53], [4, 13, 1]));
-  }
-  for (const x of [-10, 10]) parts.push(m('box', '#ffd97a', [x, 8, 16.4], [7, 11, 1], { glow: true }));
-  const flag = pivot('flag', [0, 52, -4], m('box', flagColor, [14, 0], [28, 15, 1.2]));
-  parts.push(m('tube', '#5b4630', [0, 41, -4], [1.4, 40, 1.4]), flag);
-  const guard = person(flagColor, ['helmet']);
-  guard.add(m('tube', WOOD, [9, 21, 4], [0.9, 42, 0.9]));
+    for (const x of [-46, 46]) parts.push(m('box', dark, [x, -132, 0], [12, 240, 76]));
+    parts.push(m('box', wall, [0, -100, -4], [44, 240, 40]), m('box', dark, [0, 21, -4], [50, 5, 46]));
+    parts.push(...floors((y) => [...[-18, 0, 18].map((x) => m('box', windowColor(), [x, y, 44.2], [8, 15, 1], pane())), ...[-46, 46].map((x) => m('box', windowColor(), [x, y - 8, 53], [4, 13, 1], pane()))]));
+    for (const x of [-10, 10]) parts.push(m('box', '#ffd97a', [x, 8, 16.4], [7, 11, 1], { glow: true }));
+    return { parts, pole: 41, flag: m('box', main, [14, 0], [28, 15, 1.2]) };
+  },
+  ottoman({ main, wall, dark }) {
+    const parts = [m('box', wall, [0, -122, 0], [80, 240, 76]), m('box', '#2aa3a8', [0, -5, 0], [86, 8, 82]), m('tube', wall, [0, 2, -6], [30, 10, 30]), m('dome', main, [0, 6, -6], [31, 32, 31]), m('ball', '#f2c230', [0, 41, -6], 3)];
+    for (const z of [-36, 36]) {
+      for (const x of [-46, 46]) {
+        parts.push(m('tube', wall, [x, -114, z], [8, 240, 8]), m('cone', main, [x, 22, z], [9, 32, 9]), m('ball', '#f2c230', [x, 40, z], 2.4));
+        for (const y of [-6, -82, -158]) parts.push(m('tube', main, [x, y, z], [12, 5, 12]));
+      }
+    }
+    for (const x of [-20, 20]) parts.push(m('dome', '#2aa3a8', [x, -2, 22], [11, 11, 11]));
+    parts.push(...floors((y) => [...[-22, 0, 22].flatMap((x) => [m('box', '#1b2a6b', [x, y - 2, 38.4], [10, 14, 1], { line: false }), m('tube', '#1b2a6b', [x, y + 5, 38.4], [5, 1, 5], { rot: [90, 0, 0], line: false })]), m('box', dark, [0, y - 17, 38.6], [80, 5, 1], { line: false }), ...[-30, -10, 10, 30].map((x) => m('gem', main, [x, y - 17, 38.8], [4, 4, 1], { line: false }))]));
+    return { parts, pole: 0, flag: null };
+  },
+  ant({ main, wall, dark }) {
+    const parts = [m('box', dark, [0, -124, 0], [88, 240, 70])];
+    for (const z of [-34, 34]) {
+      for (const x of [-46, 46]) {
+        parts.push(m('tube', wall, [x, -114, z], [13, 240, 13]), m('dome', main, [x, 2, z], [24, 32, 24]));
+        for (const [dx, dy, dz, size] of [[-9, 20, 18, 5], [9, 14, 20, 4], [1, 28, 12, 4], [-17, 9, 14, 3.4]]) parts.push(m('ball', '#ffffff', [x + dx, dy, z + dz], size, { line: false }));
+      }
+    }
+    parts.push(...floors((y) => [-20, 0, 20].map((x) => m('tube', '#ffd95a', [x, y, 35.4], [7, 1.6, 7], { rot: [90, 0, 0] }))));
+    return { parts, pole: 34, flag: m('ball', '#6cc04a', [13, 0], [14, 7, 1.6]) };
+  },
+};
+const windowColor = () => (theme.id === 'vitray' ? '#ffd95a' : '#27303f');
+const pane = () => ({ line: !!theme.solid.neon, glow: theme.id === 'vitray' });
+
+function buildCastle(team, guardX) {
+  const { parts, pole, flag: cloth } = CASTLES[theme.kind](team, guardX);
+  const flag = pivot('flag', [0, pole + 11, -4], ...(cloth ? [cloth] : []));
+  if (cloth) parts.push(m('tube', '#5b4630', [0, pole, -4], [1.4, 40, 1.4], { line: false }));
+  const guard = person(team.main, ['helmet']);
+  guard.add(m('tube', WOOD, [9, 21, 4], [0.9, 42, 0.9], { line: false }));
   if (guardX < 0) guard.scale.x = -1;
-  guard.position.set(guardX, -12, 38);
-  const rise = group(...parts, guard);
+  guard.position.set(guardX, theme.kind === 'knight' ? -12 : -2, theme.kind === 'ant' ? 24 : 38);
+  if (theme.kind === 'ottoman') guard.position.z = 30;
+  const rise = group(...parts, flag, guard);
   return { root: group(rise), rise, guard, flag };
 }
+
+// Sur: üstü y=0'da, 240 birim aşağı uzanır
+const FENCES = {
+  knight() {
+    const body = new THREE.Mesh(geo.box, theme.solid.neon ? material(theme.solid.neon, 'solid') : new THREE.MeshLambertMaterial({ map: brickTexture() }));
+    body.scale.set(FENCE_WIDTH, 240, 110);
+    body.position.y = -120;
+    body.castShadow = body.receiveShadow = true;
+    outline(body, '#ff9a3d');
+    return [body, ...[-46, -23, 0, 23, 46].map((z) => m('box', '#e9dcc3', [0, 3, z], [FENCE_WIDTH + 4, 8, 13]))];
+  },
+  ottoman: () => [
+    m('box', '#f7f4ea', [0, -120, 0], [FENCE_WIDTH, 240, 110]), m('box', '#d1432f', [0, -2, 0], [FENCE_WIDTH + 4, 5, 114]),
+    ...[-44, -22, 0, 22, 44].map((z) => m('cone', '#2aa3a8', [0, 8, z], [9, 16, 9])),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => m('gem', '#2453b8', [0, -i * 26 + 8, 55.4], [5, 8, 1], { line: false }))],
+  ant: () => [
+    ...Array.from({ length: 16 }, (_, i) => m('tube', i % 2 ? '#a8642c' : '#c07a3a', [0, -8 - i * 15, 0], [FENCE_WIDTH / 2, 110, 7.6], { rot: [90, 0, 0] })),
+    m('ball', '#6cc04a', [0, 5, 30], [3, 7, 9])],
+};
 
 function brickTexture() {
   const canvas = document.createElement('canvas');
@@ -195,28 +307,43 @@ function brickTexture() {
   return texture;
 }
 
+const TREES = {
+  knight: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 9], [4, 20, 4]), m('cone', tree, [0, 36], [20, 42, 20]), m('cone', tree2, [0, 56], [14, 32, 14])],
+  ottoman: ({ trunk, tree }) => [m('tube', trunk, [0, 6], [3, 14, 3]), m('ball', tree, [0, 50], [10, 42, 10])],
+  ant: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 16], [6, 34, 6]), m('dome', tree, [0, 30], [25, 26, 25]), ...[[-9, 48, 18], [10, 44, 19], [1, 54, 8], [17, 38, 12]].map(([x, y, z]) => m('ball', tree2, [x, y, z], 4, { line: false }))],
+};
+
 function buildLand(scene) {
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(2600, 48), new THREE.MeshLambertMaterial({ color: GRASS }));
+  const { land, solid } = theme;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(2600, 48), new THREE.MeshLambertMaterial({ color: solid.neon ? '#120a26' : land.grass }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-  const path = m('box', '#cdb283', [0, 0.2, FRONT], [420, 1, 44]);
+  if (solid.neon) {
+    const grid = new THREE.GridHelper(3000, 50, land.grass, land.grass);
+    grid.position.y = 0.6;
+    scene.add(grid);
+  }
+  const path = m('box', land.path, [0, 0.2, FRONT], [420, 1, 44], { line: !!solid.neon });
   path.castShadow = false;
   scene.add(path);
-  for (const [x, z, r, h] of [[-520, -620, 330, 150], [40, -820, 460, 190], [560, -640, 340, 130]]) scene.add(m('ball', '#5f9c4c', [x, -10, z], [r, h, 200]));
+  for (const [x, z, r, h] of [[-520, -620, 330, 150], [40, -820, 460, 190], [560, -640, 340, 130]]) {
+    // Küp dünyada tepeler basamaklıdır
+    if (solid.geo === 'voxel') for (const k of [1, 0.72, 0.42]) scene.add(m('box', land.hill, [x, 0, z], [r * 1.5 * k, h * (1.9 - k), 260 * k], { dull: true }));
+    else scene.add(m('ball', land.hill, [x, -10, z], [r, h, 200], { dull: true }));
+  }
   // Sabit dizilişli ağaç ve kayalar
   for (let i = 0; i < 26; i++) {
     const x = ((i * 137) % 1100) - 550;
     const z = -130 - ((i * 89) % 330);
-    const s = 0.8 + ((i * 31) % 10) / 14;
-    const tree = group(m('tube', WOOD, [0, 9], [4, 20, 4]), m('cone', '#3f7f45', [0, 36], [20, 42, 20]), m('cone', '#4c9151', [0, 56], [14, 32, 14]));
+    const tree = group(...TREES[theme.kind](land));
     tree.position.set(x, 0, z);
-    tree.scale.setScalar(s);
+    tree.scale.setScalar(0.8 + ((i * 31) % 10) / 14);
     scene.add(tree);
   }
   for (const [x, z, r] of [[-70, 130, 7], [60, 122, 5], [150, -60, 10], [-30, -80, 9]]) scene.add(m('rock', '#9aa19b', [x, r * 0.4, z], r));
   const clouds = [[-300, 330, -500, 1.5], [120, 390, -600, 2], [420, 300, -480, 1.3]].map(([x, y, z, s]) => {
-    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
+    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { neon: '#4a2a90', altin: '#e8b070', gravur: '#f8efd8', vitray: '#ffe3c2' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
     c.position.set(x, y, z);
     c.scale.setScalar(s);
     scene.add(c);
@@ -225,7 +352,10 @@ function buildLand(scene) {
   return clouds;
 }
 
-export function createView(el) {
+export function createView(el, current) {
+  theme = current;
+  geo = shapes(theme.solid.geo);
+  const sky = new THREE.Color(theme.land.sky[theme.solid.neon ? 0 : 1]).lerp(new THREE.Color(theme.land.sky[0]), 0.55);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -236,8 +366,8 @@ export function createView(el) {
   el.replaceChildren(renderer.domElement, labels);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 1500, 3000);
+  scene.background = sky;
+  scene.fog = new THREE.Fog(sky, 1500, 3000);
   scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x6d8a55, 2));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.6);
   sun.position.set(-260, 480, 380);
@@ -250,18 +380,13 @@ export function createView(el) {
 
   const centre = CASTLE_LEFT + CASTLE_WIDTH / 2 - 300;
   const sides = {
-    me: buildCastle('#c3d2e2', '#8fa3b8', '#2563a8', 20),
-    foe: buildCastle('#e5c4a0', '#bd946c', '#b83a3a', -20),
+    me: buildCastle(theme.me, 20),
+    foe: buildCastle(theme.foe, -20),
   };
-  const brick = new THREE.MeshLambertMaterial({ map: brickTexture() });
   for (const [name, dir] of [['me', 1], ['foe', -1]]) {
     const side = sides[name];
     side.root.position.x = centre * dir;
-    const body = new THREE.Mesh(GEO.box, brick);
-    body.scale.set(FENCE_WIDTH, 240, 110);
-    body.position.y = -120;
-    body.castShadow = body.receiveShadow = true;
-    side.fence = group(body, ...[-46, -23, 0, 23, 46].map((z) => m('box', '#e9dcc3', [0, 3, z], [FENCE_WIDTH + 4, 8, 13])));
+    side.fence = group(...FENCES[theme.kind]());
     side.fence.position.x = (FENCE_LEFT + FENCE_WIDTH / 2 - 300) * dir;
     side.goal = null;
     scene.add(side.root, side.fence);
@@ -333,6 +458,7 @@ export function createView(el) {
   raf = requestAnimationFrame(loop);
 
   return {
+    theme,
     update(me, foe) {
       for (const [name, s] of [['me', me], ['foe', foe]]) {
         const side = sides[name];
@@ -340,7 +466,7 @@ export function createView(el) {
         values[name][1].el.textContent = s.fence;
         const first = !side.goal;
         // Yıkılan kalenin çatıları ve bayrağı da yere gömülsün
-        side.goal = { castle: s.castle > 0 ? castleHeight(s.castle) : -90, fence: fenceHeight(s.fence) };
+        side.goal = { castle: s.castle > 0 ? castleHeight(s.castle) : -100, fence: fenceHeight(s.fence) };
         if (first) {
           side.rise.position.y = side.goal.castle;
           side.fence.position.y = side.goal.fence;
@@ -412,6 +538,9 @@ export function createView(el) {
     destroy() {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      materials.forEach((mat) => mat.dispose());
+      materials.clear();
+      Object.values(geo).forEach((g) => g.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
       el.replaceChildren();

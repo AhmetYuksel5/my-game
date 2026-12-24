@@ -2,8 +2,9 @@
 import { CARDS, STATS, describe } from './cards.js';
 import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
-import { ICON_SETS, iconEl, saveSetting, settings } from './settings.js';
+import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
+import { THEMES, applyTheme } from './themes.js';
 import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +42,7 @@ function toast(text, ms = 3500) {
 function show(screen) {
   for (const id of ['lobby', 'waiting', 'game']) $(id).hidden = id !== screen;
   setMusic(screen === 'game');
+  document.body.classList.toggle('playing', screen === 'game');
   // Oda listesi giriş ekranında da, kendi odanda rakip beklerken de görünür
   if (screen === 'lobby') document.querySelector('.join').before($('rooms'));
   if (screen === 'waiting') $('waiting').querySelector('[data-leave]').before($('rooms'));
@@ -178,7 +180,7 @@ function cardEl(key, tag = 'div') {
   const [res, amount] = card.cost;
   const el = document.createElement(tag);
   el.className = `card ${res}`;
-  for (const [cls, content] of [['title', card.name], ['art', iconEl('card', key, card.icon)], ['text', describe(card)]]) {
+  for (const [cls, content] of [['title', card.name], ['art', iconEl('card', key)], ['text', describe(card)]]) {
     const part = document.createElement('span');
     part.className = cls;
     part.append(content);
@@ -186,7 +188,7 @@ function cardEl(key, tag = 'div') {
   }
   const cost = document.createElement('span');
   cost.className = 'cost';
-  cost.append(iconEl('stat', res, STATS[res].icon), String(amount));
+  cost.append(iconEl('stat', res), String(amount));
   el.prepend(cost);
   return el;
 }
@@ -199,7 +201,7 @@ function renderStats(id, stats) {
     row.className = `${key} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
     row.title = s.name;
     row.innerHTML = `<dt aria-label="${s.name}"><span>${s.name}</span></dt><dd>${stats[key]}</dd>`;
-    row.firstChild.prepend(iconEl('stat', key, s.icon));
+    row.firstChild.prepend(iconEl('stat', key));
     return row;
   }));
   shown[id] = stats;
@@ -219,7 +221,7 @@ function renderHand() {
   cancelHold();
   hand.classList.toggle('waiting', !ready);
   me.hand.forEach((c, i) => {
-    const id = `${c.id}-${c.key}-${settings.icons}`;
+    const id = `${c.id}-${c.key}-${settings.theme}`;
     let slot = hand.children[i];
     if (slot?.dataset.card !== id) {
       const fresh = document.createElement('div');
@@ -401,18 +403,20 @@ function renderResult() {
   }
 }
 
+const currentTheme = () => ({ id: settings.theme, ...THEMES[settings.theme] });
+
 // 2B hemen açılır; 3B kütüphanesi yalnızca seçilince indirilir
 async function setView(name, remember = true) {
   try {
     const module = name === '3d' ? await import('./view3d.js') : view2d;
     stopEffect();
     view?.destroy();
-    view = module.createView($('scene'));
+    view = module.createView($('scene'), currentTheme());
     if (remember) saveSetting('view', name);
   } catch (err) {
     console.error(err);
     toast('Bu cihazda 3B görünüm açılamadı.');
-    view = view2d.createView($('scene'));
+    view = view2d.createView($('scene'), currentTheme());
     name = '2d';
   }
   document.body.classList.toggle('view-3d', name === '3d');
@@ -446,7 +450,7 @@ $('share').onclick = async () => {
     if (err.name !== 'AbortError') toast(url);
   }
 };
-$('pause').onclick = () => $('menu').showModal();
+$('pause').onclick = () => { $('menu').showModal(); markTheme(); };
 $('continue').onclick = () => $('menu').close();
 $('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
 $('rematch').onclick = () => send({ t: 'rematch' });
@@ -461,14 +465,34 @@ for (const el of document.querySelectorAll('[data-leave]')) {
 }
 
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
-$('icons').append(...Object.entries(ICON_SETS).map(([key, label]) => new Option(label, key, false, key === settings.icons)));
-$('icons').onchange = () => {
-  saveSetting('icons', $('icons').value);
+
+// ---- Tema seçici: giriş ekranında ve menüde aynı liste ----
+function markTheme() {
+  for (const b of document.querySelectorAll('[data-theme-id]')) {
+    const on = b.dataset.themeId === settings.theme;
+    b.setAttribute('aria-pressed', on);
+    if (on) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.clientWidth) / 2;
+  }
+}
+for (const list of document.querySelectorAll('.themes')) {
+  list.append(...Object.entries(THEMES).map(([id, theme]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.themeId = id;
+    b.append(iconEl('stat', 'castle', id), theme.name);
+    b.onclick = () => setTheme(id);
+    return b;
+  }));
+}
+async function setTheme(id) {
+  saveSetting('theme', id);
+  applyTheme(id);
+  markTheme();
+  await setView(settings.view);
   if (!state?.game) return;
-  $('last').replaceChildren(); // render() yeni simgeyle tekrar çizer
-  renderBoard();
+  $('last').replaceChildren(); // render() yeni simgelerle tekrar çizer
   render();
-};
+}
 
 // ---- Ses ----
 function applyVolume() {
@@ -504,6 +528,8 @@ $('name').value = localStorage.getItem('name') ?? '';
 $('code').value = new URLSearchParams(location.search).get('oda') ?? '';
 if (!session.get()) show('lobby');
 const wanted = settings.view;
+applyTheme(settings.theme);
+markTheme();
 await setView('2d', false);
 if (!SERVER && location.hostname.endsWith('.github.io')) {
   $('solo').disabled = true;

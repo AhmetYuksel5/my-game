@@ -11,7 +11,7 @@
 - Kalesini **100**'e çıkaran veya rakibin kalesini **0**'a indiren kazanır.
 
 ## Görünüm
-Sağ üstteki duraklat düğmesinden **2B Klasik / 3B** görünüm ve 10 simge setinden biri seçilir. Telefonu çevirince ekran yatay veya dikey düzene kendiliğinden geçer.
+Sağ üstteki duraklat düğmesinden **2B Klasik / 3B** görünüm ve 10 temadan biri seçilir (Şövalye, Osmanlı, Karınca, Piksel, Vitray, Ağaç baskı, Kâğıt, Neon, Altın, Pastel boya). Telefonu çevirince ekran yatay veya dikey düzene kendiliğinden geçer.
 
 ## Ses
 Efekt ve müzik yüksekliği duraklat menüsünden ayarlanır. Savaş alanındaki hoparlör düğmesi hepsini susturur.

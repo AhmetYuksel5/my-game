@@ -9,11 +9,13 @@ Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanl
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
-- `public/view2d.js`, `public/view3d.js`: aynı savaş alanının 2B (SVG) ve 3B (three.js) çizimi. İkisi aynı arayüzü sunar; yeni figür ikisine de eklenir.
+- `public/themes.js`: 10 tema. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
+- `public/figures2d.js`: 2B kale, sur, figür ve arka plan çizimleri; `public/view2d.js` bunları sahneye yerleştirir.
+- `public/view3d.js`: aynı savaş alanının 3B (three.js) çizimi. 2B ile aynı arayüzü sunar; yeni figür ikisine de eklenir.
 - `public/effects.js`: kart animasyonları. Kart `anim` alanıyla seçer; animasyonlar hep soldan sağa yazılır, rakip için aynalanır.
 - `public/sound.js`: ses motoru ve her animasyonun ses zamanları (`CUES`, `IMPACT`). Yeni animasyona ses de eklenir; test denetler. Sesler `public/sounds/` içinde, `tools/make-sounds.py` ile üretilir (`docs/SESLER.md`).
 - `public/config.js`: GitHub Pages'in bağlanacağı sunucu adresi. `tools/yayinla.sh`: Cloud Run kurulumu.
-- `public/icons/`: simge setleri; adları `public/settings.js` içinde. Denetim: `node tools/check-icons.js <klasör>`
+- `public/icons/<tema>/`: temanın 38 simgesi. Yeni kart eklenince her temaya simgesi de eklenir. Denetim: `node tools/check-icons.js <klasör>`
 - `public/nokta/`: Nokta Kuşatma, aynı sunucuyu kullanan ikinci oyun (`/nokta/`). `rules.js` ortak kurallar, `server/nokta.js` odalar ve hamle denetimi (`/nokta-ws`).
 
 ## Komutlar

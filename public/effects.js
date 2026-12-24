@@ -21,8 +21,8 @@ function stage(view, mine, foeStats, meStats) {
   const cleanups = [];
   const foeSide = mine ? 'foe' : 'me';
   const s = {
-    tint: mine ? '#2563a8' : '#b83a3a',
-    foeTint: mine ? '#b83a3a' : '#2563a8',
+    tint: view.theme[mine ? 'me' : 'foe'].main,
+    foeTint: view.theme[foeSide].main,
     foeTop: castleTop(foeStats.castle),
     meTop: castleTop(meStats.castle),
     end: 0,
