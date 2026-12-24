@@ -17,6 +17,7 @@ export const settings = {
   effectsVolume: level('effectsVolume', 80),
   musicVolume: level('musicVolume', 40),
   muted: localStorage.getItem('muted') === 'true',
+  voice: localStorage.getItem('voice') !== 'false',
 };
 
 export function saveSetting(key, value) {

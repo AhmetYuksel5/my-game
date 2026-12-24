@@ -272,32 +272,50 @@ const facing = (obj, deg = 45) => {
 };
 
 // Hamamcan+ (roach3d): karakter rehberine birebir uyumlu 3B kafa ve kostüm parçaları
-function roach3dHead({ diva = false, cap = false, mirror = false, hardHat = false, helmetRed = false } = {}) {
+function roach3dHead({ diva = false, cap = false, mirror = false, hardHat = false, helmetRed = false, commander = false, bulbHat = false } = {}) {
+  const skinTint = commander ? '#a97e62' : '#ffffff';
   const parts = [
-    m('ball', '#ffffff', [0.4, 25.6, 0], [9.4, 7.6, 10.6], { tex: 'skin' }),
-    m('ball', '#ffffff', [-0.4, 33.0, 0], [7.5, 7.8, 7.8], { tex: 'skin' }),
+    m('ball', skinTint, [0.4, 25.6, 0], [9.4, 7.6, 10.6], { tex: 'skin' }),
+    m('ball', skinTint, [-0.4, 33.0, 0], [7.5, 7.8, 7.8], { tex: 'skin' }),
     ...(diva ? [] : [m('ball', '#4f301e', [2.8, 20.6, 0], [6.8, 3.2, 8.0], { line: false })]),
     ...[1, -1].flatMap((side) => [
       // Göz altı torbası, parlak göz küresi, göz kapağı, zeytin-ela iris, göz bebeği, ışık parıltısı
       m('ball', '#6e3a28', [5.6, 31.6, side * 5.2], [4.9, 4.6, 4.9], { line: false }),
       m('ball', '#faf7ee', [6.2, 32.8, side * 5.3], 4.6, { look: 'gloss', line: false }),
-      m('dome', diva ? '#9b4dca' : '#a96c48', [6.1, 33.4, side * 5.3], [4.85, 4.7, 4.85], { rot: [0, 0, diva ? -14 : -22], look: diva ? 'gloss' : 'solid', line: false }),
+      m('dome', diva ? '#9b4dca' : commander ? '#7c4c30' : '#a96c48', [6.1, 33.4, side * 5.3], [4.85, 4.7, 4.85], { rot: [0, 0, diva ? -14 : commander ? -30 : -22], look: diva ? 'gloss' : 'solid', line: false }),
       m('ball', '#7f8344', [9.8, 32.6, side * 5.1], [1.9, 2.2, 2.2], { look: 'gloss', line: false }),
       m('ball', '#140f0b', [10.7, 32.6, side * 5.1], [1.1, 1.25, 1.25], { look: 'gloss', line: false }),
       m('ball', '#ffffff', [11.1, 33.6, side * 5.5], 0.55, { glow: true }),
-      m('box', '#2e180d', [7.8, 38.2, side * 5.0], [2.0, 1.3, 4.6], { rot: [side * -8, 0, 12], line: false }),
+      m('box', '#201008', [7.8, commander ? 37.4 : 38.2, side * 5.0], [2.4, commander ? 2.0 : 1.3, 4.8], { rot: [side * (commander ? 22 : -8), 0, 12], line: false }),
       // Sarkan parlak kızıl-turuncu kanat kabuğu
       m('ball', '#ffffff', [-2.8, 27.2, side * 9.8], [5.4, 12.6, 2.5], { rot: [side * 12, 0, -6], look: 'gloss', tex: 'carapace' }),
       // İki ayrık kare üst ön diş ve alt dişler
-      m('box', '#f5ebd0', [10.4, 24.4, side * 2.9], [1.4, 2.6, 2.2], { look: 'gloss', line: false }),
-      m('box', '#ebe0c2', [9.6, 21.8, side * 1.4], [1.1, 1.4, 1.5], { line: false }),
+      ...(commander ? [] : [
+        m('box', '#f5ebd0', [10.4, 24.4, side * 2.9], [1.4, 2.6, 2.2], { look: 'gloss', line: false }),
+        m('box', '#ebe0c2', [9.6, 21.8, side * 1.4], [1.1, 1.4, 1.5], { line: false }),
+      ]),
       // Uzun kıvrık eklemli antenler
       m('tube', '#7d3017', [1.2, 44.5, side * 3.4], [0.55, 13, 0.55], { rot: [side * 22, 0, -10], line: false }),
       m('tube', '#8f3a1c', [2.8, 52.5, side * 9.6], [0.4, 11, 0.4], { rot: [side * 58, 0, -18], line: false }),
     ]),
-    m('ball', '#3a110e', [8.0, 23.4, 0], [3.6, 3.4, 6.8], { line: false }),
-    m('ball', '#ffffff', [7.5, 20.6, 0], [3.4, 1.6, 6.5], { tex: 'skin', line: false }),
+    m('ball', '#3a110e', [8.0, 23.4, 0], [3.6, commander ? 2.0 : 3.4, 6.8], { line: false }),
+    m('ball', skinTint, [7.5, 20.6, 0], [3.4, 1.6, 6.5], { tex: 'skin', line: false }),
   ];
+  if (commander) {
+    // Gür pala bıyık (Komutan Böcek)
+    parts.push(
+      m('ball', '#18100c', [10.4, 25.4, 0], [2.6, 2.6, 6.8], { line: false }),
+      m('ball', '#18100c', [9.6, 23.8, 4.6], [2.0, 2.2, 2.4], { line: false }),
+      m('ball', '#18100c', [9.6, 23.8, -4.6], [2.0, 2.2, 2.4], { line: false }),
+    );
+  }
+  if (bulbHat) {
+    // "Ben ampulüm! Lülülülü!" tepede parlayan ampul
+    const b = bulb();
+    b.position.set(0, 48, 0);
+    b.scale.setScalar(1.05);
+    parts.push(b);
+  }
   if (diva) {
     parts.push(
       m('ball', '#d91b5c', [9.2, 23.4, 0], [2.6, 3.6, 7.6], { look: 'gloss', line: false }),
@@ -350,8 +368,8 @@ function buildRoach3D(color, gear = []) {
   let body;
   let headOpts = {};
   if (has('helmet')) {
-    // Asker Hali: Türk kamuflaj üniforması, palaska kemer, siyah postallar, kep
-    headOpts = { cap: true };
+    // Asker Hali: Türk kamuflaj üniforması, palaska kemer, siyah postallar, kep (roketatarda bıyıklı Komutan!)
+    headOpts = { cap: true, commander: has('launcher') };
     body = [
       m('box', '#1b1c1f', [-1.2, 2.2, -3.2], [6.2, 4.4, 3.6], { look: 'gloss' }),
       m('box', '#1b1c1f', [2.4, 2.2, 3.2], [6.2, 4.4, 3.6], { look: 'gloss' }),
@@ -395,7 +413,8 @@ function buildRoach3D(color, gear = []) {
       m('box', '#b6895b', [6.2, 11.6, 4.2], [2.6, 3.4, 3.0]),
     ];
   } else if (has('hood') && !has('bow') && !has('barrel')) {
-    // Deli Gömleği Hali: krem kanvas gömlek, kayışlar, orta metal toka, önde bağlı kollar
+    // Deli Gömleği Hali: krem kanvas gömlek, kayışlar, orta metal toka, önde bağlı kollar + tepede ampul!
+    headOpts = { bulbHat: !has('sack') };
     body = [
       ...insectFeet,
       m('robe', '#ffffff', [0, 15.2, 0], [8.0, 14.5, 7.6], { tex: 'straitjacket' }),
@@ -676,10 +695,16 @@ function brickTexture() {
 }
 
 const TREES = {
-  // Hastane bahçesi: çam, sokak lambası, çöp konteyneri
+  // Hastane bahçesi: çam, sokak lambası, çöp konteyneri (Hamamcan+'ta ayrıca sarı-yeşil belediye otobüsü!)
   roach: (land, i) => (i % 5 === 1 ? [m('box', land.trunk, [0, 16], [44, 26, 26]), m('box', land.tree, [0, 31], [48, 5, 30]), ...[-15, 15].map((x) => m('ball', '#4a4f57', [x, 3, 12], 4))]
     : i % 5 === 3 ? [m('tube', '#6b7280', [0, 38], [1.8, 76, 1.8]), m('box', '#6b7280', [8, 76], [18, 2.4, 2.4]), m('box', '#ffe45c', [16, 73], [12, 4, 7], { glow: true })] : TREES.knight(land)),
-  roach3d: (land, i) => TREES.roach(land, i),
+  roach3d: (land, i) => (i % 6 === 4 ? [
+    m('box', '#2e7d52', [0, 20, 0], [84, 30, 28], { look: 'gloss' }),
+    m('box', '#f5c72c', [0, 12, 0], [85, 6, 29], { line: false }),
+    ...[-26, -8, 10, 28].map((x) => m('box', '#bfe7f7', [x, 24, 14.3], [13, 11, 0.8], { look: 'gloss', line: false })),
+    ...[-24, 24].map((x) => m('tube', '#2a2d32', [x, 6, 12], [6.5, 4, 6.5], { rot: [90, 0, 0], look: 'gloss' })),
+    m('box', '#ffe45c', [42.3, 12, 8], [1, 4, 5], { glow: true }),
+  ] : TREES.roach(land, i)),
   knight: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 9], [4, 20, 4]), m('cone', tree, [0, 36], [20, 42, 20]), m('cone', tree2, [0, 56], [14, 32, 14])],
   ottoman: ({ trunk, tree }) => [m('tube', trunk, [0, 6], [3, 14, 3]), m('ball', tree, [0, 50], [10, 42, 10])],
   ant: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 16], [6, 34, 6]), m('dome', tree, [0, 30], [25, 26, 25]), ...[[-9, 48, 18], [10, 44, 19], [1, 54, 8], [17, 38, 12]].map(([x, y, z]) => m('ball', tree2, [x, y, z], 4, { line: false }))],

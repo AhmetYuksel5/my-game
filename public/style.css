@@ -193,8 +193,12 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 
 /* Konuşma balonları: kalenin üstünde durur, dokunmayı engellemez */
 #bubbles { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-.bubble { position: absolute; width: max-content; max-width: min(210px, 48vw); padding: 7px 11px; border-radius: 14px; border: 2.5px solid #24304a; background: #fff; color: #24304a; font-size: .92rem; line-height: 1.2; font-weight: 800; text-align: center; animation: say .25s ease-out; }
+.bubble { position: absolute; width: max-content; max-width: min(230px, 52vw); padding: 7px 11px; border-radius: 14px; border: 2.5px solid #24304a; background: #fff; color: #24304a; font-size: .9rem; line-height: 1.2; font-weight: 800; text-align: center; animation: say .25s ease-out; }
+.bubble.has-avatar { display: flex; align-items: center; gap: 7px; text-align: left; padding: 5px 10px 5px 6px; }
+.bubble.has-avatar img { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--paper); border: 1.5px solid #24304a; padding: 1px; }
 .bubble::before, .bubble::after { content: ''; position: absolute; left: var(--tail); translate: -50% 0; border: solid transparent; border-bottom: 0; }
 .bubble::before { top: 100%; border-width: 13px 9px; border-top-color: #24304a; }
 .bubble::after { top: calc(100% - 3px); border-width: 11px 7px; border-top-color: #fff; }
 @keyframes say { from { transform: scale(.5); opacity: 0; } }
+.menu-row.check { justify-content: space-between; cursor: pointer; }
+.menu-row.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--mine); }

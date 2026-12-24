@@ -204,8 +204,12 @@ export function createArt(theme) {
       + dot(-2.8, -31.6, 2.1, '#7f8344') + dot(7.8, -31.6, 2.1, '#7f8344')
       + dot(-2.8, -31.6, 1.1, '#140f0b') + dot(7.8, -31.6, 1.1, '#140f0b')
       + dot(-3.4, -32.4, 0.55, '#ffffff') + dot(7.2, -32.4, 0.55, '#ffffff')
-      + flat('M-6.5-25.6q8 4 16.4 0-1 6.6-8.2 6.6t-8.2-6.6z', gear.includes('diva') ? '#d91b5c' : '#3a110e')
-      + flat('M-3.6-24.4l2.8.6v2.8h-2.8zM4.4-23.8l2.8-.6v3.4H4.4z', '#f5ebd0')
+      + (gear.includes('launcher')
+        ? line('M-8-38l7 2M12-38l-7 2', '#1a0e08', 2.4) + shape('M-6-25q8-5 17 0-2 5-8.5 3-6.5 2-8.5-3z', '#1a0e08')
+        : flat('M-6.5-25.6q8 4 16.4 0-1 6.6-8.2 6.6t-8.2-6.6z', gear.includes('diva') ? '#d91b5c' : '#3a110e')
+          + flat('M-3.6-24.4l2.8.6v2.8h-2.8zM4.4-23.8l2.8-.6v3.4H4.4z', '#f5ebd0'))
+      + (gear.includes('hood') && !gear.includes('bow') && !gear.includes('barrel') && !gear.includes('sack')
+        ? ball(1.5, -48, 5.2, '#ffe45c') + shape('M-1-43h5v3.5h-5z', '#9aa3ad') : '')
     : kind === 'roach'
     ? shape(round(-3.6, -32, 4.7), '#fffdf6') + shape(round(7, -32, 4.7), '#fffdf6') + dot(-2.8, -31.6, 1.4, '#1a120c') + dot(7.8, -31.6, 1.4, '#1a120c')
       + flat('M-6.5-25.6q8 4 16.4 0-1 6.6-8.2 6.6t-8.2-6.6z', '#4a1512') + flat('M-3.6-24.4l2.8.6v2.8h-2.8zM4.4-23.8l2.8-.6v3.4H4.4z', '#fdf3d6')
@@ -384,7 +388,11 @@ export function createArt(theme) {
     ottoman: () => line('M0-2v-8', land.trunk, 3.4) + shape('M0-76q13 34 8 60-8 9-16 0-5-26 8-60z', land.tree) + shade('M0-76q13 34 8 60-3 3-6 4 4-32-2-64z'),
     ant: () => shape('M-5 0q3-14 1-26h8q-2 12 1 26z', land.trunk) + shape('M-20-22q1-24 20-24t20 24q-20 8-40 0z', land.tree) + dot(-7, -34, 3.4, land.tree2) + dot(6, -37, 3, land.tree2) + dot(11, -28, 2.6, land.tree2),
   };
-  TREES.roach3d = TREES.roach;
+  TREES.roach3d = (i) => (i % 6 === 4
+    ? shape('M-34-4v-24q0-4 4-4h60q4 0 4 4v24z', '#2e7d52') + flat('M-34-12h68v5h-68z', '#f5c72c')
+      + [-26, -12, 2, 16].map((x) => shape(`M${x}-26h10v10h-10z`, '#bfe7f7')).join('')
+      + ball(-20, -3, 5.5, '#2a2d32') + ball(20, -3, 5.5, '#2a2d32') + dot(-20, -3, 2, '#cfd6dc') + dot(20, -3, 2, '#cfd6dc')
+    : TREES.roach(i));
   function scenery() {
     const horizon = GROUND - 16;
     let hills = `M-1800 ${horizon + 30}V${horizon - 20}`;
