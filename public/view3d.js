@@ -100,7 +100,7 @@ const slipper = (x, y, z, turn = 0, size = 1, color = '#ffd23f') => {
   g.scale.setScalar(size);
   return g;
 };
-const soap = (x, y, z = 0) => m('box', '#ff9db4', [x, y, z], [20, 10, 12]);
+const bulb = () => group(m('ball', '#ffe45c', [0, 2], 7, { glow: true }), m('tube', '#9aa3ad', [0, -6], [3, 6, 3]));
 const barrel = (x, y) => (theme.kind === 'roach' ? [
   m('tube', '#5fa8e6', [x, y], [6.5, 15, 6.5]), m('tube', '#ffffff', [x, y], [6.8, 3, 6.8]), m('ball', '#ff9a1f', [x + 3, y + 13], 2.5, { glow: true })] : [
   m('tube', '#7a4a24', [x, y], [7, 16, 7]), m('tube', '#333', [x, y + 5], [7.3, 1.5, 7.3]), m('tube', '#333', [x, y - 5], [7.3, 1.5, 7.3]),
@@ -123,16 +123,20 @@ const GEAR = {
     knight: () => [m('dome', '#ffc928', [0, 29], 6.8), m('tube', '#ffc928', [2, 29], [8, 1, 7])],
     ottoman: () => [m('tube', '#d1432f', [0, 37], [4.6, 8, 4.6]), m('tube', '#f7f4ea', [0, 32.5], [6.8, 3.4, 6.8])],
     ant: () => [m('dome', '#ffc928', [1, 31], 9.8), m('tube', '#ffc928', [3, 31], [11, 1, 10])],
-    roach: () => [m('dome', '#8fdcf2', [0, 38], [8.4, 9, 8.4]), m('tube', '#ffffff', [0, 38.4], [8.6, 1.6, 8.6])],
+    roach: () => [m('dome', '#ffc928', [0, 38], [8.6, 9, 8.6]), m('tube', '#ffc928', [0, 38.4], [10.5, 1.4, 10.5])],
   }),
   bow: () => (theme.kind === 'roach' ? [m('box', ROACH, [6, 21, 4], [9, 2.6, 2.6], { rot: [0, 0, 35] }), slipper(13, 27, 4, 50)] : [m('box', SKIN, [5, 19, 4], [11, 3, 3]), Object.assign(m('arc', WOOD, [9, 19, 4], 1, { rot: [0, 0, -90] })), m('box', '#ffffff', [9, 19, 4], [0.6, 22, 0.6])]),
   sword: () => (theme.kind === 'roach' ? [m('box', ROACH, [7, 18, 5], [9, 2.6, 2.6]), slipper(14, 24, 5, 65)] : [m('box', SKIN, [7, 18, 5], [9, 3, 3]), m('box', STEEL, [15, 25, 5], [2.5, 20, 1.2], { rot: [0, 0, -35] }), m('box', WOOD, [10, 18, 5], [8, 2, 2.5], { rot: [0, 0, -35] })]),
   hammer: () => [pivot('arm', [4, 19, 5], m('box', SKIN, [6, 2], [12, 3, 3]), m('box', WOOD, [12, 7], [2.5, 16, 2.5]), m('box', '#59636e', [13, 15], [13, 7, 7]))],
   wizard: () => [
-    ...(theme.kind === 'roach' ? [m('ball', '#ffffff', [0, 40], [8.6, 5, 8.6]), m('ball', '#ffffff', [0, 44], [6, 4.4, 6]), m('ball', '#8d5fd6', [6, 42, 6], 2)] : theme.kind === 'ant'
+    ...(theme.kind === 'roach' ? [m('tube', '#ffffff', [0, 38.5], [8.4, 2.4, 8.4]), m('ball', '#dfe8ef', [5.6, 41, 5.6], 3), m('robe', '#ffffff', [-0.6, 14], [8.6, 16, 7.4])] : theme.kind === 'ant'
       ? [m('cone', '#5fae3a', [1, 44], [9, 20, 9]), m('tube', '#5fae3a', [1, 34], [12, 1.4, 12])]
       : [m('cone', theme.kind === 'ottoman' ? '#2453b8' : '#5b3fb0', [0, 40], [7.5, 19, 7.5]), m('tube', theme.kind === 'ottoman' ? '#d1432f' : '#5b3fb0', [0, 31.5], [10, 1.2, 10]), m('cone', '#eeeeee', [4, 20], [4, 11, 4], { rot: [180, 0, 0] })]),
-    m('tube', WOOD, [11, 19, 4], [1.2, 38, 1.2]), m('ball', '#ffe27a', [11, 41, 4], 4.5, { glow: true })],
+    ...(theme.kind === 'roach'
+      ? [m('tube', '#8a94a0', [13, 21, 4], [0.9, 42, 0.9]), m('box', '#7fd3f0', [9, 36, 4], [6, 10, 3])]
+      : [m('tube', WOOD, [11, 19, 4], [1.2, 38, 1.2]), m('ball', '#ffe27a', [11, 41, 4], 4.5, { glow: true })])],
+  launcher: () => [m('tube', '#5c6b34', [1, 21, 8], [3.6, 34, 3.6], { rot: [0, 0, 90] }), m('tube', '#4b5631', [19, 21, 8], [5.4, 4, 5.4], { rot: [0, 0, 90] })],
+  diva: () => [m('cone', '#f2c230', [0, 46], [6, 10, 6]), m('tube', '#f2c230', [0, 41.5], [6.6, 3, 6.6]), ...[0, 60, 120, 180, 240, 300].map((a) => m('ball', '#ff9fcb', [Math.cos(rad(a)) * 7, 18, Math.sin(rad(a)) * 7], 3.6)), ...[8, 2].map((z) => m('box', '#3a1460', [9 - z / 3, 33, z + 3], [5, 5, 5], { rot: [0, -45, 0], line: false }))],
   sack: () => [m('ball', '#a97a45', [-11, 20], [9, 10, 9]), m('ball', '#ffd54a', [-11, 29], 4)],
   barrel: () => barrel(10, 17),
 };
@@ -151,10 +155,10 @@ const BODY = {
     m('box', '#8a3a24', [-3, 2, -3], [6, 4, 4]), m('box', '#8a3a24', [4, 2, 3], [6, 4, 4]),
     m('robe', color, [0, 13], [9, 20, 8]), m('tube', '#f7f4ea', [0, 14], [7.6, 3.4, 7]), m('ball', SKIN, [0, 28], 5.5),
     m('box', '#2a1a12', [5.2, 26.5], [1.6, 1.4, 6], { line: false }), m('ball', '#222222', [5, 30, 2], 0.9, { line: false }), m('ball', '#222222', [5, 30, -2], 0.9, { line: false })],
-  // Hamamcan: yanlardan sarkan kanatlar, fırlak gözler, seyrek dişler, belde takım renginde peştemal
+  // Hamamcan: sarkan kanatlar, fırlak gözler, seyrek dişler, beyaz atlet, takım renginde pijama
   roach: (color) => [
-    m('box', LIMB, [-2, 4, -3], [2.4, 8, 2.4]), m('box', LIMB, [2, 4, 3], [2.4, 8, 2.4]), m('ball', '#d9a673', [0, 15], [6.5, 9, 6.5]),
-    m('tube', color, [0, 9.5], [7.4, 8, 7.4]), m('tube', '#ffffff', [0, 9], [7.6, 1.8, 7.6], { line: false }),
+    m('box', LIMB, [-2, 4, -3], [2.4, 8, 2.4]), m('box', LIMB, [2, 4, 3], [2.4, 8, 2.4]), m('ball', '#ffffff', [0, 15], [6.6, 9, 6.6]),
+    m('tube', color, [0, 9.5], [7.4, 8, 7.4]), ...[-3, 0, 3].map((z) => m('box', '#ffffff', [0, 9.5, z], [15, 7.6, 1.2], { line: false })),
     ...[3.5, -3.5].map((z) => m('ball', WINGS, [-6, 13, z], [3, 11, 4.6], { rot: [0, 0, -12] })),
     facing(group(
       m('ball', ROACH, [0, 25], [9.6, 8, 11]), m('ball', ROACH, [0, 33], [7.8, 8, 8]), // geniş çene, dar tepe
@@ -185,11 +189,11 @@ function flame() {
 const FIGURES = {
   person: (o) => (o.flip ? flipped(person(o.color, o.gear)) : person(o.color, o.gear)),
   rider(o) {
-    if (theme.kind === 'roach') { // lastik ördek
-      const man = person(o.color, ['helmet', 'sword']);
-      man.position.set(-8, 14, 0);
-      return group(man, m('ball', '#ffd23f', [-4, 12], [27, 12, 15]), m('ball', '#ffd23f', [20, 28], 9), m('cone', '#ff8a1f', [31, 27], [4, 9, 5], { rot: [0, 0, -90] }), m('cone', '#ffd23f', [-29, 20], [6, 14, 7], { rot: [0, 0, 40] }),
-        m('ball', '#1a120c', [26, 31, 5], 1.8, { line: false }), m('ball', '#1a120c', [26, 31, -5], 1.8, { line: false }));
+    if (theme.kind === 'roach') { // kurye motoru
+      const man = person(o.color, ['sword']);
+      man.position.set(-5, 14, 0);
+      const wheel = (x) => m('tube', '#4a4f57', [x, 8], [8, 5, 8], { rot: [90, 0, 0] });
+      return group(man, wheel(-18), wheel(18), m('box', '#e2473a', [-8, 15], [30, 9, 11]), m('box', '#e2473a', [11, 10], [16, 4, 11]), m('box', '#e2473a', [18, 22], [6, 24, 10], { rot: [0, 0, 15] }), m('tube', '#4a4f57', [14, 35], [1.4, 18, 1.4], { rot: [90, 0, 0] }), m('box', '#ffd23f', [-24, 28], [17, 15, 15]), m('box', '#ffffff', [-24, 28, 7.8], [8, 8, 0.6], { line: false }));
     }
     const coat = { knight: '#8a5a34', ottoman: '#f0ece0', ant: '#6cc04a' }[theme.kind];
     const man = person(o.color, ['helmet']);
@@ -200,9 +204,9 @@ const FIGURES = {
       m('box', '#3d2614', [-21, 14], [3, 16, 3], { rot: [0, 0, -20] }), m('tube', '#d8c39c', [18, 32, 9], [1.2, 46, 1.2], { rot: [0, 0, -80] }), m('cone', STEEL, [43, 36.5, 9], [3, 9, 3], { rot: [0, 0, -80] }));
   },
   giant() {
-    if (theme.kind === 'roach') { // Dev Tellak
+    if (theme.kind === 'roach') { // Mahallenin abisi
       const skin = '#e8b184';
-      return facing(group(m('tube', skin, [-10, 12, -5], [7, 26, 7]), m('tube', skin, [10, 12, 5], [7, 26, 7]), m('ball', skin, [0, 48], [21, 24, 18]), m('tube', '#e2473a', [0, 32], [21, 20, 19]), m('tube', '#ffffff', [0, 31], [21.4, 4, 19.4], { line: false }),
+      return facing(group(m('tube', skin, [-10, 12, -5], [7, 26, 7]), m('tube', skin, [10, 12, 5], [7, 26, 7]), m('ball', '#ffffff', [0, 48], [21, 24, 18]), m('tube', '#3f86d8', [0, 32], [21, 20, 19]),
         m('ball', '#f0bd90', [1, 80], [15, 17, 14]), m('ball', '#1a120c', [14, 84, 5], 2, { line: false }), m('ball', '#1a120c', [14, 84, -5], 2, { line: false }), m('ball', '#3b1d10', [14, 76, 0], [4, 3, 10]),
         pivot('arm', [14, 58, 14], m('tube', skin, [10, -2], [5, 24, 5], { rot: [0, 0, 80] }), slipper(29, 18, 0, 80, 2.6))), 30);
     }
@@ -226,18 +230,21 @@ const FIGURES = {
     m('cone', belly, [40, 31, 5], [2.5, 14, 2.5], { rot: [0, 0, 50] }), m('cone', belly, [40, 31, -5], [2.5, 14, 2.5], { rot: [0, 0, 50] }),
     m('ball', '#ffd400', [56, 26, 7], 2.6, { glow: true }), m('ball', '#ffd400', [56, 26, -7], 2.6, { glow: true }), ...wings(wing, 9));
   },
-  phoenix: () => (theme.kind === 'roach' ? group( // simitli martı
+  phoenix: () => (theme.kind === 'roach' ? group( // martı
     m('ball', '#ffffff', [0, 0], [22, 10, 10]), m('ball', '#ffffff', [20, 9], 9), m('cone', '#ffb02e', [32, 8], [3, 10, 3], { rot: [0, 0, -90] }), m('cone', '#ffffff', [-26, 2], [7, 16, 4], { rot: [0, 0, 90] }),
-    m('ball', '#1a120c', [26, 12, 5], 1.7, { line: false }), m('ball', '#1a120c', [26, 12, -5], 1.7, { line: false }), m('tube', '#d98a35', [12, 0], [12.5, 4, 12.5], { rot: [0, 0, 70] }), ...wings('#e6ebef', 4)) : group(
+    m('ball', '#1a120c', [26, 12, 5], 1.7, { line: false }), m('ball', '#1a120c', [26, 12, -5], 1.7, { line: false }), ...wings('#e6ebef', 4)) : group(
     m('ball', '#ff6a1f', [0, 0], [20, 9, 9], { glow: true }), m('ball', '#ffb52e', [20, 8], 8, { glow: true }), m('cone', '#7a3b10', [31, 8], [3, 9, 3], { rot: [0, 0, -90] }),
     m('cone', '#ff8a1f', [-34, -8, 5], [5, 40, 5], { rot: [0, 0, 110], glow: true }), m('cone', '#ffb52e', [-32, -14, -4], [4, 36, 4], { rot: [0, 0, 125], glow: true }), ...wings('#ffb52e', 4))),
   flame,
   star: (o) => m('gem', o.color, [0, 0], [4.5, 7, 4.5], { glow: true }),
   dot: (o) => m('rock', o.color, [0, 0], o.r, { glow: true }),
   arrow: () => (theme.kind === 'roach' ? slipper(0, 0, 0) : group(m('tube', WOOD, [-2, 0], [0.9, 24, 0.9], { rot: [0, 0, 90] }), m('cone', STEEL, [12, 0], [3, 8, 3], { rot: [0, 0, -90] }), m('box', '#ffffff', [-13, 0], [6, 5, 0.6]), m('box', '#ffffff', [-13, 0], [6, 0.6, 5]))),
-  spear: () => group(m('tube', '#8a6236', [-3, 0], [1.3, 38, 1.3], { rot: [0, 0, 90] }), theme.kind === 'roach' ? m('box', '#ffe9b0', [18, 0], [8, 16, 10]) : m('cone', STEEL, [21, 0], [3.5, 12, 3.5], { rot: [0, 0, -90] })),
-  boulder: () => (theme.kind === 'roach' ? soap(0, 0) : m('rock', '#7a828b', [0, 0], 10)),
+  spear: () => group(m('tube', '#8a6236', [-3, 0], [1.3, 38, 1.3], { rot: [0, 0, 90] }), theme.kind === 'roach' ? m('robe', '#ffd23f', [20, 0], [9, 15, 6], { rot: [0, 0, 90] }) : m('cone', STEEL, [21, 0], [3.5, 12, 3.5], { rot: [0, 0, -90] })),
+  boulder: () => (theme.kind === 'roach' ? slipper(0, 0, 0, 0, 1.2) : m('rock', '#7a828b', [0, 0], 10)),
+  rocket: () => group(m('tube', '#6f7a4a', [-3, 0], [4.4, 26, 4.4], { rot: [0, 0, 90] }), m('cone', '#e2473a', [15, 0], [4.4, 11, 4.4], { rot: [0, 0, -90] }), m('box', '#4b5631', [-16, 0], [6, 15, 1.4]), m('box', '#4b5631', [-16, 0], [6, 1.4, 15]), m('cone', '#ff8a1f', [-27, 0], [4, 17, 4], { rot: [0, 0, 90], glow: true })),
+  flash: () => m('box', '#fff6c8', [0, 0, 130], [6000, 6000, 1], { glow: true }), // ortalık aydınlanır
   torch() {
+    if (theme.kind === 'roach') return bulb();
     const fire = flame();
     fire.scale.setScalar(0.5);
     fire.position.set(6, 0, 0);
@@ -248,7 +255,7 @@ const FIGURES = {
   catapult() {
     const wheels = [-20, 20].flatMap((x) => [-15, 15].map((z) => m('tube', '#5b3a1e', [x, 8, z], [9, 4, 9], { rot: [90, 0, 0] })));
     const frame = [-11, 11].flatMap((z) => [m('box', '#7a5230', [0, 10, z], [60, 5, 5]), m('box', '#7a5230', [-10, 22, z], [5, 32, 5], { rot: [0, 0, -38] }), m('box', '#7a5230', [10, 22, z], [5, 32, 5], { rot: [0, 0, 38] })]);
-    const load = theme.kind === 'roach' ? soap(-39, 12) : m('rock', '#7a828b', [-39, 12], 9);
+    const load = theme.kind === 'roach' ? slipper(-39, 9, 0) : m('rock', '#7a828b', [-39, 12], 9);
     load.name = 'load';
     return group(...wheels, ...frame, m('tube', '#3d2614', [0, 33], [2.5, 28, 2.5], { rot: [90, 0, 0] }),
       pivot('arm', [0, 33], m('box', '#5b3a1e', [-12, -1], [54, 5, 5], { rot: [0, 0, -9] }), m('tube', '#3d2614', [-39, 4], [9, 4, 9]), load));
@@ -265,7 +272,7 @@ const FIGURES = {
     return group(m('box', '#e0a21b', [180, -(GROUND - h / 2)], [8, h, 8]), m('box', '#e0a21b', [140, -(top - 58)], [112, 6, 6]), m('box', '#59636e', [194, -(top - 52)], [14, 14, 12]));
   },
   block: () => group(m('tube', '#444444', [0, 36], [0.7, 48, 0.7]), m('box', '#c9d3dd', [0, 3], [30, 18, 20])),
-  brick: () => m('box', { knight: '#b5533c', ottoman: '#f7f4ea', ant: '#a8642c', roach: '#5cc3b8' }[theme.kind], [0, 0], [18, 11, 40]),
+  brick: () => m('box', { knight: '#b5533c', ottoman: '#f7f4ea', ant: '#a8642c', roach: '#c9583a' }[theme.kind], [0, 0], [18, 11, 40]),
   gem: (o) => m('gem', o.color, [0, 0], [7, 10, 7]),
   orb: (o) => group(m('ball', o.color, [0, 0], 12, { glow: true }), m('ball', '#ffffff', [0, 0, 8], 7, { glow: true })),
   cloud: () => group(...[[-42, 0, 24], [-12, 12, 30], [26, 6, 28], [52, -4, 20]].map(([x, y, r]) => m('ball', '#3a2e55', [x, y, -40], r))),
@@ -274,17 +281,17 @@ const FIGURES = {
 
 // ---- Kale, sur, çevre. Kalenin yerel y=0 noktası üst hizasıdır, gövde aşağı uzanır. ----
 const floors = (draw) => [0, 1, 2, 3, 4].flatMap((i) => draw(-34 - i * 38));
-const bulbs = (x, y, z, rad3) => [[0.5, 0.45, 0.72], [-0.5, 0.45, 0.72], [0, 0.72, 0.68], [0.72, 0.62, 0.25], [-0.72, 0.62, 0.25], [0, 0.3, 0.94]].map(([a, b, c]) => m('ball', '#fff3b0', [x + a * rad3, y + b * rad3, z + c * rad3], rad3 * 0.11, { glow: true }));
 const CASTLES = {
-  // Hamam: cam fanuslu kubbeler, çini kuşak
+  // Hastane: düz çatı, parmaklıklı pencereler, tabela, çanak, yarım kalmış kat filizleri
   roach({ main, wall, dark }) {
-    const parts = [m('box', dark, [0, -124, 0], [86, 240, 74]), m('box', '#5cc3b8', [0, -5, 0], [90, 9, 78]), m('dome', main, [0, -1, -4], [34, 36, 34]), ...bulbs(0, -1, -4, 35)];
-    for (const z of [-36, 36]) {
-      for (const x of [-46, 46]) parts.push(m('tube', wall, [x, -120, z], [15, 240, 15]), m('tube', '#5cc3b8', [x, -2, z], [17, 7, 17]), m('dome', main, [x, 1, z], [17, 20, 17]), m('ball', '#f2c230', [x, 23, z], 2.6), ...(z > 0 ? bulbs(x, 1, z, 17.5) : []));
-    }
-    parts.push(...floors((y) => [...[-20, 0, 20].flatMap((x) => [m('box', '#5a3416', [x, y - 2, 37.4], [10, 13, 1], { line: false }), m('tube', '#5a3416', [x, y + 4.5, 37.4], [5, 1, 5], { rot: [90, 0, 0], line: false })]), m('box', '#5cc3b8', [0, y - 16, 37.6], [64, 5, 1], { line: false }),
-      ...[-46, 46].map((x) => m('box', '#ffd95a', [x, y - 8, 51], [6, 13, 1], { line: false }))]));
-    return { parts, pole: 46, flag: group(m('box', main, [12, -2], [24, 18, 1.2]), m('box', '#ffffff', [12, 1], [24.4, 3, 1.6], { line: false }), m('box', '#ffffff', [12, -6], [24.4, 3, 1.6], { line: false })) };
+    const parts = [m('box', dark, [0, -124, 0], [80, 240, 70]), m('box', '#b9b3a6', [0, -5, 0], [84, 8, 74]), m('box', main, [0, 22, 8], [34, 34, 6]),
+      ...[-6, 6].map((x) => m('box', '#ffffff', [x, 22, 11.4], [4, 20, 1], { line: false })), m('box', '#ffffff', [0, 22, 11.4], [12, 4, 1], { line: false }), ...[-12, 12].map((x) => m('tube', '#8a94a0', [x, 2, 8], [1.6, 10, 1.6]))];
+    for (const x of [-46, 46]) parts.push(m('box', wall, [x, -120, 0], [30, 240, 92]), m('box', main, [x, -1, 0], [34, 9, 96]));
+    for (const [x, z, h] of [[-54, 30, 16], [-46, 34, 11], [-38, 30, 18], [-54, -10, 12], [-38, -14, 16]]) parts.push(m('tube', '#a5552f', [x, 3 + h / 2, z], [1, h, 1], { line: false }));
+    parts.push(m('tube', '#8a94a0', [46, 10, 20], [1.4, 14, 1.4]), m('dome', '#eef2f5', [46, 18, 20], [11, 5, 11], { rot: [50, 0, -30] }), m('tube', '#dfe6ee', [46, 12, -18], [9, 16, 9]));
+    parts.push(...floors((y) => [...[-24, 0, 24].map((x, i) => m('box', i % 2 ? '#a9d3e6' : '#ffd95a', [x, y, 35.6], [12, 15, 1], { line: false })), ...[-24, 0, 24].map((x) => m('box', '#5b5f66', [x, y, 36.4], [1.4, 15, 1], { line: false })),
+      ...[-46, 46].flatMap((x) => [m('box', '#ffd95a', [x, y, 46.6], [14, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [1.4, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [14, 1.4, 1], { line: false })]), m('box', main, [0, y - 17, 35.8], [62, 4, 1], { line: false })]));
+    return { parts, pole: 0, flag: null };
   },
   knight({ main, wall, dark }, guardX) {
     const parts = [];
@@ -333,7 +340,7 @@ function buildCastle(team, guardX) {
   const guard = person(team.main, ['helmet']);
   guard.add(m('tube', WOOD, [9, 21, 4], [0.9, 42, 0.9], { line: false }));
   if (guardX < 0) guard.scale.x = -1;
-  guard.position.set(guardX, theme.kind === 'knight' ? -12 : -2, { ant: 24, roach: 32 }[theme.kind] ?? 38);
+  guard.position.set(guardX, theme.kind === 'knight' ? -12 : -2, { ant: 24, roach: 28 }[theme.kind] ?? 38);
   if (theme.kind === 'ottoman') guard.position.z = 30;
   const rise = group(...parts, flag, guard);
   return { root: group(rise), rise, guard, flag };
@@ -341,11 +348,10 @@ function buildCastle(team, guardX) {
 
 // Sur: üstü y=0'da, 240 birim aşağı uzanır
 const FENCES = {
-  // Fayans duvar, üstünde peştemal
+  // Tuğla duvar, üstünde dikenli tel
   roach: () => [
-    m('box', '#f6efe2', [0, -120, 0], [FENCE_WIDTH, 240, 110]), m('box', COPPER, [0, 1, 0], [FENCE_WIDTH + 4, 6, 114]),
-    ...Array.from({ length: 13 }, (_, i) => m('box', '#5cc3b8', [i % 2 ? 4.6 : -4.6, -9 - i * 9, 55.2], [9, 9, 1], { line: false })),
-    m('box', '#e2473a', [0, -3, 26], [FENCE_WIDTH + 6, 20, 26]), m('box', '#ffffff', [0, -7, 26], [FENCE_WIDTH + 6.6, 4, 26.6], { line: false })],
+    ...FENCES.knight(), ...[-50, -25, 0, 25, 50].map((z) => m('tube', '#8a94a0', [0, 13, z], [0.9, 16, 0.9], { line: false })),
+    ...[10, 16, 21].map((y) => m('box', '#8a94a0', [0, y, 0], [0.8, 0.8, 102], { line: false }))],
   knight() {
     const body = new THREE.Mesh(geo.box, theme.solid.neon ? material(theme.solid.neon, 'solid') : new THREE.MeshLambertMaterial({ map: brickTexture() }));
     body.scale.set(FENCE_WIDTH, 240, 110);
@@ -379,8 +385,9 @@ function brickTexture() {
 }
 
 const TREES = {
-  // Dev şampuan şişeleri ve köpük
-  roach: ({ trunk, tree, tree2 }) => [m('tube', tree, [0, 20], [12, 40, 12]), m('dome', tree, [0, 40], [12, 7, 12]), m('tube', '#ffffff', [0, 20], [12.4, 16, 12.4], { line: false }), m('tube', trunk, [0, 51], [3, 12, 3]), m('box', trunk, [5, 57], [16, 4, 5]), m('ball', tree2, [18, 7, 6], 8), m('ball', tree2, [-17, 5, 8], 6)],
+  // Hastane bahçesi: çam, sokak lambası, çöp konteyneri
+  roach: (land, i) => (i % 5 === 1 ? [m('box', land.trunk, [0, 16], [44, 26, 26]), m('box', land.tree, [0, 31], [48, 5, 30]), ...[-15, 15].map((x) => m('ball', '#4a4f57', [x, 3, 12], 4))]
+    : i % 5 === 3 ? [m('tube', '#6b7280', [0, 38], [1.8, 76, 1.8]), m('box', '#6b7280', [8, 76], [18, 2.4, 2.4]), m('box', '#ffe45c', [16, 73], [12, 4, 7], { glow: true })] : TREES.knight(land)),
   knight: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 9], [4, 20, 4]), m('cone', tree, [0, 36], [20, 42, 20]), m('cone', tree2, [0, 56], [14, 32, 14])],
   ottoman: ({ trunk, tree }) => [m('tube', trunk, [0, 6], [3, 14, 3]), m('ball', tree, [0, 50], [10, 42, 10])],
   ant: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 16], [6, 34, 6]), m('dome', tree, [0, 30], [25, 26, 25]), ...[[-9, 48, 18], [10, 44, 19], [1, 54, 8], [17, 38, 12]].map(([x, y, z]) => m('ball', tree2, [x, y, z], 4, { line: false }))],
@@ -392,12 +399,6 @@ function buildLand(scene) {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-  if (land.tiled) { // fayans döşeme
-    const grid = new THREE.GridHelper(3600, 60, 0xd9f3ef, 0xd9f3ef);
-    grid.position.y = 0.4;
-    grid.rotation.y = Math.PI / 4;
-    scene.add(grid);
-  }
   if (solid.neon) {
     const grid = new THREE.GridHelper(3000, 50, land.grass, land.grass);
     grid.position.y = 0.6;
@@ -415,14 +416,14 @@ function buildLand(scene) {
   for (let i = 0; i < 26; i++) {
     const x = ((i * 137) % 1100) - 550;
     const z = -130 - ((i * 89) % 330);
-    const tree = group(...TREES[theme.kind](land));
+    const tree = group(...TREES[theme.kind](land, i));
     tree.position.set(x, 0, z);
     tree.scale.setScalar(0.8 + ((i * 31) % 10) / 14);
     scene.add(tree);
   }
   for (const [x, z, r] of [[-70, 130, 7], [60, 122, 5], [150, -60, 10], [-30, -80, 9]]) scene.add(m('rock', '#9aa19b', [x, r * 0.4, z], r));
   const clouds = [[-300, 330, -500, 1.5], [120, 390, -600, 2], [420, 300, -480, 1.3]].map(([x, y, z, s]) => {
-    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { neon: '#4a2a90', altin: '#e8b070', hamamcan: '#fff8ea', gravur: '#f8efd8', vitray: '#ffe3c2' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
+    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { neon: '#4a2a90', altin: '#e8b070', gravur: '#f8efd8', vitray: '#ffe3c2' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
     c.position.set(x, y, z);
     c.scale.setScalar(s);
     scene.add(c);
