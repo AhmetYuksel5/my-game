@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanBackup, noktaRooms, onNoktaClose, onNoktaMessage } from '../server/nokta.js';
-import { PAGES, build, contour, matchOf, replay, score, step } from '../public/nokta/rules.js';
+import { MATH, PAGES, unlocked, build, contour, matchOf, replay, score, step } from '../public/nokta/rules.js';
 
 const at = (w, x, y) => y * w + x;
 const player = (pid) => {
@@ -78,4 +78,38 @@ test('sunucu sıfırlansa da oda telefondaki yedekten döner', () => {
   a2.do({ t: 'hello', pid: 'a'.repeat(20), room: id, backup: fresh });
   assert.equal(b2.last('room').doc.match.mv.length, 1);
   assert.equal(cleanBackup({ id: 'ABCDE', p1: { id: 'x' } }), null);
+});
+
+const mathGame = (over) => Object.assign(build(12, 2, true), over);
+const RING = [[3, 3], [3, 2], [4, 3], [2, 3], [0, 0], [5, 3], [1, 0], [3, 4], [2, 0], [4, 2], [6, 0], [4, 4]]; // kırmızı, iki mavi noktayı çevirir
+test('esirlerin toplamı kartı tutturunca 3 ek puan gelir ve kart değişir', () => {
+  const g = mathGame({ seq: [7, 5, 1, 1, 1, 1], slots: [[4, 6], [12, 9]], at: [0, 0] });
+  let ev; for (const [x, y] of RING) ev = step(g, at(8, x, y));
+  assert.deepEqual([ev[0].sum, ev[0].card, ev[0].pts, score(g, 1), g.at[1]], [12, 12, 5, 5, 1]);
+});
+test('toplam tutmazsa ceza yok, esirler sayılır', () => {
+  const g = mathGame({ seq: [7, 4, 1, 1, 1, 1], slots: [[12]], at: [0] });
+  for (const [x, y] of RING) step(g, at(8, x, y));
+  assert.equal(score(g, 1), 2);
+});
+test('işlem karesi: önce artı eksi, sonra çarpı; esirsiz kuşatmada işlemez', () => {
+  const one = [[3, 3], [3, 2], [0, 0], [2, 3], [1, 0], [2, 4], [2, 0], [3, 5], [6, 0], [4, 3], [7, 0], [4, 4]];
+  for (const [k, want] of [[1, 6], [2, -2], [3, 2]]) {
+    const g = build(13, 2, true); g.op[at(8, 3, 4)] = k;
+    for (const [x, y] of one) step(g, at(8, x, y));
+    assert.equal(score(g, 1), want);
+  }
+  const g = build(13, 1, true); g.op[at(8, 3, 3)] = 1;
+  for (const [x, y] of [[3, 2], [0, 0], [2, 3], [1, 0], [4, 3], [2, 0], [3, 4]]) step(g, at(8, x, y));
+  assert.equal(score(g, 1), 0);
+});
+test('matematik defteri klasikten bağımsız ilerler', () => {
+  assert.ok(unlocked({}, 0) && unlocked({}, MATH) && !unlocked({}, 1) && !unlocked({}, MATH + 1) && unlocked({ [MATH]: 1 }, MATH + 1));
+  const { a, b } = table(); a.do({ t: 'quit' }); a.do({ t: 'start', lv: MATH });
+  const { match } = b.last('room').doc;
+  assert.deepEqual([match.lv, match.seq.length, match.slots.length], [MATH, 36, 3]);
+  assert.deepEqual(cleanBackup(b.last('room').doc).match, match);
+  a.do({ t: 'quit' }); a.do({ t: 'start', lv: MATH + 1 });
+  assert.equal(b.last('room').doc.match.op.length, 6);
+  assert.deepEqual(cleanBackup(b.last('room').doc).match, b.last('room').doc.match);
 });
