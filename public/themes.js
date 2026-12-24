@@ -22,6 +22,7 @@ export const THEMES = {
     land: { sky: ['#ffc48a', '#fff3dc'], hill: '#f3cfa4', grass: '#56b5ab', tiled: true, tree: '#ff9db4', tree2: '#d8f4fa', trunk: '#8a94a0', path: '#f6efe2' },
     css: { ink: '#3b1d10', paper: '#fff4e0', bricks: '#c9486a', weapons: '#c2571f', crystals: '#22809c', stone: '#6b5344', mine: '#2368b0', theirs: '#c93a2e', segment: '#f3dcb8', edge: '#c9a27a', radius: '14px' },
     words: {
+      win: 'Hamamın yeni ağası sensin!', lose: 'Duktur yok mu duktur?',
       stats: { builders: 'Tellak', bricks: 'Sabun', soldiers: 'Böcek', weapons: 'Terlik', mages: 'Falcı', crystals: 'Köpük', castle: 'Hamam', fence: 'Fayans' },
       cards: {
         siper: 'Peştemal', temel: 'Göbek Taşı', barikat: 'Takunya', devsirme: 'Fayans Sök', burc: 'Kubbe', cirak: 'Tellak Çırağı', mancinik: 'Sabun Topu', tassur: 'Fayans Duvar', ickale: 'Mahalle Hamamı', saray: 'Saray Hamamı',

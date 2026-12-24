@@ -396,7 +396,8 @@ function renderResult() {
   const dialog = $('result');
   if (!game.result) return dialog.close();
   dialog.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
-  dialog.querySelector('p').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
+  $('quip').textContent = THEMES[settings.theme].words?.[game.result] ?? '';
+  $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
   if (!dialog.open) {
     $('menu').close();
