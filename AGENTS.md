@@ -14,6 +14,7 @@ Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanl
 - `public/sound.js`: ses motoru ve her animasyonun ses zamanları (`CUES`, `IMPACT`). Yeni animasyona ses de eklenir; test denetler. Sesler `public/sounds/` içinde, `tools/make-sounds.py` ile üretilir (`docs/SESLER.md`).
 - `public/config.js`: GitHub Pages'in bağlanacağı sunucu adresi. `tools/yayinla.sh`: Cloud Run kurulumu.
 - `public/icons/`: simge setleri; adları `public/settings.js` içinde. Denetim: `node tools/check-icons.js <klasör>`
+- `public/nokta/`: Nokta Kuşatma, aynı sunucuyu kullanan ikinci oyun (`/nokta/`). `rules.js` ortak kurallar, `server/nokta.js` odalar ve hamle denetimi (`/nokta-ws`).
 
 ## Komutlar
 - `npm install`, `npm run dev` (http://localhost:8080), `npm test`

@@ -5,6 +5,7 @@ import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { WebSocketServer } from 'ws';
+import { onNoktaClose, onNoktaMessage, sweepNokta } from './nokta.js';
 import { onClose, onMessage, sweepRooms } from './rooms.js';
 
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url));
@@ -31,7 +32,7 @@ export const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=604800' });
       return res.end(body);
     }
-    const file = join(PUBLIC, path === '/' ? 'index.html' : path);
+    const file = join(PUBLIC, path.endsWith('/') ? `${path}index.html` : path);
     if (!file.startsWith(PUBLIC + sep)) throw new Error('forbidden');
     const body = await readFile(file);
     res.writeHead(200, {
@@ -46,23 +47,37 @@ export const server = createServer(async (req, res) => {
   }
 });
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2048 });
-wss.on('connection', (ws) => {
-  ws.alive = true;
-  ws.on('pong', () => { ws.alive = true; });
-  ws.on('message', (raw) => onMessage(ws, raw));
-  ws.on('close', () => onClose(ws));
-  ws.on('error', () => {});
+// Her oyunun kendi bağlantı yolu vardır: Kale Kapışması /ws, Nokta Kuşatma /nokta-ws
+function accept(maxPayload, onMsg, onEnd) {
+  const wss = new WebSocketServer({ noServer: true, maxPayload });
+  wss.on('connection', (ws) => {
+    ws.alive = true;
+    ws.on('pong', () => { ws.alive = true; });
+    ws.on('message', (raw) => onMsg(ws, raw));
+    ws.on('close', () => onEnd(ws));
+    ws.on('error', () => {});
+  });
+  return wss;
+}
+const paths = {
+  '/ws': accept(2048, onMessage, onClose),
+  '/nokta-ws': accept(16384, onNoktaMessage, onNoktaClose),
+};
+server.on('upgrade', (req, socket, head) => {
+  const path = req.url.split('?')[0];
+  if (!Object.hasOwn(paths, path)) return socket.destroy();
+  paths[path].handleUpgrade(req, socket, head, (ws) => paths[path].emit('connection', ws, req));
 });
 
 // Sessizce kopan bağlantıları yakalar, boş odaları temizler
 const timer = setInterval(() => {
-  for (const ws of wss.clients) {
+  for (const ws of [...paths['/ws'].clients, ...paths['/nokta-ws'].clients]) {
     if (!ws.alive) { ws.terminate(); continue; }
     ws.alive = false;
     ws.ping();
   }
   sweepRooms();
+  sweepNokta();
 }, 20_000);
 
 server.on('close', () => clearInterval(timer));
