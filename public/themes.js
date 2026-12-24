@@ -1,13 +1,14 @@
 // Temalar. Bir tema simgeleri, kart ve menü renklerini, savaş alanını ve figürleri birlikte belirler;
 // böylece ekrandaki her şey aynı çizim dilini konuşur.
 //
-//   kind  : yapıların ve kişilerin biçimi  knight | ottoman | ant
+//   kind  : yapıların ve kişilerin biçimi  knight | ottoman | ant | roach
 //   style : 2B çizim dili (figures2d.js)
 //     line kontur kalınlığı, ink kontur rengi, shade gölge koyuluğu,
 //     overlay dolgu dokusu (hatch | scribble | sheen | glass), shadow kâğıt gölgesi, pixel, neon
 //   solid : 3B çizim dili (view3d.js)  geo smooth | low | voxel, shine parlak metal
 //   me/foe: takım renkleri { main, wall, dark }
 //   land  : gökyüzü, tepe, çimen, ağaç
+//   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları; kurallar değişmez
 //   css   : style.css değişkenleri; yazılmayanlar varsayılan değerini korur
 // Simgeler public/icons/<tema>/ içindedir.
 
@@ -15,6 +16,20 @@ const blue = { main: '#2f63b0', wall: '#bcc7d6', dark: '#8d99ae' };
 const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
 
 export const THEMES = {
+  hamamcan: {
+    name: 'Hamamcan', kind: 'roach', style: { line: 1.8, ink: '#3b1d10', shade: 0.12 }, solid: { geo: 'smooth' },
+    me: { main: '#2f7fd0', wall: '#fbf3e4', dark: '#ecdcc2' }, foe: { main: '#e2473a', wall: '#fbf3e4', dark: '#ecdcc2' },
+    land: { sky: ['#ffc48a', '#fff3dc'], hill: '#f3cfa4', grass: '#56b5ab', tiled: true, tree: '#ff9db4', tree2: '#d8f4fa', trunk: '#8a94a0', path: '#f6efe2' },
+    css: { ink: '#3b1d10', paper: '#fff4e0', bricks: '#c9486a', weapons: '#c2571f', crystals: '#22809c', stone: '#6b5344', mine: '#2368b0', theirs: '#c93a2e', segment: '#f3dcb8', edge: '#c9a27a', radius: '14px' },
+    words: {
+      stats: { builders: 'Tellak', bricks: 'Sabun', soldiers: 'Böcek', weapons: 'Terlik', mages: 'Falcı', crystals: 'Köpük', castle: 'Hamam', fence: 'Fayans' },
+      cards: {
+        siper: 'Peştemal', temel: 'Göbek Taşı', barikat: 'Takunya', devsirme: 'Fayans Sök', burc: 'Kubbe', cirak: 'Tellak Çırağı', mancinik: 'Sabun Topu', tassur: 'Fayans Duvar', ickale: 'Mahalle Hamamı', saray: 'Saray Hamamı',
+        okcu: 'Terlikçi', mizrakci: 'Fırçacı', akinci: 'Ördek Süvari', boluk: 'Böcek Bölüğü', acemi: 'Acemi Böcek', hucum: 'Hücuum!', kundakci: 'Kolonyacı', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Dev Tellak',
+        tasbuyusu: 'Sabun Yağmuru', demirbuyusu: 'Terlik Yağmuru', kristalbuyusu: 'Köpüklü Kurna', toz: 'Eriyen Sabun', pas: 'Kopuk Terlik', karanlik: 'Sular Kesik', kahin: 'Kahve Falı', ejderha: 'Uçan Böcek', ankakusu: 'Martı Abi', lanet: 'Böcek İlacı',
+      },
+    },
+  },
   sovalye: {
     name: 'Şövalye', kind: 'knight', style: { line: 0, shade: 0.2 }, solid: { geo: 'low' }, me: blue, foe: red,
     land: { sky: ['#8fc7e8', '#e3f1f4'], hill: '#9cc48a', grass: '#7fb35a', tree: '#4c8a57', tree2: '#5f9e62', trunk: '#7a5230', path: '#cdb283' },

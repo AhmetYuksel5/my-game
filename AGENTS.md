@@ -1,6 +1,6 @@
 # Ajanlar için proje kuralları
 
-Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı kart oyunu. Node.js sunucu + sade HTML/CSS/JS. Derleme adımı yoktur.
+Hamamcan Tower: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı kart oyunu. Node.js sunucu + sade HTML/CSS/JS. Derleme adımı yoktur.
 
 ## Dosyalar
 - `public/cards.js`: kart ve kaynak tanımları. Sunucu ve tarayıcı ortak kullanır. Yeni kart buraya eklenir.
@@ -9,7 +9,7 @@ Kale Kapışması: iki kişilik (veya bilgisayara karşı), online, sıra tabanl
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
-- `public/themes.js`: 10 tema. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
+- `public/themes.js`: 11 tema, varsayılan Hamamcan. Onun simgeleri ve `public/logo.svg`, `tools/make-hamamcan.js` ile üretilir; SVG'leri elle düzeltme. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
 - `public/figures2d.js`: 2B kale, sur, figür ve arka plan çizimleri; `public/view2d.js` bunları sahneye yerleştirir.
 - `public/view3d.js`: aynı savaş alanının 3B (three.js) çizimi. 2B ile aynı arayüzü sunar; yeni figür ikisine de eklenir.
 - `public/effects.js`: kart animasyonları. Kart `anim` alanıyla seçer; animasyonlar hep soldan sağa yazılır, rakip için aynalanır.

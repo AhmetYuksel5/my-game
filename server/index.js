@@ -47,7 +47,7 @@ export const server = createServer(async (req, res) => {
   }
 });
 
-// Her oyunun kendi bağlantı yolu vardır: Kale Kapışması /ws, Nokta Kuşatma /nokta-ws
+// Her oyunun kendi bağlantı yolu vardır: Hamamcan Tower /ws, Nokta Kuşatma /nokta-ws
 function accept(maxPayload, onMsg, onEnd) {
   const wss = new WebSocketServer({ noServer: true, maxPayload });
   wss.on('connection', (ws) => {

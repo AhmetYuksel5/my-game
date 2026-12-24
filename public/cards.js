@@ -71,13 +71,14 @@ export const CARDS = {
 
 const signed = (n) => (n > 0 ? `+${n}` : `−${-n}`);
 
-export function describe(card) {
+// stats: temanın kaynak adları (themes.js, words.stats)
+export function describe(card, stats = {}) {
   if (card.text) return card.text;
   return card.effects
     .map((e) => {
       if (e.attack) return `Saldırı ${e.attack}`;
       if (e.steal) return `Rakipten ${e.steal}'er kaynak çal`;
-      return `${e.who === 'enemy' ? 'Rakip ' : ''}${STATS[e.stat].name} ${signed(e.delta)}`;
+      return `${e.who === 'enemy' ? 'Rakip ' : ''}${stats[e.stat] ?? STATS[e.stat].name} ${signed(e.delta)}`;
     })
     .join('\n');
 }

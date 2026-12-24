@@ -13,7 +13,7 @@ const level = (key, fallback) => { // 0-100
 
 export const settings = {
   view: saved('view', ['2d', '3d'], '2d'),
-  theme: saved('theme', Object.keys(THEMES), 'sovalye'),
+  theme: saved('theme', Object.keys(THEMES), 'hamamcan'),
   effectsVolume: level('effectsVolume', 80),
   musicVolume: level('musicVolume', 40),
   muted: localStorage.getItem('muted') === 'true',
