@@ -9,6 +9,7 @@
 //   me/foe: takım renkleri { main, wall, dark }
 //   land  : gökyüzü, tepe, çimen, ağaç
 //   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları, konuşma balonları (quips); kurallar değişmez
+//   sounds: (isteğe bağlı) temaya özel sesler (sound.js, cuesFor)
 //   anims : (isteğe bağlı) kartın bu temadaki animasyonu
 //   css   : style.css değişkenleri; yazılmayanlar varsayılan değerini korur
 // Simgeler public/icons/<tema>/ içindedir.
@@ -26,8 +27,13 @@ export const THEMES = {
     css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#b9502f', weapons: '#5b6b2f', crystals: '#1f7f8c', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
     // Bu temada bazı kartların animasyonu farklıdır
     anims: { dev: 'rocket', ankakusu: 'diva' },
+    sounds: {
+      lose: 'ciglik',
+      swap: { yuruyus: 'tipir', 'ok-isabet': 'terlik', kilic: 'terlik', nal: 'motor', kukreme: 'vizilti' },
+      cards: { kundakci: [[200, 'lululu']], kahin: [[1420, 'lululu', 0.9, 1.08]], dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
+    },
     words: {
-      win: 'Yiğidim, buraları aydınlattın!', lose: 'Duktur yok mu duktuuur?', quips: HAMAMCAN_QUIPS,
+      lose: 'Duktur yok mu duktur?', quips: HAMAMCAN_QUIPS,
       stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
       cards: {
         siper: 'Kum Torbası', temel: 'Bol Harç', barikat: 'Diva Bariyeri', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Terlik Topu', tassur: 'Tuğla Duvar', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',

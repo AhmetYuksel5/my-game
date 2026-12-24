@@ -10,11 +10,11 @@ const dir = new URL('../public/sounds/', import.meta.url);
 const files = [`${MUSIC}.mp3`, ...Object.keys(SOUNDS).flatMap((name) =>
   Array.from({ length: SOUNDS[name] }, (_, i) => fileName(name, i)))];
 
-test('koddaki her ses dosyası var, fazlası yok, toplam 1,5 MB altında', () => {
+test('koddaki her ses dosyası var, fazlası yok, toplam 1,8 MB altında', () => {
   for (const file of files) assert.ok(existsSync(new URL(file, dir)), `${file} eksik`);
   const onDisk = readdirSync(dir).filter((f) => f.endsWith('.mp3'));
   assert.deepEqual(onDisk.sort(), [...files].sort());
-  assert.ok(onDisk.reduce((sum, f) => sum + statSync(new URL(f, dir)).size, 0) < 1_500_000);
+  assert.ok(onDisk.reduce((sum, f) => sum + statSync(new URL(f, dir)).size, 0) < 1_800_000);
 });
 
 test("client.js'te çalınan sesler tanımlı", () => {
@@ -31,13 +31,14 @@ test('her kartın ve animasyonun sesi var, darbe sesi animasyonla aynı anda', (
   const view = { theme: THEMES.sovalye, addLayer: () => ({ add: () => figure, remove() {} }), shake() {}, guard() {} };
   const stats = { castle: 30, fence: 10 };
   const seen = new Set();
-  const themed = Object.values(THEMES).flatMap((theme) => Object.keys(theme.anims ?? {}).map((key) => [key, themedCard(CARDS[key], key, theme)]));
-  for (const [key, card] of [...Object.entries(CARDS), ...themed]) {
+  const themed = Object.values(THEMES).filter((theme) => theme.anims || theme.sounds)
+    .flatMap((theme) => Object.keys(CARDS).map((key) => [key, themedCard(CARDS[key], key, theme), theme.sounds]));
+  for (const [key, card, sounds] of [...Object.entries(CARDS), ...themed]) {
     const anim = animationName(card);
     seen.add(anim);
     const { impact, end } = playEffect(view, card, true, { me: stats, foe: stats });
     assert.equal(IMPACT[anim], impact, `${anim} darbe anı`);
-    const cues = cuesFor(card);
+    const cues = cuesFor(card, key, sounds);
     for (const [t, name] of cues) {
       assert.ok(name === 'hasar' || name in SOUNDS, `${key}: ${name}`);
       assert.ok(t >= 0 && t < end, `${key}: ${name} ${t}`);

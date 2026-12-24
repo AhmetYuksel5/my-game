@@ -416,7 +416,7 @@ function soundMove({ last, me, foe }, before) {
   else {
     const [was, is] = last.mine ? [before.foe, foe.stats] : [before.me, me.stats]; // kartın hedefi
     const damage = { fence: is.fence < was.fence, castle: is.castle < was.castle };
-    stopSound = playCard(themedCard(CARDS[last.key], last.key, currentTheme()), { mine: last.mine, damage, still: calm.matches });
+    stopSound = playCard(themedCard(CARDS[last.key], last.key, currentTheme()), { key: last.key, sounds: currentTheme().sounds, mine: last.mine, damage, still: calm.matches });
   }
 }
 
@@ -438,6 +438,7 @@ function renderResult() {
   $('rematch').disabled = state.rematch;
   if (!dialog.open) {
     $('menu').close();
+    if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
     dialog.showModal();

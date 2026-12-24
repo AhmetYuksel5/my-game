@@ -13,6 +13,8 @@ export const SOUNDS = {
   mesale: 1, alev: 1, para: 1, fitil: 1, patlama: 1, 'dev-ses': 1, 'dev-adim': 1, 'dev-vurus': 1,
   kanat: 1, kukreme: 1, ates: 1, anka: 1, karanlik: 1, simsek: 2,
   katildi: 1, kazandin: 1, kaybettin: 1,
+  // Hamamcan'a özel
+  lululu: 1, ciglik: 1, terlik: 3, tipir: 1, motor: 1, vizilti: 1, flas: 1, roket: 1, sprey: 1,
 };
 export const MUSIC = 'muzik';
 export const fileName = (name, variant) => `${name}${SOUNDS[name] > 1 ? `-${variant + 1}` : ''}.mp3`;
@@ -32,8 +34,13 @@ const volley = (launch, rate) => [
 ];
 
 const CUES = {
-  rocket: () => [[0, 'yuruyus', 0.7], [560, 'fitil', 0.8], [950, 'mesale', 1], [1650, 'patlama', 1], [1650, 'hasar'], [1860, 'patlama', 0.7], [2060, 'patlama', 0.6], [1800, 'alev', 0.8]],
-  diva: () => [[0, 'yuruyus', 0.5], [150, 'buyu-isilti', 0.7], [1200, 'anka', 0.8], [1200, 'para', 0.6]],
+  rocket: () => [
+    [0, 'yuruyus', 0.7], [450, 'gicirti', 0.4, 1.5, 300], [950, 'roket'], [1650, 'patlama'], [1650, 'hasar'],
+    [1860, 'patlama', 0.7, 1.1], [2060, 'patlama', 0.6, 0.9], [1800, 'alev', 0.8],
+  ],
+  diva: () => [
+    [0, 'yuruyus', 0.6], [150, 'flas'], [420, 'flas', 0.8], [700, 'flas', 0.9], [980, 'flas', 0.8], [1200, 'buyu-isilti', 0.7], [1300, 'flas'],
+  ],
   archers: () => volley('yay', 1),
   spears: () => volley('mizrak', 0.8),
   squad: () => [
@@ -111,7 +118,9 @@ export const IMPACT = {
   phoenix: 1200, curse: 1300, rocket: 1650, diva: 1200,
 };
 
-export const cuesFor = (card) => CUES[animationName(card)]?.(card) ?? [];
+// sounds: temanın ses tercihi (themes.js). swap bir sesin yerine başkasını koyar, cards karta ses ekler
+export const cuesFor = (card, key, sounds = {}) => [...(CUES[animationName(card)]?.(card) ?? []), ...(sounds.cards?.[key] ?? [])]
+  .map(([t, name, ...rest]) => [t, sounds.swap?.[name] ?? name, ...rest]);
 
 // ---- Motor ----
 const LOOP_START = 0.1; // muzik.mp3'ün iki ucunda döngünün devamı var; bu yüzden mp3 dolgusu duyulmaz
@@ -224,13 +233,13 @@ export function play(name, { at = 0, gain = 1, rate = 1, pan = 0, length = 0 } =
  * Oynanan kartın bütün sesleri. damage: { fence, castle } hangi savunma vuruldu.
  * still: animasyon yoksa yürüyüş gibi hazırlık sesleri atlanır. Dönen fonksiyon hepsini durdurur.
  */
-export function playCard(card, { mine, damage = {}, still = false }) {
+export function playCard(card, { key, sounds, mine, damage = {}, still = false }) {
   const impact = IMPACT[animationName(card)];
   const side = mine ? -0.3 : 0.3;
   const hostile = card.effects.some((e) => e.attack || e.steal || e.who === 'enemy');
   const skip = still ? impact - 500 : 0;
   const stops = [play('kart-koy', { pan: side })];
-  for (const [t, cue, gain, rate, length] of cuesFor(card)) {
+  for (const [t, cue, gain, rate, length] of cuesFor(card, key, sounds)) {
     if (t < skip) continue;
     // Saldırının sesi, saldıranın tarafından hedefe doğru kayar
     const pan = hostile ? side * (1 - 2 * Math.min(1, t / impact)) : side;
