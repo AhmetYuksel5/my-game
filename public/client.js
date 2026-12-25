@@ -460,7 +460,7 @@ function renderResult() {
     if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
-    if (quip) speakLine(quip, { persona: game.result === 'win' ? 'komutan' : 'panik', cue: game.result === 'win' ? 'komutan' : 'duktur' });
+    if (quip) speakLine(quip, { persona: game.result === 'win' ? 'komutan' : 'panik', cue: game.result === 'win' ? 'komutan' : THEMES[settings.theme].sounds?.lose ? '' : 'duktur' });
     dialog.showModal();
   }
 }

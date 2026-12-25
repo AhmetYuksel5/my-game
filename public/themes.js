@@ -18,6 +18,11 @@ import { HAMAMCAN_PLUS_QUIPS, HAMAMCAN_QUIPS } from './quips.js';
 
 const blue = { main: '#2f63b0', wall: '#bcc7d6', dark: '#8d99ae' };
 const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
+const HAMAMCAN_SOUNDS = {
+  lose: 'ciglik',
+  swap: { yuruyus: 'tipir', 'ok-isabet': 'terlik', kilic: 'terlik', nal: 'motor', kukreme: 'vizilti' },
+  cards: { kundakci: [[200, 'lululu']], kahin: [[1420, 'lululu', 0.9, 1.08]], dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
+};
 
 export const THEMES = {
   hamamcan: {
@@ -27,11 +32,7 @@ export const THEMES = {
     css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#b9502f', weapons: '#5b6b2f', crystals: '#1f7f8c', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
     // Bu temada bazı kartların animasyonu farklıdır
     anims: { dev: 'rocket', ankakusu: 'diva' },
-    sounds: {
-      lose: 'ciglik',
-      swap: { yuruyus: 'tipir', 'ok-isabet': 'terlik', kilic: 'terlik', nal: 'motor', kukreme: 'vizilti' },
-      cards: { kundakci: [[200, 'lululu']], kahin: [[1420, 'lululu', 0.9, 1.08]], dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
-    },
+    sounds: HAMAMCAN_SOUNDS,
     words: {
       lose: 'Duktur yok mu duktur?', quips: HAMAMCAN_QUIPS,
       stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
@@ -48,6 +49,7 @@ export const THEMES = {
     land: { sky: ['#9ed0e4', '#f7e7c8'], hill: '#b9c68b', grass: '#819f56', tree: '#446e3c', tree2: '#5d8a4b', trunk: '#53764f', path: '#b4afa4' },
     css: { ink: '#36190d', paper: '#fbf1df', surface: '#fffcf5', bricks: '#b54a28', weapons: '#4e5f2b', crystals: '#1c7685', stone: '#575b62', mine: '#2362a6', theirs: '#bf362b', segment: '#e5d4b7', edge: '#b89a76', radius: '14px' },
     anims: { dev: 'rocket', ankakusu: 'diva' },
+    sounds: HAMAMCAN_SOUNDS,
     words: {
       win: 'Kurban olduğum, buraları aydınlattın!', lose: 'Duktur yok mu duktuuur?!', quips: HAMAMCAN_PLUS_QUIPS,
       stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
