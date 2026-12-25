@@ -28,7 +28,9 @@ export function saveSetting(key, value) {
 // kind: 'stat' | 'card'
 export function iconEl(kind, key, theme = settings.theme) {
   const img = document.createElement('img');
-  img.src = `icons/${theme}/${kind}-${key}.svg`;
+  const art = THEMES[theme]?.art?.[`${kind}-${key}`];
+  img.src = art ? `art/${theme}/${art}.webp` : `icons/${theme}/${kind}-${key}.svg`;
+  if (art) img.className = 'cgi-art';
   img.alt = '';
   img.draggable = false;
   return img;

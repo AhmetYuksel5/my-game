@@ -202,3 +202,15 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 @keyframes say { from { transform: scale(.5); opacity: 0; } }
 .menu-row.check { justify-content: space-between; cursor: pointer; }
 .menu-row.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--mine); }
+
+/* Hamamcan+ (3B CGI kart sanatı ve sinematik akşam teması) */
+.card .art img.cgi-art { inset: 1%; width: 98%; height: 98%; filter: drop-shadow(0 4px 6px #0009); }
+.themes img.cgi-art { object-fit: contain; filter: drop-shadow(0 2px 3px #0006); }
+.stats dt img.cgi-art { object-fit: contain; filter: drop-shadow(0 1px 2px #0007); }
+[data-theme="hamamcan3d"] .card { box-shadow: 0 4px 12px #0008, inset 0 1px 0 #ffd58833; }
+[data-theme="hamamcan3d"] .card .art { background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--c) 42%, #4c3326), #1a110d 88%); }
+[data-theme="hamamcan3d"] .bubble { background: #231814; color: #fff2da; border-color: #ffcf48; box-shadow: 0 6px 18px #0008; }
+[data-theme="hamamcan3d"] .bubble::before { border-top-color: #ffcf48; }
+[data-theme="hamamcan3d"] .bubble::after { border-top-color: #231814; }
+[data-theme="hamamcan3d"] .bubble.has-avatar img { width: 34px; height: 34px; object-fit: contain; background: radial-gradient(circle, #4a352a, #1d1410); border-color: #ffcf48; }
+
