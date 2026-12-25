@@ -6,6 +6,7 @@ import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
 import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
+import { configureVoice, initVoice, speakLine, stopVoice } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 let view = null;
@@ -366,22 +367,39 @@ let speech = [];
 function hush() {
   speech.forEach(clearTimeout);
   speech = [];
+  stopVoice();
   $('bubbles').replaceChildren();
 }
 function speak({ last, moves }) {
   const lines = THEMES[settings.theme].words?.quips?.[last.action === 'discard' ? 'at' : last.key];
   if (!lines) return;
   const pick = (list) => list?.[moves % list.length]; // iki oyuncu da aynı lafı görür
-  const say = (text, side, at) => {
-    if (text) speech.push(setTimeout(bubble, at, text, side), setTimeout(() => $('bubbles').querySelector(`.${side}`)?.remove(), at + 2400));
+  const say = (text, side, at, meta = {}) => {
+    if (!text) return;
+    speech.push(
+      setTimeout(() => {
+        bubble(text, side, meta.avatar);
+        speakLine(text, { persona: meta.persona, side, cue: meta.cue });
+      }, at),
+      setTimeout(() => $('bubbles').querySelector(`.${side}`)?.remove(), at + 2600),
+    );
   };
-  say(pick(lines.say), last.mine ? 'me' : 'foe', 150);
-  say(pick(lines.reply), last.mine ? 'foe' : 'me', (effect?.impact ?? 700) + 250);
+  say(pick(lines.say), last.mine ? 'me' : 'foe', 150, { persona: lines.voice, cue: lines.cue, avatar: lines.avatar });
+  say(pick(lines.reply), last.mine ? 'foe' : 'me', (effect?.impact ?? 700) + 250, { persona: lines.replyVoice, cue: lines.replyCue, avatar: lines.replyAvatar });
 }
-function bubble(text, side) {
+function bubble(text, side, avatar = '') {
   const el = document.createElement('div');
   el.className = `bubble ${side}`;
-  el.textContent = text;
+  if (avatar) {
+    const [kind, key] = avatar.split('-');
+    if (kind && key) {
+      el.classList.add('has-avatar');
+      el.append(iconEl(kind, key));
+    }
+  }
+  const span = document.createElement('span');
+  span.textContent = text;
+  el.append(span);
   $('bubbles').querySelector(`.${side}`)?.remove();
   $('bubbles').append(el);
   const { x, y } = view.castlePoint(side);
@@ -433,7 +451,8 @@ function renderResult() {
   const dialog = $('result');
   if (!game.result) return dialog.close();
   dialog.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
-  $('quip').textContent = THEMES[settings.theme].words?.[game.result] ?? '';
+  const quip = THEMES[settings.theme].words?.[game.result] ?? '';
+  $('quip').textContent = quip;
   $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
   if (!dialog.open) {
@@ -441,6 +460,7 @@ function renderResult() {
     if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
+    if (quip) speakLine(quip, { persona: game.result === 'win' ? 'komutan' : 'panik', cue: game.result === 'win' ? 'komutan' : THEMES[settings.theme].sounds?.lose ? '' : 'duktur' });
     dialog.showModal();
   }
 }
@@ -539,7 +559,9 @@ async function setTheme(id) {
 // ---- Ses ----
 function applyVolume() {
   setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
+  configureVoice({ on: settings.voice, effects: settings.effectsVolume / 100, isMuted: settings.muted });
   $('mute').setAttribute('aria-pressed', settings.muted);
+  $('voice-toggle').checked = settings.voice;
   for (const kind of ['effects', 'music']) {
     const slider = $(`${kind}-volume`);
     const value = settings[`${kind}Volume`];
@@ -549,6 +571,11 @@ function applyVolume() {
   }
 }
 $('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
+$('voice-toggle').onchange = () => {
+  saveSetting('voice', $('voice-toggle').checked);
+  applyVolume();
+  if (settings.voice && !settings.muted) speakLine('Duktur yok mu duktur!', { persona: 'panik', cue: 'duktur' });
+};
 for (const kind of ['effects', 'music']) {
   const slider = $(`${kind}-volume`);
   slider.oninput = () => {
@@ -559,6 +586,7 @@ for (const kind of ['effects', 'music']) {
   if (kind === 'effects') slider.onchange = () => play('kilic'); // ayarlanan yüksekliği duyurur
 }
 initSound();
+initVoice();
 applyVolume();
 // Yakalama aşamasında dinlenir: tıklanan düğme o anda ekrandan silinebilir
 document.addEventListener('click', (e) => { if (e.target.closest('button') && !e.target.closest('#hand')) play('tik'); }, true);
