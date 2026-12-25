@@ -32,4 +32,4 @@ Hamamcan Tower: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 - Şifre ve anahtarları depoya koyma. Depo herkese açık.
 
 ## Git
-- `main` dalına doğrudan gönderme. Son `main`'den `isim/konu` adında dal aç, küçük değişiklik yap, pull request aç.
+- Yan dal açma; testler (`npm test`) geçtikten sonra değişiklikleri doğrudan `main` dalına gönder.
