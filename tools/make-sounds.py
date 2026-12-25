@@ -157,6 +157,7 @@ _irs = {}
 
 def room(x, wet=0.25, rt=0.7, dark=4500, early=1.0):
     """Yapay yankı: erken yansımalar + bantlara göre farklı sürede sönen iki kanallı kuyruk"""
+    x = np.stack([x, x]) if np.ndim(x) == 1 else x
     key = (rt, dark, early)
     if key not in _irs:
         r = np.random.default_rng(77)
@@ -222,6 +223,22 @@ def voice(d, f0, formants, rough=0.3, breath=0.3):
     src = 2 * (ph % 1) - 1 + rough * (2 * ((ph / 2) % 1) - 1)
     src = src * (1 + rough * np.sin(2 * np.pi * np.cumsum(f0 * 0.37) / SR)) + breath * noise(d)
     return sum(a * sweep(src, f, q, 'band') for f, q, a in formants)
+
+
+def throat(d, f0, formants, loud=1.0, breath=0.04, rough=0.0):
+    """Ağız sesi: f0 perde eğrisi, formants [(frekans eğrisi, genişlik, güç)], loud ses şiddeti eğrisi"""
+    n = int(d * SR)
+    f0 = np.broadcast_to(np.asarray(f0, float), n) * (1 + 0.012 * lp(noise(d), 18) * 30 / SR ** 0.25)
+    if rough:
+        f0 = f0 * (1 + rough * np.sin(2 * np.pi * 63 * T(d)))
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    out = np.zeros(n)
+    for h in range(1, 40):
+        f = h * f0
+        amp = sum(g / (1 + ((f - np.broadcast_to(np.asarray(c, float), n)) / w) ** 2) for c, w, g in formants)
+        out += np.where(f < 11000, amp, 0) * np.sin(h * phase) / h ** 0.75
+    air = sum(g * bp(noise(d), max(80, np.mean(c) - w), np.mean(c) + w) for c, w, g in formants)
+    return (out + breath * air * 4) * loud
 
 
 def brass(f, d, bright=1.0, players=3, attack=0.05, release=0.12):
@@ -788,6 +805,105 @@ def simsek(v):
         m.add(lp(noise(d), 95) * roll * perc(d, .7, .02), .02, 5, pan)
     m.add(thump(1, 90, 36, .22), .01, 2)
     return room(np.tanh(m.x * .45), 0.4, 1.7, 3500)
+
+
+# ---- Hamamcan'a özel ----
+@ses(1, 1.75, -16)
+def lululu(v):
+    """Lülülülü: tiz sesle ü tutulur, dil saniyede ~10 kez l'ye değer"""
+    d = 1.7
+    t = T(d)
+    rate = curve(d, (0, 8.5), (0.5, 10.5), (d, 11.5))
+    tongue = (0.5 - 0.5 * np.cos(2 * np.pi * np.cumsum(rate) / SR)) ** 0.7  # 0: l, 1: ü
+    f0 = curve(d, (0, 330), (0.18, 430), (0.9, 470), (1.35, 455), (d, 340)) * (1 + 0.025 * tongue)
+    loud = (0.28 + 0.72 * tongue) * curve(d, (0, 0), (0.05, 0.9), (0.6, 1), (1.4, 0.9), (d, 0))
+    x = throat(d, f0, [(340 + 90 * (1 - tongue), 110, 1.0), (1150 + 650 * tongue, 150, 0.75), (2350, 220, 0.4), (3500, 350, 0.18)], loud, 0.03)
+    return room(x, 0.16, 0.5)
+
+
+@ses(1, 1.25, -17)
+def ciglik(v):
+    d = 1.15
+    f0 = curve(d, (0, 380), (0.12, 690), (0.55, 760), (0.85, 700), (d, 420))
+    loud = curve(d, (0, 0), (0.04, 1), (0.8, 0.95), (d, 0))
+    x = throat(d, f0, [(930, 190, 1.0), (1500, 220, 0.8), (2900, 350, 0.5), (3900, 500, 0.25)], loud, 0.07, 0.035)
+    return room(np.tanh(1.6 * x / np.abs(x).max()), 0.22, 0.7)
+
+
+@ses(3, 0.4, -16)
+def terlik(v):
+    """Terlik şaplağı: lastik tabanın kısa patlaması, ardından tok gövde"""
+    d = 0.36
+    k = (1, 0.88, 1.12)[v]
+    snap = bp(noise(d), 1100 * k, 6500) * perc(d, 0.011, 0.0004) * 2.2
+    slap = bp(noise(d), 320 * k, 1500 * k) * perc(d, 0.032, 0.0008) * 1.7
+    return room(snap + slap + 0.9 * thump(d, 260 * k, 120 * k, 0.045), 0.14, 0.3)
+
+
+@ses(1, 1.1, -24)
+def tipir(v):
+    """Altı bacağın tıpırtısı"""
+    d = 1.05
+    x = np.zeros(int(d * SR))
+    at = 0.02
+    while at < d - 0.06:
+        n = int(0.03 * SR)
+        i = int(at * SR)
+        tick = bp(rng.standard_normal(n), u(2200, 3400), u(5200, 8200)) * np.exp(-np.arange(n) / SR / u(0.002, 0.005))
+        x[i:i + n] += tick * u(0.45, 1)
+        at += u(0.016, 0.036)
+    return room(x * curve(d, (0, 0.4), (0.15, 1), (0.8, 0.9), (d, 0.2)), 0.1, 0.25)
+
+
+@ses(1, 1.4, -20)
+def motor(v):
+    """Kurye motoru: iki zamanlı, gaz verip geçer"""
+    d = 1.35
+    f = curve(d, (0, 62), (0.25, 118), (0.7, 132), (0.78, 96), (1.05, 125), (d, 88))
+    phase = np.cumsum(f) / SR
+    pulse = np.exp(-(phase % 1) * 7) - 0.14
+    x = 0.8 * bp(pulse, 90, 3200) + 0.5 * bp(np.sign(np.sin(2 * np.pi * phase * 2)) * pulse, 500, 4200) + 0.12 * bp(noise(d), 700, 4000) * np.exp(-(phase % 1) * 4)
+    return room(np.tanh(2.2 * x) * curve(d, (0, 0.3), (0.3, 1), (0.9, 1), (d, 0)), 0.12, 0.35)
+
+
+@ses(1, 1.9, -19)
+def vizilti(v):
+    """Uçan böcek: pır pır kanat, kulağın dibinden geçer"""
+    d = 1.8
+    f = curve(d, (0, 95), (0.5, 128), (1.0, 142), (1.3, 118), (d, 84)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * T(d)))
+    phase = np.cumsum(f) / SR
+    wing = 2 * np.abs(2 * (phase % 1) - 1) - 1
+    x = bp(np.tanh(3 * wing), 180, 5200) + 0.5 * bp(noise(d), 1500, 6000) * np.maximum(0, wing) ** 2
+    return room(x * swell(d, 0.55, 1.2), 0.1, 0.3)
+
+
+@ses(1, 0.55, -20)
+def flas(v):
+    """Fotoğraf makinesi: deklanşör, sonra flaşın dolma ıslığı"""
+    d = 0.5
+    x = np.zeros(int(d * SR))
+    for at, g in ((0.0, 1), (0.055, 0.75)):
+        n = int(0.05 * SR)
+        i = int(at * SR)
+        x[i:i + n] += g * bp(rng.standard_normal(n), 1800, 7500) * np.exp(-np.arange(n) / SR / 0.006)
+    whine = np.sin(2 * np.pi * np.cumsum(curve(d, (0, 5200), (d, 8200))) / SR) * 0.05 * swell(d, 0.6)
+    return room(x + whine, 0.12, 0.3)
+
+
+@ses(1, 1.15, -16)
+def roket(v):
+    """Omuzdan atış: patlama, sonra uzaklaşan alev"""
+    d = 1.1
+    jet = sweep(noise(d), curve(d, (0, 5200), (0.25, 3000), (d, 700)), 0.8) * curve(d, (0, 0), (0.012, 1), (0.2, 0.75), (d, 0))
+    return room(jet + 1.4 * thump(d, 150, 45, 0.12) + 0.25 * bp(noise(d), 60, 260) * curve(d, (0, 1), (d, 0)), 0.2, 0.7)
+
+
+@ses(1, 0.95, -21)
+def sprey(v):
+    """Böcek ilacı: iki kısa fıs"""
+    d = 0.9
+    env = curve(d, (0, 0), (0.02, 1), (0.22, 0.9), (0.27, 0), (0.42, 0), (0.44, 1), (0.78, 0.8), (d, 0))
+    return room(hp(noise(d), 2600) * env + 0.3 * bp(noise(d), 900, 2600) * env, 0.08, 0.25)
 
 
 @ses(1, 2.3, -22, 80)
