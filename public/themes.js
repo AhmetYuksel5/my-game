@@ -44,10 +44,18 @@ export const THEMES = {
     },
   },
   hamamcan3d: {
-    name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#36190d', shade: 0.16 }, solid: { geo: 'smooth', pbr: true },
-    me: { main: '#2c6fb8', wall: '#f6f2e9', dark: '#dfd7c8' }, foe: { main: '#cc3d32', wall: '#f6f2e9', dark: '#dfd7c8' },
-    land: { sky: ['#9ed0e4', '#f7e7c8'], hill: '#b9c68b', grass: '#819f56', tree: '#446e3c', tree2: '#5d8a4b', trunk: '#53764f', path: '#b4afa4' },
-    css: { ink: '#36190d', paper: '#fbf1df', surface: '#fffcf5', bricks: '#b54a28', weapons: '#4e5f2b', crystals: '#1c7685', stone: '#575b62', mine: '#2362a6', theirs: '#bf362b', segment: '#e5d4b7', edge: '#b89a76', radius: '14px' },
+    name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#24140d', shade: 0.2 }, solid: { geo: 'smooth', pbr: true },
+    me: { main: '#2575d6', wall: '#e8dec9', dark: '#c7baa2' }, foe: { main: '#e03e36', wall: '#e8dec9', dark: '#c7baa2' },
+    land: { sky: ['#1e2749', '#ef8a53'], hill: '#4b405c', grass: '#3d523a', tree: '#283f2e', tree2: '#3c5e41', trunk: '#4a3e38', path: '#343942' },
+    css: { ink: '#fff2da', paper: '#231814', surface: '#35251f', bricks: '#c9532b', weapons: '#5f732e', crystals: '#1b8599', stone: '#48505e', mine: '#2575d6', theirs: '#d9382e', name1: '#8fc8ff', name2: '#ff9c94', poor: '#2b2422', veil: '#1c1512b8', segment: '#17100d', edge: '#9b7444', hi: '#ffcf48', radius: '14px' },
+    art: {
+      'stat-castle': 'hastane', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'duktur',
+      'card-barikat': 'diva', 'card-devsirme': 'ifade_sinsi', 'card-burc': 'otobus', 'card-cirak': 'usta', 'card-ickale': 'hastane', 'card-saray': 'hastane',
+      'card-okcu': 'terlikci', 'card-mizrakci': 'ifade_kizgin', 'card-akinci': 'kurye', 'card-boluk': 'asker', 'card-acemi': 'asker_selam',
+      'card-hucum': 'komutan', 'card-kundakci': 'deli', 'card-yagmaci': 'sivil', 'card-lagimci': 'ifade_bagir', 'card-dev': 'roket',
+      'card-kristalbuyusu': 'serum', 'card-toz': 'ifade_panik', 'card-karanlik': 'ifade_bayik', 'card-kahin': 'duktur',
+      'card-ejderha': 'ucan', 'card-ankakusu': 'diva', 'card-lanet': 'ifade_panik',
+    },
     anims: { dev: 'rocket', ankakusu: 'diva' },
     sounds: HAMAMCAN_SOUNDS,
     words: {

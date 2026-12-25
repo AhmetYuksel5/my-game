@@ -23,3 +23,16 @@ test('temaya özel adlar ve laflar gerçek kartlara ait', () => {
     }
   }
 });
+
+test('temaya özel CGI sanat dosyaları mevcut', () => {
+  const validKeys = new Set([...Object.keys(STATS).map((k) => `stat-${k}`), ...Object.keys(CARDS).map((k) => `card-${k}`)]);
+  for (const [id, { art }] of Object.entries(THEMES)) {
+    if (!art) continue;
+    const files = new Set(readdirSync(new URL(`../public/art/${id}`, import.meta.url)));
+    for (const [key, name] of Object.entries(art)) {
+      assert.ok(validKeys.has(key), `${id}: geçersiz art anahtarı ${key}`);
+      assert.ok(files.has(`${name}.webp`), `${id}: eksik dosya art/${id}/${name}.webp`);
+    }
+  }
+});
+
