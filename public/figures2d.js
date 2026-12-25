@@ -340,26 +340,26 @@ export function createArt(theme) {
       front: shape('M22 240V8h76v232z', t.dark) + rows((y) => barred(33, y, 12, floor++ % 2) + barred(54, y, 12, floor++ % 3) + barred(75, y, 12, floor++ % 2) + flat(`M22 ${y + 21}h76v4H22z`, t.main)) + shape('M20 4h80v9H20z', '#b9b3a6') + wing(0) + wing(92),
     };
   };
-  // Akşam hastanesi (Hamamcan+): parlayan altın pencereler, ışıklı H tabelası, kırmızı-mavi acil siren, klima ünitesi
+  // Hastane+ (Hamamcan+): gündüz hastanesi, belirgin H tabelası, kırmızı-mavi acil siren, klima ünitesi
   CASTLES.roach3d = (t) => {
-    const lit = (x, y, w, on) => shape(`M${x} ${y}h${w}v16h-${w}z`, on ? '#ffe26a' : '#2a3548')
-      + (on ? flat(`M${x + 1.5} ${y + 1.5}h${w - 3}v6h-${w - 3}z`, '#fff7c2', ' opacity=".65"') : '')
-      + flat(`M${x + w / 2 - 0.6} ${y}h1.2v16h-1.2zM${x} ${y + 7.5}h${w}v1.2h-${w}z`, '#363b45');
+    const pane = (x, y, w, warm) => shape(`M${x} ${y}h${w}v16h-${w}z`, warm ? '#ffe588' : '#9ed4ec')
+      + flat(`M${x + 1.5} ${y + 1.5}h${w - 3}v5h-${w - 3}z`, '#ffffff', ' opacity=".42"')
+      + flat(`M${x + w / 2 - 0.6} ${y}h1.2v16h-1.2zM${x} ${y + 7.5}h${w}v1.2h-${w}z`, '#58606d');
     let floor = 0;
     const wing = (x) => shape(`M${x} 2h28v238H${x}z`, t.wall) + shade(`M${x + 19} 4h9v236h-9z`)
-      + rows((y) => lit(x + 7, y + 2, 14, floor++ % 4 !== 2))
-      + shape(`M${x - 4}-5h36v10H${x - 4}z`, '#2d333d') + flat(`M${x - 3}-4h34v3H${x - 3}z`, t.main);
+      + rows((y) => pane(x + 7, y + 2, 14, floor++ % 3 === 0))
+      + shape(`M${x - 4}-5h36v10H${x - 4}z`, t.main);
     return {
-      back: line('M6-5v-15M11-5v-11M17-5v-16M22-5v-12', '#9e4c2a', 1.8)
-        + line('M106-5v-9', '#8a94a0', 1.8) + shape('M95-26q3 14 18 13-2-14-18-13z', '#e8edf2')
-        + dot(31, -8, 4.5, '#ff3d3d') + dot(89, -8, 4.5, '#3da5ff')
-        + line('M50 6v-18M70 6v-18', '#687382', 2.2)
-        + shape('M43-44h34v34H43z', '#1d2738') + shape('M45-42h30v30H45z', t.main)
-        + flat('M52-36h4.2v7.5h7.6v-7.5h4.2v19h-4.2v-7.5h-7.6v7.5h-4.2z', '#fff8dc'),
+      back: line('M6-5v-15M11-5v-11M17-5v-16M22-5v-12', '#a5552f', 1.8)
+        + line('M106-5v-9', '#8a94a0', 1.8) + shape('M95-26q3 14 18 13-2-14-18-13z', '#eef2f5')
+        + dot(31, -8, 4.2, '#e83b3b') + dot(89, -8, 4.2, '#2d8ef0')
+        + line('M50 6v-18M70 6v-18', '#7d8794', 2.2)
+        + shape('M43-44h34v34H43z', '#ffffff') + shape('M45-42h30v30H45z', t.main)
+        + flat('M52-36h4.2v7.5h7.6v-7.5h4.2v19h-4.2v-7.5h-7.6v7.5h-4.2z', '#ffffff'),
       front: shape('M22 240V8h76v232z', t.dark)
-        + rows((y) => lit(32, y, 13, floor++ % 3 !== 1) + lit(53, y, 14, true) + lit(75, y, 13, floor++ % 2 === 0)
+        + rows((y) => pane(32, y, 13, floor++ % 2 === 0) + pane(53, y, 14, floor++ % 3 === 1) + pane(75, y, 13, floor++ % 2 === 1)
           + flat(`M22 ${y + 21}h76v4.5H22z`, t.main))
-        + shape('M19 3h82v10H19z', '#343b46') + shape('M-10 38h10v14h-10z', '#d6dde5') + dot(-5, 45, 3.6, '#505a66')
+        + shape('M19 3h82v10H19z', '#c2bcb0') + shape('M-10 38h10v14h-10z', '#dfe5ec') + dot(-5, 45, 3.6, '#58606d')
         + wing(0) + wing(92),
     };
   };
@@ -374,9 +374,9 @@ export function createArt(theme) {
     roach3d: () => {
       let seams = '';
       for (let y = 16; y < 240; y += 16) seams += `M0 ${y}h18v1.8H0z`;
-      return line('M-4-11q4-8 8 0t8 0 8 0', '#b8c4d0', 1.6)
-        + shape('M0 0h18v240H0z', '#7d838c') + flat(seams, '#525760')
-        + shape('M-4-6h26v11H-4z', '#f5f5f5')
+      return line('M-4-11q4-8 8 0t8 0 8 0', '#8a94a0', 1.6)
+        + shape('M0 0h18v240H0z', '#9298a1') + flat(seams, '#69707a')
+        + shape('M-4-6h26v11H-4z', '#f7f7f7')
         + flat('M-3-6h6v11h-6zM9-6h6v11H9z', '#d9342b');
     },
     knight: () => {
@@ -413,12 +413,7 @@ export function createArt(theme) {
     ottoman: () => line('M0-2v-8', land.trunk, 3.4) + shape('M0-76q13 34 8 60-8 9-16 0-5-26 8-60z', land.tree) + shade('M0-76q13 34 8 60-3 3-6 4 4-32-2-64z'),
     ant: () => shape('M-5 0q3-14 1-26h8q-2 12 1 26z', land.trunk) + shape('M-20-22q1-24 20-24t20 24q-20 8-40 0z', land.tree) + dot(-7, -34, 3.4, land.tree2) + dot(6, -37, 3, land.tree2) + dot(11, -28, 2.6, land.tree2),
   };
-  TREES.roach3d = (i) => (i % 5 === 2
-    ? cgi('otobus', 68, 0, 2)
-    : i % 5 === 4
-      ? '<circle cx="15" cy="-68" r="22" fill="#ffcf48" opacity=".28"/>'
-        + line('M0 0v-64q0-8 12-8', '#464f5e', 2.8) + shape('M9-75h14v6H9z', '#ffdf6b')
-      : TREES.roach(i));
+  TREES.roach3d = (i) => (i % 5 === 2 ? cgi('otobus', 68, 0, 2) : TREES.roach(i));
   function scenery() {
     const horizon = GROUND - 16;
     let hills = `M-1800 ${horizon + 30}V${horizon - 20}`;
@@ -429,11 +424,10 @@ export function createArt(theme) {
       trees += `<g transform="translate(${x + ((i * 53) % 34)} ${horizon + 3}) scale(${size})">${TREES[kind](i)}</g>`;
     }
     const dark = neon ? ` stroke="${land.grass}" stroke-width="2"` : w > 1 ? ` stroke="${ink}" stroke-width="${w}"` : '';
-    const sun = kind === 'roach3d' ? `<circle cx="300" cy="${horizon - 48}" r="54" fill="#ffd27a" opacity=".28"/><circle cx="300" cy="${horizon - 48}" r="32" fill="#ffe89c" opacity=".52"/>` : '';
     const road = kind === 'roach3d'
       ? `<path d="M-3000 ${GROUND - 10}H3600v26H-3000z" fill="${land.path}"/><path d="M-3000 ${GROUND + 3}H3600" stroke="#f2c230" stroke-width="2.6" stroke-dasharray="22 18" opacity=".82"/>`
       : '';
-    return `${sun}<path d="${hills}V${horizon + 30}z" fill="${neon ? '#1a0f38' : land.hill}"${neon ? ` stroke="${land.hill}" stroke-width="2"` : ''}/>${style.overlay === 'hatch' || style.overlay === 'scribble' ? `<path d="${hills}V${horizon + 30}z" fill="url(#ov-${style.overlay})"/>` : ''}
+    return `<path d="${hills}V${horizon + 30}z" fill="${neon ? '#1a0f38' : land.hill}"${neon ? ` stroke="${land.hill}" stroke-width="2"` : ''}/>${style.overlay === 'hatch' || style.overlay === 'scribble' ? `<path d="${hills}V${horizon + 30}z" fill="url(#ov-${style.overlay})"/>` : ''}
       ${trees}<path d="M-3000 ${horizon}H3600V3000H-3000z" fill="${neon ? '#120a26' : land.grass}"${dark}/>${road}`;
   }
 
