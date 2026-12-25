@@ -44,10 +44,10 @@ export const THEMES = {
     },
   },
   hamamcan3d: {
-    name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#24140d', shade: 0.2 }, solid: { geo: 'smooth', pbr: true },
-    me: { main: '#2575d6', wall: '#e8dec9', dark: '#c7baa2' }, foe: { main: '#e03e36', wall: '#e8dec9', dark: '#c7baa2' },
-    land: { sky: ['#1e2749', '#ef8a53'], hill: '#4b405c', grass: '#3d523a', tree: '#283f2e', tree2: '#3c5e41', trunk: '#4a3e38', path: '#343942' },
-    css: { ink: '#fff2da', paper: '#231814', surface: '#35251f', bricks: '#c9532b', weapons: '#5f732e', crystals: '#1b8599', stone: '#48505e', mine: '#2575d6', theirs: '#d9382e', name1: '#8fc8ff', name2: '#ff9c94', poor: '#2b2422', veil: '#1c1512b8', segment: '#17100d', edge: '#9b7444', hi: '#ffcf48', radius: '14px' },
+    name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#3b1d10', shade: 0.14 }, solid: { geo: 'smooth', pbr: true },
+    me: { main: '#2575d6', wall: '#fbf9f3', dark: '#e5dfd3' }, foe: { main: '#e03e36', wall: '#fbf9f3', dark: '#e5dfd3' },
+    land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
+    css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#c2512d', weapons: '#576b2c', crystals: '#1b7f8e', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
       'stat-castle': 'hastane', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'duktur',
       'card-barikat': 'diva', 'card-devsirme': 'ifade_sinsi', 'card-burc': 'otobus', 'card-cirak': 'usta', 'card-ickale': 'hastane', 'card-saray': 'hastane',

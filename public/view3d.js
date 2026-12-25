@@ -392,28 +392,28 @@ const CASTLES = {
       ...[-46, 46].flatMap((x) => [m('box', '#ffd95a', [x, y, 46.6], [14, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [1.4, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [14, 1.4, 1], { line: false })]), m('box', main, [0, y - 17, 35.8], [62, 4, 1], { line: false })]));
     return { parts, pole: 0, flag: null };
   },
-  // Akşam hastanesi (Hamamcan+): parlayan altın pencereler, ışıklı H tabelası, kırmızı-mavi siren, klima üniteleri
+  // Hastane+ (Hamamcan+): gündüz hastanesi, belirgin H tabelası, kırmızı-mavi acil siren, klima üniteleri
   roach3d({ main, wall, dark }) {
     const parts = [
       m('box', dark, [0, -124, 0], [80, 240, 70]),
-      m('box', '#2d333d', [0, -4, 0], [86, 10, 76]),
-      m('box', '#1d2738', [0, 24, 8], [38, 38, 6]),
-      m('box', main, [0, 24, 9.5], [33, 33, 5], { glow: true }),
-      ...[-6, 6].map((x) => m('box', '#fff8dc', [x, 24, 12.6], [4.2, 21, 1], { glow: true })),
-      m('box', '#fff8dc', [0, 24, 12.6], [12, 4.2, 1], { glow: true }),
-      ...[-12, 12].map((x) => m('tube', '#687382', [x, 3, 8], [1.8, 12, 1.8], { look: 'metal' })),
-      // Çatıda parlayan kırmızı-mavi acil siren lambaları
-      m('ball', '#ff3d3d', [-26, 7, 26], 4.5, { glow: true }),
-      m('ball', '#3da5ff', [26, 7, 26], 4.5, { glow: true }),
+      m('box', '#c2bcb0', [0, -4, 0], [86, 10, 76]),
+      m('box', '#ffffff', [0, 24, 8], [38, 38, 6]),
+      m('box', main, [0, 24, 9.5], [33, 33, 5]),
+      ...[-6, 6].map((x) => m('box', '#ffffff', [x, 24, 12.4], [4.2, 21, 1], { line: false })),
+      m('box', '#ffffff', [0, 24, 12.4], [12, 4.2, 1], { line: false }),
+      ...[-12, 12].map((x) => m('tube', '#7d8794', [x, 3, 8], [1.8, 12, 1.8], { look: 'metal' })),
+      // Çatıda kırmızı-mavi acil siren lambaları
+      m('ball', '#e83b3b', [-26, 7, 26], 4.2, { look: 'gloss' }),
+      m('ball', '#2d8ef0', [26, 7, 26], 4.2, { look: 'gloss' }),
       // Yan cephede klima ünitesi
-      m('box', '#d6dde5', [-66, -34, 16], [12, 16, 16]),
-      m('tube', '#434b56', [-72.5, -34, 16], [5, 1, 5], { rot: [0, 0, 90], line: false }),
+      m('box', '#dfe5ec', [-66, -34, 16], [12, 16, 16]),
+      m('tube', '#58606d', [-72.5, -34, 16], [5, 1, 5], { rot: [0, 0, 90], line: false }),
     ];
     for (const x of [-46, 46]) {
-      parts.push(m('box', wall, [x, -120, 0], [30, 240, 92]), m('box', '#2d333d', [x, -1, 0], [36, 10, 98]), m('box', main, [x, 4.2, 0], [34, 3, 96], { glow: true }));
+      parts.push(m('box', wall, [x, -120, 0], [30, 240, 92]), m('box', main, [x, -1, 0], [35, 10, 96]));
     }
     for (const [x, z, h] of [[-54, 30, 18], [-46, 34, 13], [-38, 30, 20], [-54, -10, 14], [-38, -14, 18]]) {
-      parts.push(m('tube', '#9e4c2a', [x, 4 + h / 2, z], [1.1, h, 1.1], { look: 'metal', line: false }));
+      parts.push(m('tube', '#a5552f', [x, 4 + h / 2, z], [1.1, h, 1.1], { look: 'metal', line: false }));
     }
     parts.push(
       m('tube', '#8a94a0', [46, 10, 20], [1.4, 14, 1.4], { look: 'metal' }),
@@ -421,12 +421,12 @@ const CASTLES = {
       m('tube', '#dfe6ee', [46, 12, -18], [9, 16, 9], { look: 'metal' }),
     );
     parts.push(...floors((y) => [
-      ...[-24, 0, 24].map((x, i) => m('box', i === 1 || Math.abs(y) % 76 > 20 ? '#ffe26a' : '#2a3548', [x, y, 35.6], [13, 16, 1], { glow: i === 1 || Math.abs(y) % 76 > 20, line: false })),
-      ...[-24, 0, 24].map((x) => m('box', '#363b45', [x, y, 36.4], [1.4, 16, 1], { line: false })),
+      ...[-24, 0, 24].map((x, i) => m('box', i % 2 ? '#9ed4ec' : '#ffe588', [x, y, 35.6], [13, 16, 1], { look: 'gloss', line: false })),
+      ...[-24, 0, 24].map((x) => m('box', '#58606d', [x, y, 36.4], [1.4, 16, 1], { line: false })),
       ...[-46, 46].flatMap((x) => [
-        m('box', '#ffe26a', [x, y, 46.6], [14, 16, 1], { glow: true, line: false }),
-        m('box', '#363b45', [x, y, 47.4], [1.4, 16, 1], { line: false }),
-        m('box', '#363b45', [x, y, 47.4], [14, 1.4, 1], { line: false }),
+        m('box', '#9ed4ec', [x, y, 46.6], [14, 16, 1], { look: 'gloss', line: false }),
+        m('box', '#58606d', [x, y, 47.4], [1.4, 16, 1], { line: false }),
+        m('box', '#58606d', [x, y, 47.4], [14, 1.4, 1], { line: false }),
       ]),
       m('box', main, [0, y - 17, 35.8], [62, 4.5, 1], { line: false }),
     ]));
@@ -495,10 +495,10 @@ const FENCES = {
     ...[10, 16, 21].map((y) => m('box', '#8a94a0', [0, y, 0], [0.8, 0.8, 102], { line: false }))],
   // Beton cadde bariyeri: kırmızı-beyaz şeritler ve metal dikenli tel
   roach3d: () => [
-    m('box', '#7d838c', [0, -120, 0], [FENCE_WIDTH, 240, 110]),
-    ...[-44, -22, 0, 22, 44].map((z, i) => m('box', i % 2 ? '#f5f5f5' : '#d9342b', [0, 4, z], [FENCE_WIDTH + 5, 11, 22])),
-    ...[-50, -25, 0, 25, 50].map((z) => m('tube', '#b8c4d0', [0, 16, z], [1, 18, 1], { look: 'metal', line: false })),
-    ...[13, 19, 24].map((y) => m('box', '#cfd8e3', [0, y, 0], [1, 1, 104], { look: 'metal', line: false })),
+    m('box', '#9298a1', [0, -120, 0], [FENCE_WIDTH, 240, 110]),
+    ...[-44, -22, 0, 22, 44].map((z, i) => m('box', i % 2 ? '#f7f7f7' : '#d9342b', [0, 4, z], [FENCE_WIDTH + 5, 11, 22])),
+    ...[-50, -25, 0, 25, 50].map((z) => m('tube', '#9aa6b4', [0, 16, z], [1, 18, 1], { look: 'metal', line: false })),
+    ...[13, 19, 24].map((y) => m('box', '#aeb9c6', [0, y, 0], [1, 1, 104], { look: 'metal', line: false })),
   ],
   knight() {
     const body = new THREE.Mesh(geo.box, theme.solid.neon ? material(theme.solid.neon, 'solid') : new THREE.MeshLambertMaterial({ map: brickTexture() }));
@@ -533,14 +533,10 @@ function brickTexture() {
 }
 
 const TREES = {
-  // Hastane bahçesi: çam, sokak lambası, çöp konteyneri (Hamamcan+'ta ayrıca CGI belediye otobüsü ve sıcak sokak lambaları!)
+  // Hastane bahçesi: çam, sokak lambası, çöp konteyneri (Hamamcan+'ta ayrıca CGI belediye otobüsü!)
   roach: (land, i) => (i % 5 === 1 ? [m('box', land.trunk, [0, 16], [44, 26, 26]), m('box', land.tree, [0, 31], [48, 5, 30]), ...[-15, 15].map((x) => m('ball', '#4a4f57', [x, 3, 12], 4))]
     : i % 5 === 3 ? [m('tube', '#6b7280', [0, 38], [1.8, 76, 1.8]), m('box', '#6b7280', [8, 76], [18, 2.4, 2.4]), m('box', '#ffe45c', [16, 73], [12, 4, 7], { glow: true })] : TREES.knight(land)),
-  roach3d: (land, i) => (i % 6 === 4
-    ? [cgiPlane('otobus', 68)]
-    : i % 4 === 3
-      ? [m('tube', '#464f5e', [0, 40], [2, 80, 2], { look: 'metal' }), m('box', '#464f5e', [9, 80], [20, 2.8, 2.8], { look: 'metal' }), m('box', '#ffdf6b', [18, 76], [14, 5, 8], { glow: true })]
-      : TREES.roach(land, i)),
+  roach3d: (land, i) => (i % 6 === 4 ? [cgiPlane('otobus', 68)] : TREES.roach(land, i)),
   knight: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 9], [4, 20, 4]), m('cone', tree, [0, 36], [20, 42, 20]), m('cone', tree2, [0, 56], [14, 32, 14])],
   ottoman: ({ trunk, tree }) => [m('tube', trunk, [0, 6], [3, 14, 3]), m('ball', tree, [0, 50], [10, 42, 10])],
   ant: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 16], [6, 34, 6]), m('dome', tree, [0, 30], [25, 26, 25]), ...[[-9, 48, 18], [10, 44, 19], [1, 54, 8], [17, 38, 12]].map(([x, y, z]) => m('ball', tree2, [x, y, z], 4, { line: false }))],
@@ -566,8 +562,6 @@ function buildLand(scene) {
       dash.castShadow = false;
       scene.add(dash);
     }
-    // Ufukta gün batımı güneşi
-    scene.add(m('ball', '#ffcf6e', [0, 180, -1100], 85, { glow: true }));
   }
   for (const [x, z, r, h] of [[-520, -620, 330, 150], [40, -820, 460, 190], [560, -640, 340, 130]]) {
     // Küp dünyada tepeler basamaklıdır
@@ -585,7 +579,7 @@ function buildLand(scene) {
   }
   for (const [x, z, r] of [[-70, 130, 7], [60, 122, 5], [150, -60, 10], [-30, -80, 9]]) scene.add(m('rock', '#9aa19b', [x, r * 0.4, z], r));
   const clouds = [[-300, 330, -500, 1.5], [120, 390, -600, 2], [420, 300, -480, 1.3]].map(([x, y, z, s]) => {
-    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { neon: '#4a2a90', altin: '#e8b070', gravur: '#f8efd8', vitray: '#ffe3c2', hamamcan3d: '#f5a976' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
+    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { neon: '#4a2a90', altin: '#e8b070', gravur: '#f8efd8', vitray: '#ffe3c2' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
     c.position.set(x, y, z);
     c.scale.setScalar(s);
     scene.add(c);
@@ -597,7 +591,7 @@ function buildLand(scene) {
 export function createView(el, current) {
   theme = current;
   geo = shapes(theme.solid.geo);
-  const sky = new THREE.Color(theme.land.sky[theme.solid.neon ? 0 : 1]).lerp(new THREE.Color(theme.land.sky[0]), theme.kind === 'roach3d' ? 0.42 : 0.55);
+  const sky = new THREE.Color(theme.land.sky[theme.solid.neon ? 0 : 1]).lerp(new THREE.Color(theme.land.sky[0]), 0.55);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -610,16 +604,16 @@ export function createView(el, current) {
   const scene = new THREE.Scene();
   scene.background = sky;
   scene.fog = new THREE.Fog(sky, 1500, 3000);
-  scene.add(new THREE.HemisphereLight(theme.kind === 'roach3d' ? 0xffcaa0 : 0xe8f6ff, theme.kind === 'roach3d' ? 0x3b3048 : 0x6d8a55, theme.solid.pbr ? 2.1 : 2));
-  const sun = new THREE.DirectionalLight(theme.kind === 'roach3d' ? 0xffc688 : 0xfff0d0, theme.solid.pbr ? 2.7 : 2.6);
-  sun.position.set(-260, theme.kind === 'roach3d' ? 360 : 480, 380);
+  scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x6d8a55, theme.solid.pbr ? 2.2 : 2));
+  const sun = new THREE.DirectionalLight(0xfff0d0, theme.solid.pbr ? 2.8 : 2.6);
+  sun.position.set(-260, 480, 380);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -400, right: 400, top: 380, bottom: -250, near: 50, far: 1300 });
   sun.shadow.normalBias = 1;
   scene.add(sun);
   if (theme.solid.pbr) {
-    const rim = new THREE.DirectionalLight(0x88b4ff, 0.95);
+    const rim = new THREE.DirectionalLight(0xfff3d8, 1.0);
     rim.position.set(320, 260, -240);
     scene.add(rim);
   }
