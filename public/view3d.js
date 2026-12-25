@@ -376,6 +376,59 @@ const FIGURES = {
   orb: (o) => group(m('ball', o.color, [0, 0], 12, { glow: true }), m('ball', '#ffffff', [0, 0, 8], 7, { glow: true })),
   cloud: () => group(...[[-42, 0, 24], [-12, 12, 30], [26, 6, 28], [52, -4, 20]].map(([x, y, r]) => m('ball', '#3a2e55', [x, y, -40], r))),
   bolt: () => group(m('box', '#ffe27a', [-3, -17], [7, 38, 4], { rot: [0, 0, -20], glow: true }), m('box', '#ffe27a', [4, -34], [20, 6, 4], { glow: true }), m('box', '#ffe27a', [-2, -52], [6, 40, 4], { rot: [0, 0, -24], glow: true })),
+  scooter(o) {
+    const riderObj = theme.kind === 'roach3d' ? cgiPlane('kurye', 54, { x: -3, y: 9, z: 2 }) : person(o.color, ['helmet']);
+    if (theme.kind !== 'roach3d') riderObj.position.set(-3, 9, 0);
+    const wheel = (x) => m('tube', '#23272e', [x, 4.5], [4.8, 3.6, 4.8], { rot: [90, 0, 0], look: 'gloss' });
+    return group(
+      m('tube', o.color, [0, 0.8, 0], [20, 1.2, 11], { glow: true }),
+      riderObj, wheel(-14), wheel(14),
+      m('box', '#2b323d', [0, 7.5], [34, 3.4, 8], { look: 'metal' }),
+      m('tube', '#cfd8e3', [14, 23], [1.2, 32, 1.2], { rot: [0, 0, -8], look: 'metal' }),
+      m('tube', '#2b323d', [16, 39], [1.4, 16, 1.4], { rot: [90, 0, 0], look: 'metal' }),
+      m('ball', '#ffe45c', [18, 34, 0], 3, { glow: true }),
+    );
+  },
+  rod: () => group(
+    m('cone', '#8a94a0', [0, 6], [12, 12, 12], { look: 'metal' }),
+    m('tube', '#dfe6ee', [0, 32], [1.8, 46, 1.8], { look: 'metal' }),
+    m('box', '#9aa4b0', [0, 38], [18, 2, 2], { look: 'metal' }),
+    m('box', '#9aa4b0', [0, 29], [12, 2, 2], { look: 'metal' }),
+    m('ball', '#ffd23f', [0, 56], 5.2, { glow: true }),
+  ),
+  car(o) {
+    const wheel = (x) => [-14, 14].map((z) => m('tube', '#23272e', [x, 10, z], [9.5, 4.5, 9.5], { rot: [90, 0, 0], look: 'gloss' }));
+    const parts = [
+      m('tube', o.color, [0, 0.8, 0], [44, 1.4, 22], { glow: true }),
+      ...wheel(-24), ...wheel(24),
+      m('box', '#f5c531', [0, 17], [86, 17, 30], { look: 'gloss' }),
+      m('box', o.color, [0, 15], [87, 4.5, 31], { line: false }),
+      m('box', '#f5c531', [-2, 32], [48, 15, 28], { look: 'gloss' }),
+      m('box', '#bfe7f7', [-2, 32], [44, 11, 29], { look: 'gloss', line: false }),
+      m('ball', '#fff299', [43.5, 19, 9], 3.4, { glow: true }),
+      m('ball', '#fff299', [43.5, 19, -9], 3.4, { glow: true }),
+      m('ball', '#e03e36', [-43.5, 19, 9], 3, { glow: true }),
+      m('ball', '#e03e36', [-43.5, 19, -9], 3, { glow: true }),
+    ];
+    if (theme.kind === 'roach3d') parts.push(cgiPlane('asker', 24, { x: -10, y: 24, z: 15.2 }), cgiPlane('komutan', 24, { x: 10, y: 24, z: 15.2 }));
+    return group(...parts);
+  },
+  bus(o) {
+    if (theme.kind === 'roach3d') {
+      return group(
+        m('tube', o.color, [0, 0.8, 0], [64, 1.6, 26], { glow: true }),
+        cgiPlane('otobus', 96, { y: -2, z: 4 }),
+      );
+    }
+    const wheel = (x) => [-16, 16].map((z) => m('tube', '#23272e', [x, 10, z], [10, 5, 10], { rot: [90, 0, 0], look: 'gloss' }));
+    return group(
+      ...wheel(-34), ...wheel(34),
+      m('box', '#2e7d52', [0, 30], [116, 44, 34], { look: 'gloss' }),
+      m('box', '#f5c72c', [0, 18], [117, 8, 35], { line: false }),
+      ...[-40, -18, 4, 26, 46].map((x) => m('box', '#bfe7f7', [x, 36, 17.4], [15, 15, 1], { look: 'gloss', line: false })),
+      m('ball', '#ffe45c', [58.5, 18, 10], 4, { glow: true }),
+    );
+  },
 };
 
 // ---- Kale, sur, çevre. Kalenin yerel y=0 noktası üst hizasıdır, gövde aşağı uzanır. ----

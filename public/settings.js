@@ -17,6 +17,7 @@ export const settings = {
   effectsVolume: level('effectsVolume', 80),
   musicVolume: level('musicVolume', 40),
   muted: localStorage.getItem('muted') === 'true',
+  quips: localStorage.getItem('quips') !== 'false',
   voice: localStorage.getItem('voice') !== 'false',
 };
 

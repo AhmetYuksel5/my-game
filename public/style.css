@@ -116,8 +116,8 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 @keyframes hold { 0%, 25% { transform: none; } 100% { transform: scale(.88); } }
 @keyframes hold-fill { 0%, 25% { clip-path: inset(100% 0 0); } 100% { clip-path: inset(0); } }
 #hand.waiting .card { cursor: default; }
-/* Şu an oynayabileceğin kartlar çerçeveli */
-#hand:not(.waiting) .card:not(.poor) { outline: 3px solid var(--hi); }
+/* Şu an oynayabileceğin kartlar kendi kategori renginde çerçeveli */
+#hand:not(.waiting) .card:not(.poor) { outline: 3px solid var(--c); outline-offset: 1px; }
 /* 3B'de kale ve surun altındaki sayılar */
 .labels { pointer-events: none; overflow: hidden; }
 .labels span { position: absolute; left: 0; top: 0; min-width: 34px; padding: 0 7px; border-radius: 99px; border: 2px solid #fff; color: #fff; font-weight: 800; line-height: 22px; text-align: center; background: var(--theirs); }
@@ -149,7 +149,7 @@ input[type=range] { padding: 0; border: 0; background: none; min-width: 0; heigh
 .view-3d #scene { position: fixed; inset: 0 0 var(--hand, 0px); z-index: -1; height: auto; }
 .view-3d #hand { perspective: 900px; }
 .view-3d .stats { box-shadow: 0 6px 16px #0005; }
-.view-3d .card { background: linear-gradient(155deg, color-mix(in srgb, var(--paper), #fff 35%), var(--paper) 45%, color-mix(in srgb, var(--paper), #000 14%)); border-width: 2px; box-shadow: 0 5px 0 color-mix(in srgb, var(--c), #000 35%), 0 10px 14px #0006; }
+.view-3d .card { background: var(--paper); border-width: 2px; box-shadow: 0 5px 0 color-mix(in srgb, var(--c), #000 35%), 0 10px 14px #0006; }
 .view-3d .card .art { filter: drop-shadow(0 4px 3px #0005); }
 .view-3d #hand .slot { transform: rotateX(14deg); transition: transform .2s; }
 @media (hover: hover) { .view-3d #hand:not(.waiting) .slot:hover { transform: translateY(-8px) rotateX(0) rotateY(-8deg); } }
@@ -207,7 +207,6 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 .card .art img.cgi-art { inset: 1%; width: 98%; height: 98%; filter: drop-shadow(0 3px 5px #0004); }
 .themes img.cgi-art { object-fit: contain; filter: drop-shadow(0 2px 3px #0004); }
 .stats dt img.cgi-art { object-fit: contain; filter: drop-shadow(0 1px 2px #0004); }
-[data-theme="hamamcan3d"] .card .art { background: radial-gradient(circle at 50% 45%, #fffdf8, color-mix(in srgb, var(--c) 18%, var(--paper)) 88%); }
 [data-theme="hamamcan3d"] .bubble.has-avatar img { width: 34px; height: 34px; object-fit: contain; }
 
 

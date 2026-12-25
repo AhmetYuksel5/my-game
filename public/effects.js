@@ -296,6 +296,128 @@ export const ANIMATIONS = {
     return 1200;
   },
 
+  // Komik paytak yürüyüşle yayan saldırı (2 ve 3'lük saldırılar)
+  waddle(s, card) {
+    const count = (card?.effects?.[0]?.attack ?? 2) >= 3 ? 3 : 2;
+    const funny = (el, start, dur, x0, x1, scale = 1.25) => {
+      const steps = Math.max(4, Math.abs(x1 - x0) / 22);
+      const dir = x1 < x0 ? -1 : 1;
+      s.at(start, dur, (p) => {
+        const wave = Math.sin(p * steps * Math.PI);
+        const hop = Math.abs(wave) * 10;
+        const squash = 1 + Math.abs(wave) * 0.14;
+        const stretch = 1 - Math.abs(wave) * 0.09;
+        el.place(x0 + (x1 - x0) * p, GROUND - hop, wave * 18, dir * scale * stretch, scale * squash, 0);
+      });
+    };
+    for (let i = 0; i < count; i++) {
+      const x = 230 + i * 28;
+      const el = s.add('person', { color: s.tint, gear: count === 3 ? ['hood', 'bow'] : ['hood', 'bow'] });
+      funny(el, i * 70, 640, HOME + 40, x);
+      s.shot('arrow', 720 + i * 90, 530, x + 12, GROUND - 28, GUARD_X, s.foeTop - 8, 56, true);
+      funny(el, 1400 + i * 40, 480, x, HOME + 40);
+      s.fade(el, 1740 + i * 40, 140);
+    }
+    s.burst(GUARD_X, s.foeTop - 8, 1250, ['#fff', '#ffd54a'], 9, 22, 320);
+    s.shake(1250, 3, 300);
+    s.dropGuard(1250);
+    return 1250;
+  },
+
+  // Scooter ile hızlı dalış (4'lük saldırı)
+  scooter(s) {
+    for (let i = 0; i < 3; i++) {
+      const el = s.add('scooter', { color: s.tint });
+      const x = TARGET - 86 - i * 42;
+      s.at(i * 70, 760, (p) => s.put(el, HOME + (x - HOME) * p, GROUND - Math.abs(Math.sin(p * 12)) * 3, { rot: 7 * (1 - p * 0.4), scale: 1.08 }));
+      s.at(1120 + i * 50, 680, (p) => el.place(x + (HOME - x) * p, GROUND - Math.abs(Math.sin(p * 10)) * 3, -6, -1.08, 1.08, 0));
+      s.fade(el, 1660 + i * 50, 140);
+    }
+    s.burst(TARGET - 56, GROUND - 28, 900, ['#22d3ee', '#ffd54a', '#ffffff'], 14, 38, 380);
+    s.shake(900, 5, 420);
+    return 900;
+  },
+
+  // Paratoner: çatıya paratoner diker, fırtına bulutundan doğrudan hastaneye yıldırım indirir (10'luk)
+  paratoner(s) {
+    const runner = s.add('person', { color: s.tint, gear: ['helmet'] });
+    s.walk(runner, 0, 650, HOME + 40, TARGET - 72, { hop: 5, scale: 1.2 });
+    home(runner, s, 720, TARGET - 72);
+    const rod = s.add('rod');
+    s.at(680, 180, (p) => s.put(rod, TARGET, s.foeTop + 16 - 16 * p, { scale: 0.5 + 0.65 * p, opacity: p }));
+    const cloud = s.add('cloud');
+    const cy = Math.max(38, s.foeTop - 78);
+    s.at(880, 420, (p) => s.put(cloud, TARGET, cy, { scale: 0.4 + 0.6 * p, opacity: p }));
+    for (const [i, t] of [1350, 1580].entries()) {
+      const bolt = s.add('bolt');
+      s.at(t, 220, (p) => s.put(bolt, TARGET + (i ? 8 : -6), cy + 16, { scale: 1.15, opacity: p < 1 ? 1 - p * 0.45 : 0 }));
+      s.burst(TARGET, s.foeTop - 24, t, ['#ffe27a', '#7dd3fc', '#ffffff'], 16, 52, 460);
+    }
+    const blast = s.add('blast');
+    s.at(1350, 360, (p) => s.put(blast, TARGET, s.foeTop - 10, { scale: 0.4 + p * 1.4, opacity: 1 - p }));
+    s.shake(1350, 9, 620);
+    s.dropGuard(1380);
+    s.fade(cloud, 1860, 320);
+    s.fade(rod, 1920, 300);
+    return 1350;
+  },
+
+  // 12'lik saldırı: arabaya doluşup gelirler, inip askerler dalar!
+  car(s) {
+    const stopX = TARGET - 135;
+    const auto = s.add('car', { color: s.tint });
+    s.at(0, 680, (p) => {
+      const ease = 1 - (1 - p) * (1 - p);
+      s.put(auto, HOME - 10 + (stopX - HOME + 10) * ease, GROUND - Math.abs(Math.sin(p * 14)) * 2.5, { rot: p > 0.82 ? (1 - p) * 28 : 0, scale: 1.1 });
+    });
+    for (let i = 0; i < 6; i++) {
+      const el = s.add('person', { color: s.tint, gear: ['helmet', 'sword'] });
+      const tx = TARGET - 66 - (i % 3) * 18;
+      const [y, z] = i > 2 ? [GROUND - 6, -14] : [GROUND, 6];
+      s.walk(el, 700 + i * 65, 520, stopX + 18, tx, { y, z, hop: 6, scale: 1.18 });
+      s.at(1250 + i * 35, 420, (p) => s.put(el, tx + Math.abs(Math.sin(p * 9)) * 11, y, { scale: 1.18, z }));
+      s.walk(el, 1680 + i * 30, 320, tx, stopX + 12, { y, z, hop: 4, scale: 1.18 });
+      s.fade(el, 1940 + i * 30, 100);
+    }
+    for (let i = 0; i < 3; i++) s.burst(TARGET - 54, GROUND - 22 - i * 16, 1280 + i * 140, ['#fff', '#ffd54a', '#e03e36'], 10, 34, 380);
+    s.shake(1350, 7, 520);
+    s.dropGuard(1360);
+    s.at(1980, 620, (p) => auto.place(stopX + (HOME - 40 - stopX) * p * p, GROUND - Math.abs(Math.sin(p * 10)) * 2, 0, -1.1, 1.1, 0));
+    s.fade(auto, 2440, 180);
+    return 1350;
+  },
+
+  // En büyük 32'lik saldırı: Belediye Otobüsü gelir, içinden dev asker sürüsü dökülüp dalar!
+  bus(s) {
+    const stopX = TARGET - 148;
+    const coach = s.add('bus', { color: s.tint });
+    s.at(0, 780, (p) => {
+      const ease = 1 - (1 - p) * (1 - p);
+      s.put(coach, HOME - 40 + (stopX - HOME + 40) * ease, GROUND - Math.abs(Math.sin(p * 10)) * 2, { rot: p > 0.84 ? (1 - p) * 20 : 0, scale: 1.12 });
+    });
+    for (let i = 0; i < 10; i++) {
+      const gear = i === 0 ? ['helmet', 'launcher'] : i % 2 ? ['helmet', 'sword'] : ['helmet'];
+      const el = s.add('person', { color: s.tint, gear });
+      const tx = TARGET - 64 - (i % 5) * 16;
+      const [y, z] = i >= 5 ? [GROUND - 8, -16] : [GROUND, 10];
+      s.walk(el, 800 + i * 55, 520, stopX + 36, tx, { y, z, hop: 6, scale: 1.24 });
+      s.at(1380 + i * 28, 520, (p) => s.put(el, tx + Math.abs(Math.sin(p * 10)) * 13, y, { scale: 1.24, z }));
+      s.walk(el, 1920 + i * 22, 340, tx, stopX + 30, { y, z, hop: 5, scale: 1.24 });
+      s.fade(el, 2200 + i * 22, 100);
+    }
+    for (const [t, dx, dy, size] of [[1500, -18, 0, 2.2], [1720, 14, 24, 1.8], [1900, -28, 36, 1.7]]) {
+      const ball = s.add('blast');
+      s.at(t, 420, (p) => s.put(ball, TARGET + dx, s.foeTop + 36 + dy, { scale: size * (0.25 + p * 0.75), opacity: 1 - p * p }));
+      s.burst(TARGET + dx, s.foeTop + 36 + dy, t, ['#ff7a1a', '#ffe05a', '#ffffff', '#c9583a'], 18, 86, 750);
+      s.shake(t, 11, 420);
+    }
+    s.flames(1580, 1050, [[TARGET - 32, s.foeTop + 46, 1.4], [TARGET, s.foeTop + 28, 1.8], [TARGET + 30, s.foeTop + 48, 1.4]]);
+    s.dropGuard(1520);
+    s.at(2240, 680, (p) => coach.place(stopX + (HOME - 60 - stopX) * p * p, GROUND - Math.abs(Math.sin(p * 10)) * 2, 0, -1.12, 1.12, 0));
+    s.fade(coach, 2740, 200);
+    return 1500;
+  },
+
   dragon(s) {
     const el = s.add('dragon');
     const y = Math.max(70, s.foeTop - 30);

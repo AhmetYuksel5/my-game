@@ -109,13 +109,30 @@ const CUES = {
   curse: () => [
     [0, 'buyu-bas'], [200, 'karanlik', 1.3], [1000, 'simsek', 0.9], [1300, 'simsek'], [1300, 'hasar'], [1600, 'simsek', 0.8],
   ],
+  waddle: () => [
+    [0, 'yuruyus', 0.7, 1.35, 650], [720, 'yay', 0.9, 1.15], [820, 'yay', 0.85, 1.2],
+    [1250, 'ok-isabet', 1, 1.1], [1250, 'hasar'], [1400, 'yuruyus', 0.45, 1.35, 450],
+  ],
+  scooter: () => [[0, 'nal', 0.75, 1.35], [900, 'kilic', 0.9, 1.15], [900, 'hasar'], [1150, 'nal', 0.5, 1.4]],
+  paratoner: () => [
+    [0, 'yuruyus', 0.6, 1.2, 650], [680, 'tas-koy', 0.8, 1.2], [900, 'karanlik', 0.9],
+    [1350, 'simsek', 1.1], [1350, 'hasar'], [1580, 'simsek', 0.9, 1.1],
+  ],
+  car: () => [
+    [0, 'nal', 0.95, 0.92], [580, 'gicirti', 0.5, 1.3, 250], [740, 'boru', 0.75],
+    [1220, 'kilic', 0.8], [1350, 'kilic', 1], [1350, 'hasar'], [1520, 'kilic', 0.8], [1980, 'nal', 0.6, 1.0],
+  ],
+  bus: () => [
+    [0, 'nal', 1, 0.72], [680, 'gicirti', 0.65, 0.85, 300], [820, 'boru', 1, 0.9],
+    [1280, 'kilic', 0.85], [1500, 'patlama', 0.95], [1500, 'hasar'], [1720, 'patlama', 0.8, 1.08], [2240, 'nal', 0.65, 0.78],
+  ],
 };
 
 // Darbe anları; effects.js'teki değerlerle aynı olmalı (test denetler)
 export const IMPACT = {
   archers: 1400, spears: 1400, squad: 1300, charge: 1300, cavalry: 900, catapult: 1330, sapper: 1450, arson: 1350,
   thief: 1200, giant: 1780, dragon: 1350, build: 1300, wall: 1200, recruit: 1150, conjure: 1300, hex: 1100,
-  phoenix: 1200, curse: 1300, rocket: 1650, diva: 1200,
+  phoenix: 1200, curse: 1300, rocket: 1650, diva: 1200, waddle: 1250, scooter: 900, paratoner: 1350, car: 1350, bus: 1500,
 };
 
 // sounds: temanın ses tercihi (themes.js). swap bir sesin yerine başkasını koyar, cards karta ses ekler

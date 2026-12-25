@@ -371,6 +371,7 @@ function hush() {
   $('bubbles').replaceChildren();
 }
 function speak({ last, moves }) {
+  if (!settings.quips) return;
   const lines = THEMES[settings.theme].words?.quips?.[last.action === 'discard' ? 'at' : last.key];
   if (!lines) return;
   const pick = (list) => list?.[moves % list.length]; // iki oyuncu da aynı lafı görür
@@ -451,7 +452,7 @@ function renderResult() {
   const dialog = $('result');
   if (!game.result) return dialog.close();
   dialog.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
-  const quip = THEMES[settings.theme].words?.[game.result] ?? '';
+  const quip = settings.quips ? (THEMES[settings.theme].words?.[game.result] ?? '') : '';
   $('quip').textContent = quip;
   $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
@@ -561,6 +562,7 @@ function applyVolume() {
   setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
   configureVoice({ on: settings.voice, effects: settings.effectsVolume / 100, isMuted: settings.muted });
   $('mute').setAttribute('aria-pressed', settings.muted);
+  $('quips-toggle').checked = settings.quips;
   $('voice-toggle').checked = settings.voice;
   for (const kind of ['effects', 'music']) {
     const slider = $(`${kind}-volume`);
@@ -571,10 +573,14 @@ function applyVolume() {
   }
 }
 $('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
+$('quips-toggle').onchange = () => {
+  saveSetting('quips', $('quips-toggle').checked);
+  if (!settings.quips) hush();
+};
 $('voice-toggle').onchange = () => {
   saveSetting('voice', $('voice-toggle').checked);
   applyVolume();
-  if (settings.voice && !settings.muted) speakLine('Duktur yok mu duktur!', { persona: 'panik', cue: 'duktur' });
+  if (settings.voice && !settings.muted && settings.quips) speakLine('Duktur yok mu duktur!', { persona: 'panik', cue: 'duktur' });
 };
 for (const kind of ['effects', 'music']) {
   const slider = $(`${kind}-volume`);

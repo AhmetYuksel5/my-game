@@ -294,6 +294,26 @@ export function createArt(theme) {
     orb: (o) => ball(0, 0, 12, o.color) + dot(0, 0, 6, '#ffffff'),
     cloud: () => shape('M-66 6q-2-24 22-26 6-24 34-22 14-12 34 4 26-4 28 18 20 2 20 18-6 14-24 10H-50q-14 2-16-2z', '#3a2e55'),
     bolt: () => shape('M0 0l-13 34h11l-9 34 26-44H3L14 0z', '#ffe27a'),
+    scooter: (o) => `<ellipse cx="0" cy="-1" rx="19" ry="4" fill="${o.color}" opacity=".62" stroke="#fff" stroke-width="1"/>`
+      + shape('M-18-7h34v5h-34z', '#2b323d') + line('M12-7l4-32M11-39h10', '#cfd8e3', 2.8)
+      + dot(17, -34, 3.2, '#ffe45c')
+      + ball(-14, -4, 4.5, '#1f2329') + ball(14, -4, 4.5, '#1f2329') + dot(-14, -4, 1.6, '#22d3ee') + dot(14, -4, 1.6, '#22d3ee')
+      + (kind === 'roach3d' ? cgi('kurye', 52, -3, -9) : `<g transform="translate(-3 -9)">${person(o.color, ['helmet'])}</g>`),
+    rod: () => shape('M-12 0h24l-5-10h-14z', '#8a94a0') + line('M0-10v-44', '#cfd8e3', 3.4)
+      + line('M-9-38h18M-6-29h12', '#9aa4b0', 2) + ball(0, -56, 5, '#ffd23f') + dot(-1.4, -57.5, 1.4, '#ffffff'),
+    car: (o) => `<ellipse cx="0" cy="-1" rx="44" ry="6" fill="${o.color}" opacity=".55" stroke="#fff" stroke-width="1.2"/>`
+      + shape('M-42-10q0-14 10-16l10-18h40l14 18q12 2 12 16v6h-86z', '#f5c531')
+      + flat('M-42-15h86v4h-86z', o.color)
+      + shape('M-20-40h18v14h-22z', '#c4e6f5') + shape('M2-40h18l8 14H2z', '#c4e6f5')
+      + (kind === 'roach3d' ? cgi('asker', 24, -10, -24) + cgi('komutan', 24, 12, -24) : '')
+      + dot(41, -18, 4, '#fff299') + dot(-40, -18, 3.4, '#e03e36')
+      + ball(-24, -7, 10, '#23272e') + ball(24, -7, 10, '#23272e') + dot(-24, -7, 4, '#dfe6ee') + dot(24, -7, 4, '#dfe6ee'),
+    bus: (o) => `<ellipse cx="0" cy="-1" rx="64" ry="8" fill="${o.color}" opacity=".52" stroke="#fff" stroke-width="1.4"/>`
+      + (kind === 'roach3d'
+        ? cgi('otobus', 94, 0, 4)
+        : shape('M-58-8v-42q0-6 6-6h104q6 0 6 6v42z', '#2e7d52') + flat('M-58-22h116v8h-116z', '#f5c72c')
+          + [-46, -24, -2, 20, 40].map((x) => shape(`M${x}-46h16v18h-16z`, '#bfe7f7')).join('')
+          + ball(-34, -8, 10, '#23272e') + ball(34, -8, 10, '#23272e') + dot(-34, -8, 4, '#dfe6ee') + dot(34, -8, 4, '#dfe6ee')),
   };
 
   // ---- Kaleler: yerel y=0 üst hizadır, gövde aşağı uzanır ----
