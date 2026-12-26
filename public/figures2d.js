@@ -128,31 +128,29 @@ export function createArt(theme) {
     },
   };
   const TOOLS = {
-    bow: () => (isRoach ? line('M5-20l6-5', hand, 2.6) + slipper(13, -29, -30) : line('M9-30L4-19l5 11', '#ffffff', 0.8) + line('M9-31q12 12 0 24', WOOD, 2.6) + line('M1-19h8', hand, 2.6)),
-    sword: () => (isRoach ? line('M5-18l5 0', hand, 2.6) + slipper(15, -24, -60) : line('M5-18l5 1', hand, 2.6) + shape('M9-18l9-15 3 1-8 16z', STEEL) + line('M8-20l6 5', GOLD, 2)),
+    bow: () => (isRoach ? line('M5-20l7-5', hand, 2.6) + line('M12-22v-6M12-28l-4-6M12-28l4-6', WOOD, 2.2) : line('M9-30L4-19l5 11', '#ffffff', 0.8) + line('M9-31q12 12 0 24', WOOD, 2.6) + line('M1-19h8', hand, 2.6)),
+    sword: () => line('M5-18l5 1', hand, 2.6) + shape('M9-18l9-15 3 1-8 16z', STEEL) + line('M8-20l6 5', GOLD, 2),
     hammer: () => `<g data-arm transform="translate(4 -19)">${line('M0 0l11-3', hand, 2.6)}${line('M9 2l4-13', WOOD, 2.6)}${shape('M7-18h13v8H7z', '#7d8894')}</g>`,
     wizard: () => (isRoach
       ? line('M13 0v-42h-4', '#8a94a0', 1.6) + shape('M5-40h7v10q-3.5 4-7 0z', '#7fd3f0') // serum askısı
       : line('M12 0v-37', WOOD, 2.4) + ball(12, -41, 4.5, '#ffe27a')),
     // Omuzda roketatar
     launcher: () => shape('M-17-25h32v7h-32z', '#5c6b34') + shape('M15-27h4v11h-4z', '#4b5631') + line('M4-18v6', '#4b5631', 2.4),
-    // Diva: taç, tüylü şal, gözlük
-    diva: () => shape('M-5-40l-2-9 5 4 4-7 4 7 5-4-2 9z', GOLD) + ball(-6, -21, 3.4, '#ff9fcb') + ball(-1, -19, 3.4, '#ff9fcb') + ball(4, -19, 3.4, '#ff9fcb') + ball(9, -21, 3.4, '#ff9fcb')
-      + (kind === 'roach3d' ? '' : flat('M-8-34h7.5v5h-7.5zM3-34h7.5v5H3z', '#3a1460') + line('M-1-32h4', '#3a1460', 1)),
+    // Hamamsu: pembe fiyonk ve pembe hırka
+    hamamsu: () => shape('M-2-42l-7-5q-3 5 0 9l7-3zM2-42l7-5q3 5 0 9l-7-3z', '#ff85b3') + ball(0, -41.5, 2.4, '#ff5f9a')
+      + shape('M-7.5-20h15l2 14h-19z', '#ff9ec4'),
     sack: () => shape('M-6-12q-17 0-14-14 4-8 10-5 9 4 4 19z', '#b98a52') + dot(-13, -22, 2.6, GOLD),
     barrel: () => keg(9, -17),
   };
-  const slipper = (x, y, rot = 0, color = me.main === '#2f7fd0' ? '#ffd23f' : '#e2473a') => `<g transform="translate(${x} ${y}) rotate(${rot})">${shape('M-10 3q-2-6 4-7 5-1 9 1 7 2 8 4 0 4-4 4H-7q-3 0-3-2z', '#4f7fd6')}${shape('M0-5q5-6 9 1l1 4Q5-2-1 0z', color)}</g>`;
-  const keg = (x, y) => (isRoach ? gas(x, y) : cask(x, y));
-  // Tüp
-  const gas = (x, y) => shape(`M${x - 6} ${y - 6}q0-3 3-3h7q3 0 3 3v12q0 3-3 3h-7q-3 0-3-3z`, '#5fa8e6') + flat(`M${x - 6} ${y - 1}h13v3h-13z`, '#ffffff') + line(`M${x + 1} ${y - 9}q1-5 6-6`, '#8a94a0', 1.4) + dot(x + 7, y - 15, 2.8, '#ff9a1f');
+  const keg = (x, y) => cask(x, y);
   const cask = (x, y) => shape(`M${x - 6} ${y - 8}h13q3 8 0 16h-13q-3-8 0-16z`, '#8a5526') + line(`M${x - 7} ${y - 3}h15M${x - 7} ${y + 4}h15`, '#4a4f57', 1.2) + line(`M${x} ${y - 8}q1-6 6-7`, '#dddddd', 1.2) + dot(x + 6, y - 15, 2.8, '#ff9a1f');
 
   const CGI_RATIO = {
     sivil: 0.43, asker: 0.50, asker_selam: 0.40, roket: 0.47, duktur: 0.39,
-    serum: 0.45, deli: 0.37, usta: 0.55, diva: 0.43, kurye: 0.44,
-    terlikci: 0.53, komutan: 0.39, ucan: 0.92, hastane: 1.05, otobus: 1.22,
+    serum: 0.45, deli: 0.37, usta: 0.55, kurye: 0.44,
+    komutan: 0.39, hastane: 1.05, otobus: 1.22,
     scooter: 0.61, motor: 0.82, araba: 1.46,
+    drone: 0.67, paramotor: 0.58, sapanli: 0.59, hamamsu: 0.33,
   };
   const cgi = (name, h, x = 0, y = 0) => {
     const iw = +(h * (CGI_RATIO[name] ?? 0.5)).toFixed(1);
@@ -164,16 +162,16 @@ export function createArt(theme) {
     if (has('launcher')) return ring + cgi('roket', 66);
     if (has('helmet')) return ring + cgi(has('sword') ? 'asker' : 'asker_selam', 62);
     if (has('wizard')) return ring + cgi('serum', 66);
-    if (has('diva')) return ring + cgi('diva', 66);
+    if (has('hamamsu')) return ring + cgi('hamamsu', 68);
     if (has('hardHat')) {
       return ring + cgi('usta', 62)
         + `<g data-arm transform="translate(10 -20)">${line('M0 0l7-11', WOOD, 2.4)}${shape('M2-16h11v6H2z', '#cfd7df')}</g>`;
     }
     if (has('hood') && has('sack')) return ring + TOOLS.sack() + cgi('sivil', 60);
     if (has('hood') && has('barrel')) return ring + cgi('sivil', 60) + keg(12, -16);
-    if (has('hood') && has('bow')) return ring + cgi('terlikci', 62);
+    if (has('hood') && has('bow')) return ring + cgi('sapanli', 64);
     if (has('hood')) return ring + cgi('deli', 62);
-    return ring + cgi('terlikci', 62);
+    return ring + cgi('sivil', 62);
   };
 
   const BODY = {
@@ -211,21 +209,15 @@ export function createArt(theme) {
       ? line('M-14-12l-10-12-3 23M-4-10l-4 9M10-10l4 9M16-12l7 11', '#4d8f2c', 2.6) + shape('M-24-14q14-12 34-6 12-1 16 7-6 8-20 6-18 3-30-7z', '#6cc04a') + ball(26, -22, 7, '#6cc04a') + dot(28, -23, 2.4, '#ffffff') + dot(29, -23, 1.1, '#111111') + line('M29-28q3-9 10-9', '#4d8f2c', 1.4)
       : line('M-13-13l-5 12M-9-13l3 12M10-13l-3 12M14-13l6 12', '#5a3820', 3.4) + line('M-19-21q-9 3-8 13', '#3d2614', 3.4)
         + shape('M-19-22q15-6 30-1l8-15 10 6 2 5-9 1-6 15q-15 6-31 2z', kind === 'ottoman' ? '#f0ece0' : '#8a5a34');
-    return steed + `<g transform="translate(${isRoach ? -5 : -2} -14)">${person(color, ['helmet'])}${isRoach ? slipper(17, -22, -50) : line('M-4-13l42-7', '#d8c39c', 2) + shape('M36-24l11 2-9 5z', STEEL)}</g>`;
+    return steed + `<g transform="translate(${isRoach ? -5 : -2} -14)">${person(color, ['helmet'])}${isRoach ? '' : line('M-4-13l42-7', '#d8c39c', 2) + shape('M36-24l11 2-9 5z', STEEL)}</g>`;
   };
 
   const SKINS = { knight: ['#7fae5a', '#7b5232', '#e9dcc3'], ottoman: ['#2aa3a8', '#d1432f', '#f7f4ea'], ant: ['#5b4a9b', '#8d5fd6', '#ffc928'] };
-  // Mahallenin abisi: elinde dev terlik
-  const abi = () => line('M-10-22l-2 17M10-22l2 17', '#e8b184', 12) + shape('M-20-24q-4-34 12-40H8q16 6 12 40z', '#ffffff') + shape('M-21-34h42l3 22h-48z', '#3f86d8') + flat('M-12-33h3v20h-3zM-2-33h3v20h-3zM8-33h3v20H8z', '#ffffff')
-    + ball(1, -80, 15, '#f0bd90', 17) + dot(6, -84, 2, '#1a120c') + dot(13, -84, 1.8, '#1a120c') + line('M2-90l7 2M16-90l-5 2', '#3b1d10', 2) + shape('M-2-75q10-7 20 0-2 7-10 4-8 3-10-4z', '#3b1d10')
-    + `<g data-arm transform="translate(14 -58)">${line('M0 0l20 4', '#e8b184', 9)}<g transform="translate(29 -18) rotate(-80) scale(2.6)">${slipper(0, 0, 0, '#ffd23f')}</g></g>`;
   const giant = () => {
     if (kind === 'roach3d') {
-      return '<ellipse cx="0" cy="-1" rx="22" ry="6" fill="#000" opacity=".32"/>' + cgi('komutan', 112)
-        + `<g data-arm transform="translate(14 -58)"><g transform="translate(18 -10) rotate(-65) scale(1.9)">${slipper(0, 0, 0, '#ffd23f')}</g></g>`;
+      return '<ellipse cx="0" cy="-1" rx="22" ry="6" fill="#000" opacity=".32"/>' + cgi('komutan', 112);
     }
-    if (kind === 'roach') return abi();
-    const [skin, cloth, horn] = SKINS[kind];
+    const [skin, cloth, horn] = SKINS[kind] ?? SKINS.knight;
     return line('M-10-22l-2 17M10-22l2 17', skin, 12) + shape('M-22-20l6-46h32l6 46z', cloth) + shade('M2-66h14l6 46H2z')
       + shape('M-12-88l-6-14 14 8zM12-88l8-14-1 17z', horn) + ball(0, -78, 15, skin)
       + dot(3, -81, 3.6, '#ffffff') + dot(10, -81, 3.2, '#ffffff') + dot(4, -81, 1.6, '#111111') + dot(11, -81, 1.5, '#111111')
@@ -234,17 +226,8 @@ export function createArt(theme) {
   };
 
   const DRAKE = { knight: ['#c8372d', '#f0803a', '#f1d489'], ottoman: ['#1f8a5f', '#d1432f', '#f7f4ea'], ant: ['#5fae3a', '#bfe6fa', '#ffe08a'] };
-  // Uçan böcek
-  const flyer = () => shape('M-46 4q-2-14 14-17 30-6 60 2 12 6 8 16-8 14-40 13-34 1-42-14z', '#eab985') + line('M-24-8q-3 12 1 24M-8-11q-3 14 0 28M8-11q-2 14 1 26', '#3b1d10', 1.4)
-    + line('M-18 14l-6 9M-2 16l-3 10M14 15l3 9', ROACH, 2.4) + `<g transform="translate(42 24) scale(1.35)">${line('M-1-40q-1-9-10-11M4-40q1-9 10-11', '#9a3d1d', 1)}${shape('M-5-39q6-4 13 0c3 5 5 9 4 14-1 6-6 8-10.5 8s-9.5-2-10.5-8c-1-5 1-9 4-14z', ROACH)}${face()}</g>`
-    + `<g data-wing>${shape('M14-10Q-6-58-44-48q-12 12 18 38z', WINGS)}${line('M8-14Q-10-42-34-42', '#8f3a12', 1.4)}</g>`;
   const dragon = () => {
-    if (kind === 'roach3d') {
-      return cgi('ucan', 90, 0, 38)
-        + `<g data-wing>${flat('M10-10Q-12-52-44-40q-8 10 16 30z', '#ffb84d', ' opacity=".32"')}</g>`;
-    }
-    if (kind === 'roach') return flyer();
-    const [skin, wing, belly] = DRAKE[kind];
+    const [skin, wing, belly] = DRAKE[kind] ?? DRAKE.knight;
     return shape('M-30 6q-26 14-46-4 6-1 10-6 16 8 36-2z', skin) + ball(0, 0, 37, skin, 15) + flat(round(3, 7, 27, 6), belly)
       + shape('M24-6q14-24 28-20l22 8-1 8-20 2q-9 13-22 12z', skin) + shape('M44-24l-9-12 17 8z', belly) + dot(54, -19, 2.8, '#ffe04a') + dot(55, -19, 1.2, '#111111')
       + `<g data-wing>${shape('M-10-8L-34-56l20 9 12-11 12 14 16-2L14-8z', wing)}</g>`;
@@ -260,24 +243,22 @@ export function createArt(theme) {
   // İskele ve vinç savaş alanının kendi koordinatlarıyla çizilir
   const beams = (d, color, size) => (style.pixel ? `<path d="${d}" stroke="${color}" stroke-width="${size}" fill="none" shape-rendering="crispEdges"/>` : line(d, color, size));
 
-
-
   const figures = {
     person: (o) => `<g transform="scale(${o.flip ? -1 : 1} 1)">${person(o.color, o.gear)}</g>`,
     rider: (o) => rider(o.color),
     giant, dragon, phoenix, flame,
     star: (o) => shape('M0-8l2.4 5.6L8 0 2.4 2.4 0 8l-2.4-5.6L-8 0l5.6-2.4z', o.color),
     dot: (o) => (style.pixel ? `<path d="M${-o.r} ${-o.r}h${2 * o.r}v${2 * o.r}h${-2 * o.r}z" fill="${o.color}"/>` : `<circle r="${o.r}" fill="${tone(o.color)}"${w > 1 ? ` stroke="${ink}" stroke-width="${w * 0.6}"` : ''}/>`),
-    arrow: () => (isRoach ? slipper(0, 0) : line('M-14 0h22', WOOD, 1.8) + shape('M8-4l9 4-9 4z', STEEL) + line('M-16-3l4 3-4 3', '#ffffff', 1.2)),
+    arrow: () => (isRoach ? ball(0, 0, 5.5, '#7a838e') + dot(-1.6, -1.6, 1.5, '#cfd8e3') : line('M-14 0h22', WOOD, 1.8) + shape('M8-4l9 4-9 4z', STEEL) + line('M-16-3l4 3-4 3', '#ffffff', 1.2)),
     spear: () => line('M-22 0h37', '#a87a45', 2.4) + (isRoach ? shape('M11-4l13-5v18L11 4z', '#ffd23f') + shape('M9-5h4V5H9z', '#e2473a') : shape('M14-4.5l13 4.5-13 4.5z', STEEL)),
-    boulder: () => (isRoach ? slipper(0, 0) : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
-    torch: () => (isRoach ? ball(0, -3, 7, '#ffe45c') + shape('M-3 3h6v6h-6z', '#9aa3ad') : line('M-13 0h16', WOOD, 3.4) + `<g transform="translate(6 5) scale(.55)">${flame()}</g>`),
+    boulder: () => (isRoach ? shape('M-10-6h20v12h-20z', '#c9583a') + flat('M-10-6h20v3h-20z', '#e88b6d') : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
+    torch: () => line('M-13 0h16', WOOD, 3.4) + `<g transform="translate(6 5) scale(.55)">${flame()}</g>`,
     barrel: () => keg(9, -17),
     rocket: () => shape('M-16-4h22q8 1 12 4-4 3-12 4h-22z', '#6f7a4a') + shape('M7-4q8 1 11 4-3 3-11 4z', '#e2473a') + shape('M-16-4l-6-5v18l6-5z', '#4b5631') + `<g transform="translate(-22 0) rotate(-90) scale(.6)">${flame()}</g>`,
     flash: () => '<path d="M-3000-3000H3000V3000H-3000z" fill="#fff6c8"/>', // ortalık aydınlanır
     blast: () => ball(0, 0, 40, '#ffb02e') + ball(0, 0, 24, '#fff3b0'),
     catapult: () => line('M-20-8L0-34 20-8', WOOD, 5) + line('M-28-8h56', WOOD, 5)
-      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${isRoach ? slipper(-39, -12) : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
+      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${isRoach ? shape('M-48-17h18v10h-18z', '#c9583a') : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
       + [-20, 20].map((x) => ball(x, -7, 8, '#8a5a34') + dot(x, -7, 2.4, '#e9dcc3')).join(''),
     scaffold({ top }) {
       const levels = [];
@@ -298,8 +279,20 @@ export function createArt(theme) {
           + dot(17, -34, 3.2, '#ffe45c')
           + ball(-14, -4, 4.5, '#1f2329') + ball(14, -4, 4.5, '#1f2329') + dot(-14, -4, 1.6, '#22d3ee') + dot(14, -4, 1.6, '#22d3ee')
           + `<g transform="translate(-3 -9)">${person(o.color, ['helmet'])}</g>`),
-    rod: () => shape('M-12 0h24l-5-10h-14z', '#8a94a0') + line('M0-10v-44', '#cfd8e3', 3.4)
-      + line('M-9-38h18M-6-29h12', '#9aa4b0', 2) + ball(0, -56, 5, '#ffd23f') + dot(-1.4, -57.5, 1.4, '#ffffff'),
+    drone: (o) => (kind === 'roach3d'
+      ? cgi('drone', 84, 0, 44)
+      : line('M-24-28h48M-20-28v6M20-28v6', '#2c323b', 3)
+        + flat('M-32-31h20v3h-20zM12-31h20v3H12z', '#9aa4b0')
+        + shape('M-12-31h24v9h-24z', '#3b424d') + dot(-12, -26, 2, '#e03e36') + dot(12, -26, 2, '#e03e36')
+        + line('M-8-22l-3 10M8-22l3 10', '#2c323b', 2)
+        + `<g transform="translate(0 30) scale(.82)">${person(o.color)}</g>`),
+    paramotor: (o) => (kind === 'roach3d'
+      ? cgi('paramotor', 96, 0, 48)
+      : shape('M-30-30Q0-52 30-30q-15-5-30-5t-30 5z', '#e03e36')
+        + flat('M-12-40q12-4 24 0l-3 6q-9-2-18 0z', '#ffd23f')
+        + line('M-22-30l14 28M-8-34l4 32M22-30L8-2M8-34L4-2', '#6b7280', 1.2)
+        + ball(-12, 8, 12, '#cfd8e3') + line('M-20 8h16M-12 0v16', '#5a6672', 1.6)
+        + `<g transform="translate(4 28) scale(.78)">${person(o.color, ['helmet'])}</g>`),
     car: (o) => `<ellipse cx="0" cy="-1" rx="44" ry="6" fill="${o.color}" opacity=".55" stroke="#fff" stroke-width="1.2"/>`
       + (kind === 'roach3d'
         ? cgi('araba', 72, 0, 4)

@@ -14,7 +14,7 @@ export const SOUNDS = {
   kanat: 1, kukreme: 1, ates: 1, anka: 1, karanlik: 1, simsek: 2,
   katildi: 1, kazandin: 1, kaybettin: 1,
   // Hamamcan'a özel
-  lululu: 1, ciglik: 1, terlik: 3, tipir: 1, motor: 1, vizilti: 1, flas: 1, roket: 1, sprey: 1,
+  lululu: 1, ciglik: 1, tipir: 1, motor: 1, vizilti: 1, flas: 1, roket: 1, sprey: 1,
 };
 export const MUSIC = 'muzik';
 export const fileName = (name, variant) => `${name}${SOUNDS[name] > 1 ? `-${variant + 1}` : ''}.mp3`;
@@ -38,8 +38,8 @@ const CUES = {
     [0, 'yuruyus', 0.7], [450, 'gicirti', 0.4, 1.5, 300], [950, 'roket'], [1650, 'patlama'], [1650, 'hasar'],
     [1860, 'patlama', 0.7, 1.1], [2060, 'patlama', 0.6, 0.9], [1800, 'alev', 0.8],
   ],
-  diva: () => [
-    [0, 'yuruyus', 0.6], [150, 'flas'], [420, 'flas', 0.8], [700, 'flas', 0.9], [980, 'flas', 0.8], [1200, 'buyu-isilti', 0.7], [1300, 'flas'],
+  hamamsu: () => [
+    [0, 'yuruyus', 0.6], [350, 'buyu-isilti', 0.55], [1200, 'buyu-isilti', 0.85], [1200, 'tas-koy', 0.55],
   ],
   archers: () => volley('yay', 1),
   spears: () => volley('mizrak', 0.8),
@@ -114,9 +114,13 @@ const CUES = {
     [1250, 'ok-isabet', 1, 1.1], [1250, 'hasar'], [1400, 'yuruyus', 0.45, 1.35, 450],
   ],
   scooter: () => [[0, 'nal', 0.75, 1.35], [900, 'kilic', 0.9, 1.15], [900, 'hasar'], [1150, 'nal', 0.5, 1.4]],
-  paratoner: () => [
-    [0, 'yuruyus', 0.6, 1.2, 650], [680, 'tas-koy', 0.8, 1.2], [900, 'karanlik', 0.9],
-    [1350, 'simsek', 1.1], [1350, 'hasar'], [1580, 'simsek', 0.9, 1.1],
+  paramotor: () => [
+    [0, 'motor', 0.7, 1.2], [450, 'vizilti', 0.75, 1.05], [1040, 'fitil', 0.85],
+    [1350, 'patlama', 1], [1350, 'hasar'], [1560, 'patlama', 0.75, 1.1],
+  ],
+  drone: () => [
+    [0, 'vizilti', 0.85, 1.15], [320, 'vizilti', 0.9, 1.3], [700, 'motor', 0.75, 1.45],
+    [1220, 'kilic', 0.8], [1350, 'patlama', 0.95], [1350, 'hasar'], [1560, 'patlama', 0.75, 1.15], [1900, 'vizilti', 0.55, 1.25],
   ],
   car: () => [
     [0, 'nal', 0.95, 0.92], [580, 'gicirti', 0.5, 1.3, 250], [740, 'boru', 0.75],
@@ -132,7 +136,7 @@ const CUES = {
 export const IMPACT = {
   archers: 1400, spears: 1400, squad: 1300, charge: 1300, cavalry: 900, catapult: 1330, sapper: 1450, arson: 1350,
   thief: 1200, giant: 1780, dragon: 1350, build: 1300, wall: 1200, recruit: 1150, conjure: 1300, hex: 1100,
-  phoenix: 1200, curse: 1300, rocket: 1650, diva: 1200, waddle: 1250, scooter: 900, paratoner: 1350, car: 1350, bus: 1500,
+  phoenix: 1200, curse: 1300, rocket: 1650, hamamsu: 1200, waddle: 1250, scooter: 900, paramotor: 1350, drone: 1350, car: 1350, bus: 1500,
 };
 
 // sounds: temanın ses tercihi (themes.js). swap bir sesin yerine başkasını koyar, cards karta ses ekler

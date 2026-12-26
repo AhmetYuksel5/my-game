@@ -6,7 +6,6 @@ import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
 import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
-import { configureVoice, initVoice, speakLine, stopVoice } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 let view = null;
@@ -32,8 +31,16 @@ let effect = null; // oynayan kart animasyonu; bitene kadar kimse yeni kart oyna
 let incoming = []; // animasyon sürerken gelen ve sırasını bekleyen durumlar
 let stopSound = () => {}; // son hamlenin sesleri
 let turnTimer;
+let resultTimer;
+let resultShown = false;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let toastTimer;
+
+function hideResult() {
+  clearTimeout(resultTimer);
+  resultShown = false;
+  $('result').hidden = true;
+}
 
 function toast(text, ms = 3500) {
   $('toast').textContent = text;
@@ -51,7 +58,7 @@ function show(screen) {
   if (screen === 'waiting') $('waiting').querySelector('[data-leave]').before($('rooms'));
   $('rooms-title').textContent = screen === 'waiting' ? 'Açık odalar' : 'Bekleyen karşılaşmalar';
   watchRooms(screen === 'waiting');
-  if (screen !== 'game') for (const id of ['result', 'menu']) $(id).close();
+  if (screen !== 'game') { $('menu').close(); hideResult(); }
 }
 
 function send(msg) {
@@ -143,7 +150,6 @@ function stopEffect() {
   stopSound();
   stopSound = () => {};
   clearTimeout(turnTimer);
-  hush();
   if (!effect) return;
   effect.timers.forEach(clearTimeout);
   effect.stop();
@@ -159,6 +165,7 @@ function toLobby() {
   lastMoves = null;
   incoming = [];
   stopEffect();
+  hideResult();
   show('lobby');
   renderRooms(lastRooms);
   if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
@@ -387,7 +394,6 @@ function render() {
   if (game.moves !== lastMoves && game.myTurn) {
     turnTimer = setTimeout(() => play('sira'), effect ? effect.end + 300 : game.last ? 700 : 1500);
   }
-  if (newMove) speak(game);
   lastMoves = game.moves;
   renderTurn();
   renderHand();
@@ -396,59 +402,6 @@ function render() {
     toast('Karta dokun: oyna. Basılı tut: at.', 6000);
   }
   if (!effect) renderResult();
-}
-
-// ---- Konuşma balonları: önce kartı oynayan, darbeden sonra rakip konuşur ----
-let speech = [];
-function hush() {
-  speech.forEach(clearTimeout);
-  speech = [];
-  stopVoice();
-  $('bubbles').replaceChildren();
-}
-function speak({ last, moves }) {
-  if (!settings.quips) return;
-  const lines = THEMES[settings.theme].words?.quips?.[last.action === 'discard' ? 'at' : last.key];
-  if (!lines) return;
-  const pick = (list) => list?.[moves % list.length]; // iki oyuncu da aynı lafı görür
-  const say = (text, side, at, meta = {}) => {
-    if (!text) return;
-    speech.push(
-      setTimeout(() => {
-        bubble(text, side, meta.avatar);
-        speakLine(text, { persona: meta.persona, side, cue: meta.cue });
-      }, at),
-      setTimeout(() => $('bubbles').querySelector(`.${side}`)?.remove(), at + 2600),
-    );
-  };
-  say(pick(lines.say), last.mine ? 'me' : 'foe', 150, { persona: lines.voice, cue: lines.cue, avatar: lines.avatar });
-  say(pick(lines.reply), last.mine ? 'foe' : 'me', (effect?.impact ?? 700) + 250, { persona: lines.replyVoice, cue: lines.replyCue, avatar: lines.replyAvatar });
-}
-function bubble(text, side, avatar = '') {
-  const el = document.createElement('div');
-  el.className = `bubble ${side}`;
-  if (avatar) {
-    const [kind, key] = avatar.split('-');
-    if (kind && key) {
-      el.classList.add('has-avatar');
-      el.append(iconEl(kind, key));
-    }
-  }
-  const span = document.createElement('span');
-  span.textContent = text;
-  el.append(span);
-  $('bubbles').querySelector(`.${side}`)?.remove();
-  $('bubbles').append(el);
-  const { x, y } = view.castlePoint(side);
-  let left = x - el.offsetWidth / 2;
-  if (innerWidth > innerHeight) { // yatayda ortadaki kartın üstüne binmesin
-    const card = $('last').getBoundingClientRect();
-    left = side === 'me' ? Math.min(left, card.left - el.offsetWidth - 8) : Math.max(left, card.right + 8);
-  }
-  left = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, left));
-  el.style.left = `${left}px`;
-  el.style.top = `${Math.max(46, y - el.offsetHeight - 52)}px`;
-  el.style.setProperty('--tail', `${Math.max(16, Math.min(el.offsetWidth - 16, x - left))}px`);
 }
 
 // Kart, oynayanın kalesinden fırlayıp ortaya gelir
@@ -485,20 +438,24 @@ function renderBoard() {
 
 function renderResult() {
   const { game, foe } = state;
-  const dialog = $('result');
-  if (!game.result) return dialog.close();
-  dialog.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
-  const quip = settings.quips ? (THEMES[settings.theme].words?.[game.result] ?? '') : '';
-  $('quip').textContent = quip;
+  const bar = $('result');
+  if (!game.result) return hideResult();
+  bar.className = `result-bar ${game.result}`;
+  bar.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
   $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kale: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
-  if (!dialog.open) {
-    $('menu').close();
+  if (!resultShown) {
+    resultShown = true;
+    const delay = !settings.anim || calm.matches ? 1100 : 800;
     if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', !settings.anim || calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
-    if (quip) speakLine(quip, { persona: game.result === 'win' ? 'komutan' : 'panik', cue: game.result === 'win' ? 'komutan' : THEMES[settings.theme].sounds?.lose ? '' : 'duktur' });
-    dialog.showModal();
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(() => {
+      if (!state?.game?.result) return;
+      $('menu').close();
+      bar.hidden = false;
+    }, delay);
   }
 }
 
@@ -553,7 +510,6 @@ $('pause').onclick = () => { $('menu').showModal(); markTheme(); };
 $('continue').onclick = () => $('menu').close();
 $('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
 $('rematch').onclick = () => send({ t: 'rematch' });
-$('result').oncancel = (e) => e.preventDefault();
 for (const el of document.querySelectorAll('[data-leave]')) {
   el.onclick = () => {
     if (state?.game && !state.game.result && !confirm('Oyundan ayrılırsan oyun biter. Ayrılıyor musun?')) return;
@@ -596,11 +552,8 @@ async function setTheme(id) {
 // ---- Ses ----
 function applyVolume() {
   setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
-  configureVoice({ on: settings.voice, effects: settings.effectsVolume / 100, isMuted: settings.muted });
   $('mute').setAttribute('aria-pressed', settings.muted);
   $('anim-toggle').checked = settings.anim;
-  $('quips-toggle').checked = settings.quips;
-  $('voice-toggle').checked = settings.voice;
   for (const kind of ['effects', 'music']) {
     const slider = $(`${kind}-volume`);
     const value = settings[`${kind}Volume`];
@@ -617,15 +570,6 @@ $('anim-toggle').onchange = () => {
     if (state?.game) { renderBoard(); afterEffect(); }
   }
 };
-$('quips-toggle').onchange = () => {
-  saveSetting('quips', $('quips-toggle').checked);
-  if (!settings.quips) hush();
-};
-$('voice-toggle').onchange = () => {
-  saveSetting('voice', $('voice-toggle').checked);
-  applyVolume();
-  if (settings.voice && !settings.muted && settings.quips) speakLine('Duktur yok mu duktur!', { persona: 'panik', cue: 'duktur' });
-};
 for (const kind of ['effects', 'music']) {
   const slider = $(`${kind}-volume`);
   slider.oninput = () => {
@@ -636,7 +580,6 @@ for (const kind of ['effects', 'music']) {
   if (kind === 'effects') slider.onchange = () => play('kilic'); // ayarlanan yüksekliği duyurur
 }
 initSound();
-initVoice();
 applyVolume();
 // Yakalama aşamasında dinlenir: tıklanan düğme o anda ekrandan silinebilir
 document.addEventListener('click', (e) => { if (e.target.closest('button') && !e.target.closest('#hand')) play('tik'); }, true);

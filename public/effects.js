@@ -284,15 +284,15 @@ export const ANIMATIONS = {
     return 1650;
   },
 
-  // Diva sahneye çıkar: flaşlar patlar, kale süslenir
-  diva(s) {
+  // Hamamsu sahneye çıkar: kalenin önünde neşeyle süzülür, pembe-altın ışıltılar yükselir
+  hamamsu(s) {
     const x = HOME + 62;
-    const el = s.add('person', { color: '#e0246e', gear: ['diva'] });
-    s.walk(el, 0, 1100, 330, x, { scale: 1.6, hop: 6 });
-    s.at(1120, 1180, (p) => s.put(el, x, GROUND, { rot: Math.sin(p * 14) * 7, scale: 1.6 }));
+    const el = s.add('person', { color: '#ff6fa3', gear: ['hamamsu'] });
+    s.walk(el, 0, 1050, 330, x, { scale: 1.55, hop: 5 });
+    s.at(1080, 1220, (p) => s.put(el, x, GROUND - Math.abs(Math.sin(p * Math.PI * 3)) * 5, { rot: Math.sin(p * 12) * 5, scale: 1.55 }));
     s.fade(el, 2300, 250);
-    for (const [t, dx, dy] of [[150, 215, 60], [420, 160, 95], [700, 120, 50], [980, 70, 100], [1300, 30, 60]]) s.burst(HOME + dx, GROUND - dy, t, ['#ffffff', '#fff3b0'], 9, 30, 280);
-    swirl(s, HOME, GROUND - 25, 900, 1400, ['#ff9fcb', '#ffd23f', '#ffffff'], 84);
+    for (const [t, dx, dy] of [[280, 165, 70], [640, 115, 95], [1020, 65, 75], [1320, 30, 65]]) s.burst(HOME + dx, GROUND - dy, t, ['#ff85b3', '#ffd23f', '#ffffff'], 9, 30, 320);
+    swirl(s, HOME, GROUND - 25, 900, 1400, ['#ff85b3', '#ffd23f', '#ffffff'], 86);
     return 1200;
   },
 
@@ -312,7 +312,7 @@ export const ANIMATIONS = {
     };
     for (let i = 0; i < count; i++) {
       const x = 230 + i * 28;
-      const el = s.add('person', { color: s.tint, gear: count === 3 ? ['hood', 'bow'] : ['hood', 'bow'] });
+      const el = s.add('person', { color: s.tint, gear: count === 3 ? [] : ['hood', 'bow'] });
       funny(el, i * 70, 640, HOME + 40, x);
       s.shot('arrow', 720 + i * 90, 530, x + 12, GROUND - 28, GUARD_X, s.foeTop - 8, 56, true);
       funny(el, 1400 + i * 40, 480, x, HOME + 40);
@@ -338,27 +338,79 @@ export const ANIMATIONS = {
     return 900;
   },
 
-  // Paratoner: çatıya paratoner diker, fırtına bulutundan doğrudan hastaneye yıldırım indirir (10'luk)
-  paratoner(s) {
-    const runner = s.add('person', { color: s.tint, gear: ['helmet'] });
-    s.walk(runner, 0, 650, HOME + 40, TARGET - 72, { hop: 5, scale: 1.2 });
-    home(runner, s, 720, TARGET - 72);
-    const rod = s.add('rod');
-    s.at(680, 180, (p) => s.put(rod, TARGET, s.foeTop + 16 - 16 * p, { scale: 0.5 + 0.65 * p, opacity: p }));
-    const cloud = s.add('cloud');
-    const cy = Math.max(38, s.foeTop - 78);
-    s.at(880, 420, (p) => s.put(cloud, TARGET, cy, { scale: 0.4 + 0.6 * p, opacity: p }));
-    for (const [i, t] of [1350, 1580].entries()) {
-      const bolt = s.add('bolt');
-      s.at(t, 220, (p) => s.put(bolt, TARGET + (i ? 8 : -6), cy + 16, { scale: 1.15, opacity: p < 1 ? 1 - p * 0.45 : 0 }));
-      s.burst(TARGET, s.foeTop - 24, t, ['#ffe27a', '#7dd3fc', '#ffffff'], 16, 52, 460);
+  // Paramotor: bariyerin üstünden süzülüp doğrudan rakip hastaneye iner (10'luk)
+  paramotor(s) {
+    const peakY = Math.min(82, s.foeTop - 54);
+    for (let i = 0; i < 2; i++) {
+      const pilot = s.add('paramotor', { color: s.tint });
+      const start = i * 160;
+      const z = i ? -18 : 10;
+      const dy = i ? -16 : 0;
+      s.at(start, 2250, (p) => {
+        const x = HOME - 40 + (670 - HOME) * p;
+        const y = peakY + dy + Math.sin(p * Math.PI * 3) * 12 + (p < 0.25 ? (0.25 - p) * 190 : 0);
+        const tilt = Math.cos(p * Math.PI * 3) * 6;
+        s.put(pilot, x, y, { rot: tilt, scale: 1.05, z });
+      });
+      s.fade(pilot, start + 2050, 200);
+      const dropAt = 1040 + i * 150;
+      const dropX = TARGET - 10 + i * 18;
+      s.shot('boulder', dropAt, 310, dropX - 18, peakY + 26 + dy, dropX, s.foeTop + 12, 10, false);
     }
-    const blast = s.add('blast');
-    s.at(1350, 360, (p) => s.put(blast, TARGET, s.foeTop - 10, { scale: 0.4 + p * 1.4, opacity: 1 - p }));
-    s.shake(1350, 9, 620);
-    s.dropGuard(1380);
-    s.fade(cloud, 1860, 320);
-    s.fade(rod, 1920, 300);
+    for (const [t, dx, dy, size] of [[1350, -8, 12, 1.45], [1560, 14, 24, 1.15]]) {
+      const blast = s.add('blast');
+      s.at(t, 380, (p) => s.put(blast, TARGET + dx, s.foeTop + dy, { scale: size * (0.3 + p * 0.8), opacity: 1 - p }));
+      s.burst(TARGET + dx, s.foeTop + dy, t, ['#ffe27a', '#ff7a1a', '#ffffff'], 14, 46, 420);
+    }
+    s.flames(1400, 950, [[TARGET - 20, s.foeTop + 26, 1.2], [TARGET + 16, s.foeTop + 34, 1.1]]);
+    s.shake(1350, 8, 560);
+    s.dropGuard(1360);
+    return 1350;
+  },
+
+  // Drone Baskını (25'lik saldırı): 4 keko drone'lara tutunup sürü halinde dalar!
+  drone(s) {
+    const formation = [
+      { dy: -10, dz: 14, delay: 0, tx: TARGET - 34, sc: 1.08 },
+      { dy: -42, dz: -12, delay: 90, tx: TARGET - 8, sc: 1.02 },
+      { dy: 14, dz: 20, delay: 170, tx: TARGET - 56, sc: 1.05 },
+      { dy: -26, dz: -22, delay: 250, tx: TARGET + 12, sc: 0.98 },
+    ];
+    const baseY = Math.max(76, Math.min(148, s.foeTop - 16));
+    for (const f of formation) {
+      const el = s.add('drone', { color: s.tint });
+      const sy = baseY + f.dy;
+      const sx = HOME - 30;
+      // Yaklaşma ve dalış
+      s.at(f.delay, 1080, (p) => {
+        const ease = 1 - (1 - p) * (1 - p);
+        const x = sx + (f.tx - sx) * ease;
+        const dive = p > 0.65 ? Math.sin(((p - 0.65) / 0.35) * Math.PI) * 34 : 0;
+        const y = sy + Math.sin(p * 18) * 6 + dive;
+        s.put(el, x, y, { rot: 12 + Math.sin(p * 16) * 7, scale: f.sc, z: f.dz });
+      });
+      // Darbe üstünde sallanıp saldırma
+      s.at(f.delay + 1080, 480, (p) => {
+        const x = f.tx + Math.sin(p * 16) * 14;
+        const y = sy + 18 - Math.abs(Math.sin(p * 12)) * 12;
+        s.put(el, x, y, { rot: Math.sin(p * 20) * 14, scale: f.sc, z: f.dz });
+      });
+      // Geri vızıldayarak kaçış
+      s.at(f.delay + 1560, 740, (p) => {
+        const x = f.tx + (sx - f.tx) * p * p;
+        const y = sy + 10 - p * 42 + Math.sin(p * 14) * 5;
+        el.place(x, y, -12, -f.sc, f.sc, f.dz);
+      });
+      s.fade(el, f.delay + 2140, 160);
+    }
+    for (const [t, dx, dy, size] of [[1350, -24, 18, 1.55], [1500, 10, 32, 1.35], [1640, -10, 44, 1.2]]) {
+      const blast = s.add('blast');
+      s.at(t, 360, (p) => s.put(blast, TARGET + dx, s.foeTop + dy, { scale: size * (0.3 + p * 0.8), opacity: 1 - p }));
+      s.burst(TARGET + dx, s.foeTop + dy, t, ['#ffe27a', '#ff7a1a', '#ffffff', '#e03e36'], 15, 50, 440);
+    }
+    s.flames(1400, 1000, [[TARGET - 30, s.foeTop + 34, 1.3], [TARGET + 12, s.foeTop + 26, 1.4]]);
+    s.shake(1350, 10, 680);
+    s.dropGuard(1360);
     return 1350;
   },
 
