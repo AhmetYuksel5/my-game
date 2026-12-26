@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { CARDS, STATS, describe } from '../public/cards.js';
 import { ANIMATIONS, animationName } from '../public/effects.js';
 import { chooseMove } from '../server/bot.js';
-import { act, canPlay, createGame, HAND_SIZE, viewFor } from '../server/game.js';
+import { act, canPlay, createGame, HAND_SIZE, pickCard, viewFor } from '../server/game.js';
 
 // Oyuncunun ilk kartını istenen kart yapar ve bol kaynak verir
 function setup(key, me = {}, foe = {}) {
@@ -17,7 +17,7 @@ function setup(key, me = {}, foe = {}) {
 test('kart tanımları geçerli', () => {
   for (const [key, card] of Object.entries(CARDS)) {
     assert.ok(['bricks', 'weapons', 'crystals'].includes(card.cost[0]), key);
-    assert.ok(card.copies > 0 && card.effects.length > 0, key);
+    assert.ok(card.weight > 0 && card.effects.length > 0, key);
     for (const e of card.effects) assert.ok(e.attack || e.steal || (e.stat in STATS && e.delta), key);
     assert.ok(describe(card), key);
     assert.ok(animationName(card) in ANIMATIONS, key);
@@ -70,16 +70,31 @@ test('rakibin eli görünümde yer almaz', () => {
   assert.deepEqual(Object.keys(viewFor(createGame(), 0).foe), ['stats']);
 });
 
-test('rastgele oynanan oyunlar biter ve hiç kart kaybolmaz', () => {
-  const total = Object.values(CARDS).reduce((n, c) => n + c.copies, 0);
+test('kartlar ağırlıklarına göre rastgele çekilir', () => {
+  const keys = Object.keys(CARDS);
+  assert.equal(pickCard(() => 0), keys[0]);
+  assert.equal(pickCard(() => 0.999999), keys[keys.length - 1]);
+  const totalWeight = Object.values(CARDS).reduce((n, c) => n + c.weight, 0);
+  const counts = Object.fromEntries(keys.map((k) => [k, 0]));
+  // Eşit aralıklı örneklemeyle her kartın tam ağırlığı kadar seçildiği doğrulanır
+  for (let i = 0; i < totalWeight; i++) {
+    counts[pickCard(() => (i + 0.5) / totalWeight)]++;
+  }
+  for (const [key, card] of Object.entries(CARDS)) {
+    assert.equal(counts[key], card.weight, key);
+  }
+});
+
+test('rastgele oynanan oyunlar biter ve ellerde her zaman geçerli benzersiz kartlar olur', () => {
   for (let i = 0; i < 200; i++) {
     const game = createGame({ starter: i % 2 });
     while (game.winner === null) {
       const p = game.players[game.turn];
       const card = p.hand.find((c) => canPlay(p.stats, c.key));
       act(game, game.turn, card ? 'play' : 'discard', (card ?? p.hand[0]).id);
-      const cards = [...game.deck, ...game.pile, ...game.players.flatMap((q) => q.hand)];
-      assert.equal(new Set(cards.map((c) => c.id)).size, total);
+      const hands = game.players.flatMap((q) => q.hand);
+      assert.equal(new Set(hands.map((c) => c.id)).size, HAND_SIZE * 2);
+      assert.ok(hands.every((c) => c.key in CARDS));
       assert.ok(game.players.every((q) => q.hand.length === HAND_SIZE));
       assert.ok(game.moves < 5000, 'oyun bitmiyor');
     }

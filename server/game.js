@@ -9,22 +9,23 @@ const START = {
 
 export class RuleError extends Error {}
 
-function shuffle(list, rng) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
+const POOL = Object.entries(CARDS).map(([key, card]) => [key, card.weight]);
+const TOTAL_WEIGHT = POOL.reduce((sum, [, weight]) => sum + weight, 0);
+
+// Kartlar sabit desteden değil, ağırlıklarına göre her seferinde rastgele çekilir
+export function pickCard(rng = Math.random) {
+  let r = rng() * TOTAL_WEIGHT;
+  for (const [key, weight] of POOL) {
+    r -= weight;
+    if (r < 0) return key;
   }
-  return list;
+  return POOL[POOL.length - 1][0];
 }
 
 export function createGame({ starter = 0, rng = Math.random } = {}) {
-  let id = 0;
-  const deck = Object.entries(CARDS).flatMap(([key, card]) =>
-    Array.from({ length: card.copies }, () => ({ id: ++id, key })));
   const game = {
     rng,
-    deck: shuffle(deck, rng),
-    pile: [],
+    nextId: 0,
     players: [0, 1].map(() => ({ stats: { ...START }, hand: [] })),
     turn: starter,
     winner: null,
@@ -38,11 +39,7 @@ export function createGame({ starter = 0, rng = Math.random } = {}) {
 }
 
 function draw(game) {
-  if (!game.deck.length) {
-    game.deck = shuffle(game.pile, game.rng);
-    game.pile = [];
-  }
-  return game.deck.pop();
+  return { id: ++game.nextId, key: pickCard(game.rng) };
 }
 
 function change(stats, stat, delta) {
@@ -96,7 +93,6 @@ export function act(game, seat, action, cardId) {
     throw new RuleError('Geçersiz hamle.');
   }
 
-  game.pile.push(card);
   player.hand[slot] = draw(game);
   game.last = { key: card.key, seat, action };
   game.moves++;
