@@ -21,7 +21,7 @@ const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
 const HAMAMCAN_SOUNDS = {
   lose: 'ciglik',
   swap: { yuruyus: 'tipir', 'ok-isabet': 'terlik', kilic: 'terlik', nal: 'motor', kukreme: 'vizilti' },
-  cards: { kundakci: [[200, 'lululu']], kahin: [[1420, 'lululu', 0.9, 1.08]], dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
+  cards: { dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
 };
 
 export const THEMES = {
@@ -35,11 +35,11 @@ export const THEMES = {
     sounds: HAMAMCAN_SOUNDS,
     words: {
       lose: 'Duktur yok mu duktur?', quips: HAMAMCAN_QUIPS,
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
       cards: {
         siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Diva Duvarı', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Terlik Topu', tassur: 'Yüksek Duvar', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
-        okcu: 'Terlikçi', mizrakci: 'Süpürgeci', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Ampulüm Lülülü', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Aydınlat Hele!',
-        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Terlik Reçetesi', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Kopuk Terlik', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
+        okcu: 'Terlikçi', mizrakci: 'Süpürgeci', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Tüpçü', dev: 'Aydınlat Hele!',
+        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Cephane Reçetesi', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -49,21 +49,21 @@ export const THEMES = {
     land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
     css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#c2512d', weapons: '#576b2c', crystals: '#1b7f8e', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
-      'stat-castle': 'hastane', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'duktur',
+      'stat-castle': 'hastane', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'doktor_yakin',
       'card-barikat': 'diva', 'card-burc': 'hastane', 'card-cirak': 'usta', 'card-ickale': 'hastane', 'card-saray': 'hastane',
-      'card-okcu': 'terlikci', 'card-mizrakci': 'sivil', 'card-akinci': 'kurye', 'card-boluk': 'asker', 'card-acemi': 'asker_selam',
-      'card-hucum': 'komutan', 'card-kundakci': 'deli', 'card-yagmaci': 'sivil', 'card-dev': 'otobus',
-      'card-kristalbuyusu': 'serum', 'card-kahin': 'duktur', 'card-ejderha': 'ucan', 'card-ankakusu': 'diva',
+      'card-okcu': 'terlikci', 'card-mizrakci': 'sivil', 'card-akinci': 'scooter', 'card-boluk': 'motor', 'card-acemi': 'asker_selam',
+      'card-hucum': 'araba', 'card-kundakci': 'deli', 'card-yagmaci': 'sivil', 'card-dev': 'otobus',
+      'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'ucan', 'card-ankakusu': 'diva',
     },
     anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paratoner', hucum: 'car', dev: 'bus', ankakusu: 'diva' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
       win: 'Kurban olduğum, buraları aydınlattın!', lose: 'Duktur yok mu duktuuur?!', quips: HAMAMCAN_PLUS_QUIPS,
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Terlik', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Bariyer' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Bariyer' },
       cards: {
         siper: 'Mini Bariyer', temel: 'Bol Harç', barikat: 'Diva Bariyeri', devsirme: 'Bariyerden Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Terlik Topu', tassur: 'Dev Bariyer', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
-        okcu: 'Terlikçi', mizrakci: 'Paytak Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Ekibi', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Ampulüm Lülülü', yagmaci: 'Mutfak Baskını', lagimci: 'Paratoner', dev: 'Belediye Otobüsü',
-        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Terlik Reçetesi', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Kopuk Terlik', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
+        okcu: 'Terlikçi', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Ekibi', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paratoner', dev: 'Belediye Otobüsü',
+        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Cephane Reçetesi', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Uçan Böcek', ankakusu: 'Ben Divayım', lanet: 'Böcek İlacı',
       },
     },
   },

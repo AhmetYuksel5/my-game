@@ -35,9 +35,12 @@ form { display: grid; gap: 14px; text-align: left; }
 #rooms p { margin: 0; }
 #room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
 #room-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: var(--radius); padding: 6px 6px 6px 12px; }
+#room-list li.own-room { border: 2px solid var(--mine); padding: 8px 12px; }
+.waiting-badge { font-style: normal; font-size: .82rem; font-weight: 700; color: var(--mine); white-space: nowrap; }
 #room-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 #code { text-transform: uppercase; }
-#room-code { font-size: 2.8rem; font-weight: 800; letter-spacing: .15em; margin: 8px 0 16px; user-select: all; }
+.code-bar { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 6px; }
+#room-code { font-size: 1.9rem; font-weight: 800; letter-spacing: .15em; user-select: all; background: var(--surface); padding: 4px 12px; border-radius: var(--radius); }
 
 #game {
   height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px;
@@ -45,27 +48,30 @@ form { display: grid; gap: 14px; text-align: left; }
   padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; align-items: center; }
-.name { color: #fff; font-size: .95rem; padding: 4px 8px; border-radius: 8px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { color: #fff; font-size: .95rem; padding: 5px 10px; border-radius: 8px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .2s, transform .2s; }
 .name.mine { background: var(--mine); }
 .name.theirs { background: var(--theirs); text-align: right; }
-/* Sıra kimdeyse adı dolu renkte, diğeri soluk; ortadaki ok da onu gösterir */
-.name:not(.active) { background: var(--surface); }
+/* Sıra kimdeyse adı canlı renkte ve yanıp sönen nokta ile öne çıkar */
+.name:not(.active) { background: var(--surface); opacity: .72; }
 .name.mine:not(.active) { color: var(--name1); }
 .name.theirs:not(.active) { color: var(--name2); }
-.name.active { box-shadow: 0 0 0 3px var(--hi); }
-#status { font-weight: 800; font-size: .88rem; text-align: center; padding: 4px 8px; border-radius: 99px; background: var(--surface); white-space: nowrap; }
-#status.me { background: var(--hi); color: #24304a; }
-#status.me::before { content: '◀ '; color: var(--mine); }
-#status.foe { color: var(--name2); }
-#status.foe::after { content: ' ▶'; }
+.name.active { box-shadow: 0 2px 10px #0003; }
+.name.mine.active::before { content: '● '; color: #ffe05a; }
+.name.theirs.active::after { content: ' ●'; color: #ffe05a; }
+#status { font-weight: 800; font-size: 1.15rem; line-height: 1; text-align: center; padding: 2px 6px; white-space: nowrap; }
+#status.me::before { content: '◀'; color: var(--mine); }
+#status.foe::after { content: '▶'; color: var(--theirs); }
+#status.note { font-size: .84rem; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--ink); }
 
 #field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; position: relative; min-height: 0; }
 #my-stats { grid-area: 1 / 1; z-index: 1; }
 #foe-side { grid-area: 1 / 3; z-index: 1; display: grid; gap: 6px; align-content: start; justify-items: end; }
 #foe-stats { width: 100%; }
 #scene { grid-area: 1 / 2; }
-.stats { margin: 0; align-self: start; border-radius: var(--radius); overflow: hidden; color: #fff; font-size: clamp(12px, 2.6vh, 17px); }
-.stats div { display: flex; justify-content: space-between; gap: 8px; padding: .12em .5em; position: relative; }
+.stats { margin: 0; align-self: start; border-radius: var(--radius); overflow: hidden; color: #fff; font-size: clamp(11px, 2.3vh, 16px); }
+.stats div { display: flex; justify-content: space-between; gap: 8px; padding: .16em .5em; position: relative; }
+.stats .soldiers, .stats .mages { border-top: 2px solid #ffffff40; }
+.stats dt { display: flex; align-items: center; white-space: nowrap; }
 .stats dt span { margin-left: 4px; }
 .stats dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stats .builders, .stats .bricks { background: var(--bricks); }
@@ -95,17 +101,17 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 }
 .card.bricks { --c: var(--bricks); } .card.weapons { --c: var(--weapons); } .card.crystals { --c: var(--crystals); }
 .card .cost { align-self: stretch; display: flex; justify-content: space-between; background: var(--c); color: #fff; border-radius: calc(var(--radius) / 2); padding: 0 5px; font-size: .85rem; }
-.card .title { font-size: .8rem; line-height: 1.1; font-weight: 800; }
+.card .title { font-size: clamp(.58rem, 1.25vw, .76rem); line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; width: 100%; }
 .card .art { font-size: clamp(22px, 6vh, 44px); line-height: 1; flex: 1 1 0; min-height: 0; display: grid; place-items: center; }
 /* Bütün resimler kaynağın renginde aynı çerçevede durur */
 .card .art { position: relative; width: 100%; margin: 2px 0; border-radius: calc(var(--radius) / 2); background: color-mix(in srgb, var(--c) 16%, var(--paper)); overflow: hidden; }
 .card .art img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
 .card .art, .card .cost { pointer-events: none; }
 .cost img { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
-.stats dt img { width: 1.35em; height: 1.35em; vertical-align: -.3em; }
+.stats dt img { width: 1.3em; height: 1.3em; flex: none; }
 .card .text { font-size: .72rem; line-height: 1.15; white-space: pre-line; }
 #last .art { font-size: 24px; }
-#hand .card.poor { background: var(--poor); }
+#hand .card.poor { background: var(--poor); border-color: color-mix(in srgb, var(--c) 38%, var(--poor)); }
 #hand .card.poor .art { background: none; }
 /* opacity yerine örtü: kart başına ayrı katman açılmaz */
 #hand .card.poor .art::after { content: ''; position: absolute; inset: 0; background: var(--veil); }
@@ -116,8 +122,6 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 @keyframes hold { 0%, 25% { transform: none; } 100% { transform: scale(.88); } }
 @keyframes hold-fill { 0%, 25% { clip-path: inset(100% 0 0); } 100% { clip-path: inset(0); } }
 #hand.waiting .card { cursor: default; }
-/* Şu an oynayabileceğin kartlar kendi kategori renginde çerçeveli */
-#hand:not(.waiting) .card:not(.poor) { outline: 3px solid var(--c); outline-offset: 1px; }
 /* 3B'de kale ve surun altındaki sayılar */
 .labels { pointer-events: none; overflow: hidden; }
 .labels span { position: absolute; left: 0; top: 0; min-width: 34px; padding: 0 7px; border-radius: 99px; border: 2px solid #fff; color: #fff; font-weight: 800; line-height: 22px; text-align: center; background: var(--theirs); }
@@ -162,21 +166,21 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 @media (max-width: 640px) and (orientation: portrait) {
   #hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .card { height: clamp(112px, 17vh, 150px); }
-  .stats dt span { display: none; }
+  .stats { font-size: 11px; }
   /* Dik ekranda savaş alanı tüm genişliği kullanır, değerler üstünde durur */
   #scene { grid-area: 1 / 1 / 2 / -1; }
 }
 @media (max-height: 760px) and (orientation: portrait) {
-  .stats { font-size: 13px; }
+  .stats { font-size: 11px; }
 }
 @media (max-height: 480px) {
-  .stats dt span { display: none; }
+  .stats { font-size: 11px; }
   #game { gap: 3px; }
   #pause { padding: 4px 10px; }
   #mute { padding: 7px 13px; }
   #foe-side { gap: 4px; }
   #last .card { width: 78px; height: 100px; }
-  .card .title, .card .text { font-size: .66rem; }
+  .card .title, .card .text { font-size: .62rem; }
   #menu[open] { gap: 6px; padding: 10px 20px; width: min(420px, 90vw); }
   #menu h2 { font-size: 1.2rem; }
   #menu > button, #menu .segments button { padding: 7px; }

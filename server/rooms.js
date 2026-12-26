@@ -106,7 +106,7 @@ const handlers = {
   },
   create(ws, msg) {
     const room = openRoom();
-    room.listed = msg.listed === true;
+    room.listed = msg.listed !== false;
     leave(ws);
     seatPlayer(room, ws, msg.name);
     broadcast(room);

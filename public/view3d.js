@@ -41,6 +41,7 @@ const CGI_RATIO = {
   sivil: 0.43, asker: 0.50, asker_selam: 0.40, roket: 0.47, duktur: 0.39,
   serum: 0.45, deli: 0.37, usta: 0.55, diva: 0.43, kurye: 0.44,
   terlikci: 0.53, komutan: 0.39, ucan: 0.92, hastane: 1.05, otobus: 1.22,
+  scooter: 0.61, motor: 0.82, araba: 1.46,
 };
 let cgiLoader;
 function cgiMat(name) {
@@ -214,11 +215,7 @@ function buildRoach3D(color, gear = []) {
   }
   if (has('hood') && has('barrel')) return [...base, cgiPlane('sivil', 64), ...barrel(13, 17)];
   if (has('hood') && has('bow')) return [...base, cgiPlane('terlikci', 66)];
-  if (has('hood')) {
-    const b = bulb();
-    b.position.set(0, 72, 2);
-    return [...base, cgiPlane('deli', 66), b];
-  }
+  if (has('hood')) return [...base, cgiPlane('deli', 66)];
   return [...base, cgiPlane('terlikci', 66)];
 }
 
@@ -267,19 +264,10 @@ const FIGURES = {
   person: (o) => (o.flip ? flipped(person(o.color, o.gear)) : person(o.color, o.gear)),
   rider(o) {
     if (isRoach()) { // kurye motoru
-      const wheel = (x) => m('tube', '#2a2d32', [x, 8], [8, 5, 8], { rot: [90, 0, 0], look: 'gloss' });
       if (theme.kind === 'roach3d') {
-        return group(
-          m('tube', o.color, [0, 0.8, 0], [24, 1.4, 14], { glow: true }),
-          cgiPlane('kurye', 60, { x: -4, y: 15, z: 2 }),
-          wheel(-18), wheel(18),
-          m('box', '#e2473a', [-8, 15], [30, 9, 11], { look: 'gloss' }),
-          m('box', '#e2473a', [11, 10], [16, 4, 11], { look: 'gloss' }),
-          m('box', '#e2473a', [18, 22], [6, 24, 10], { rot: [0, 0, 15], look: 'gloss' }),
-          m('ball', '#ffe45c', [23, 22, 0], 4, { glow: true }),
-          m('tube', '#4a4f57', [14, 35], [1.4, 18, 1.4], { rot: [90, 0, 0], look: 'metal' }),
-        );
+        return group(m('tube', o.color, [0, 0.8, 0], [26, 1.4, 14], { glow: true }), cgiPlane('motor', 78, { y: -2, z: 2 }));
       }
+      const wheel = (x) => m('tube', '#2a2d32', [x, 8], [8, 5, 8], { rot: [90, 0, 0], look: 'gloss' });
       const man = person(o.color, ['sword']);
       man.position.set(-5, 14, 0);
       return group(man, wheel(-18), wheel(18), m('box', '#e2473a', [-8, 15], [30, 9, 11], { look: 'gloss' }), m('box', '#e2473a', [11, 10], [16, 4, 11], { look: 'gloss' }), m('box', '#e2473a', [18, 22], [6, 24, 10], { rot: [0, 0, 15], look: 'gloss' }), m('tube', '#4a4f57', [14, 35], [1.4, 18, 1.4], { rot: [90, 0, 0], look: 'metal' }), m('box', '#ffd23f', [-24, 28], [17, 15, 15], { look: 'gloss' }), m('box', '#ffffff', [-24, 28, 7.8], [8, 8, 0.6], { line: false }));
@@ -377,8 +365,11 @@ const FIGURES = {
   cloud: () => group(...[[-42, 0, 24], [-12, 12, 30], [26, 6, 28], [52, -4, 20]].map(([x, y, r]) => m('ball', '#3a2e55', [x, y, -40], r))),
   bolt: () => group(m('box', '#ffe27a', [-3, -17], [7, 38, 4], { rot: [0, 0, -20], glow: true }), m('box', '#ffe27a', [4, -34], [20, 6, 4], { glow: true }), m('box', '#ffe27a', [-2, -52], [6, 40, 4], { rot: [0, 0, -24], glow: true })),
   scooter(o) {
-    const riderObj = theme.kind === 'roach3d' ? cgiPlane('kurye', 54, { x: -3, y: 9, z: 2 }) : person(o.color, ['helmet']);
-    if (theme.kind !== 'roach3d') riderObj.position.set(-3, 9, 0);
+    if (theme.kind === 'roach3d') {
+      return group(m('tube', o.color, [0, 0.8, 0], [20, 1.2, 11], { glow: true }), cgiPlane('scooter', 76, { y: -2, z: 2 }));
+    }
+    const riderObj = person(o.color, ['helmet']);
+    riderObj.position.set(-3, 9, 0);
     const wheel = (x) => m('tube', '#23272e', [x, 4.5], [4.8, 3.6, 4.8], { rot: [90, 0, 0], look: 'gloss' });
     return group(
       m('tube', o.color, [0, 0.8, 0], [20, 1.2, 11], { glow: true }),
@@ -397,8 +388,11 @@ const FIGURES = {
     m('ball', '#ffd23f', [0, 56], 5.2, { glow: true }),
   ),
   car(o) {
+    if (theme.kind === 'roach3d') {
+      return group(m('tube', o.color, [0, 0.8, 0], [44, 1.4, 22], { glow: true }), cgiPlane('araba', 74, { y: -2, z: 3 }));
+    }
     const wheel = (x) => [-14, 14].map((z) => m('tube', '#23272e', [x, 10, z], [9.5, 4.5, 9.5], { rot: [90, 0, 0], look: 'gloss' }));
-    const parts = [
+    return group(
       m('tube', o.color, [0, 0.8, 0], [44, 1.4, 22], { glow: true }),
       ...wheel(-24), ...wheel(24),
       m('box', '#f5c531', [0, 17], [86, 17, 30], { look: 'gloss' }),
@@ -409,9 +403,7 @@ const FIGURES = {
       m('ball', '#fff299', [43.5, 19, -9], 3.4, { glow: true }),
       m('ball', '#e03e36', [-43.5, 19, 9], 3, { glow: true }),
       m('ball', '#e03e36', [-43.5, 19, -9], 3, { glow: true }),
-    ];
-    if (theme.kind === 'roach3d') parts.push(cgiPlane('asker', 24, { x: -10, y: 24, z: 15.2 }), cgiPlane('komutan', 24, { x: 10, y: 24, z: 15.2 }));
-    return group(...parts);
+    );
   },
   bus(o) {
     if (theme.kind === 'roach3d') {

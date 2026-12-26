@@ -24,6 +24,8 @@ let cancelHold = () => {}; // basılı tutulan kartı bırakır
 let sentMove = null; // cevabı beklenen hamle; çift dokunuşta ikinci kez yollanmaz
 let retry = 0;
 let queued = null; // bağlantı kurulmadan istenen oda işlemi
+let lastRooms = []; // sunucudan gelen son bekleyen oda listesi
+const TOP_STATS = Object.entries(STATS).filter(([k]) => k !== 'castle' && k !== 'fence');
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
 let lastMoves = null; // ekranda gösterilen son hamle
 let effect = null; // oynayan kart animasyonu; bitene kadar kimse yeni kart oynayamaz
@@ -47,7 +49,7 @@ function show(screen) {
   // Oda listesi giriş ekranında da, kendi odanda rakip beklerken de görünür
   if (screen === 'lobby') document.querySelector('.join').before($('rooms'));
   if (screen === 'waiting') $('waiting').querySelector('[data-leave]').before($('rooms'));
-  $('rooms-title').textContent = screen === 'waiting' ? 'Diğer açık odalar' : 'Bekleyen odalar';
+  $('rooms-title').textContent = screen === 'waiting' ? 'Açık odalar' : 'Bekleyen karşılaşmalar';
   watchRooms(screen === 'waiting');
   if (screen !== 'game') for (const id of ['result', 'menu']) $(id).close();
 }
@@ -111,7 +113,10 @@ function connect() {
   };
   ws.onclose = (e) => {
     if (e.code === 4000) return toast('Oyun başka bir sekmede açıldı.');
-    if (state) $('status').textContent = 'Yeniden bağlanıyor…';
+    if (state) {
+      $('status').className = 'note';
+      $('status').textContent = 'Yeniden bağlanıyor…';
+    }
     setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
   };
 }
@@ -155,15 +160,26 @@ function toLobby() {
   incoming = [];
   stopEffect();
   show('lobby');
+  renderRooms(lastRooms);
   if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
 }
 
-function renderRooms(all) {
-  const rooms = all.filter((r) => r.code !== state?.code); // kendi odan listede çıkmaz
-  $('rooms').hidden = false;
-  $('no-rooms').hidden = rooms.length > 0;
-  $('no-rooms').textContent = state ? 'Şu an başka bekleyen oda yok.' : 'Şu an bekleyen oda yok.';
-  $('room-list').replaceChildren(...rooms.map(({ code, name }) => {
+function renderRooms(all = lastRooms) {
+  lastRooms = all;
+  const others = all.filter((r) => r.code !== state?.code);
+  const items = [];
+  if (state && !state.game) {
+    const li = document.createElement('li');
+    li.className = 'own-room';
+    const who = document.createElement('span');
+    who.textContent = `${state.name} (${state.code})`;
+    const badge = document.createElement('em');
+    badge.className = 'waiting-badge';
+    badge.textContent = 'Rakip bekleniyor…';
+    li.append(who, badge);
+    items.push(li);
+  }
+  for (const { code, name } of others) {
     const li = document.createElement('li');
     const who = document.createElement('span');
     who.textContent = name;
@@ -173,8 +189,12 @@ function renderRooms(all) {
     b.setAttribute('aria-label', `${name} ile oyna`);
     b.onclick = () => enter({ t: 'join', code });
     li.append(who, b);
-    return li;
-  }));
+    items.push(li);
+  }
+  $('rooms').hidden = false;
+  $('no-rooms').hidden = items.length > 0;
+  $('no-rooms').textContent = 'Şu an bekleyen karşılaşma yok.';
+  $('room-list').replaceChildren(...items);
 }
 
 function cardEl(key, tag = 'div') {
@@ -199,7 +219,7 @@ function cardEl(key, tag = 'div') {
 function renderStats(id, stats) {
   const old = shown[id];
   const names = THEMES[settings.theme].words?.stats ?? {};
-  $(id).replaceChildren(...Object.entries(STATS).map(([key, s]) => {
+  $(id).replaceChildren(...TOP_STATS.map(([key, s]) => {
     const name = names[key] ?? s.name;
     const diff = old ? stats[key] - old[key] : 0;
     const row = document.createElement('div');
@@ -294,21 +314,34 @@ function listenCard(el, card) {
 
 function renderTurn() {
   const { game, foe } = state;
+  const ended = !!(game.result && !effect);
   const mine = effect ? game.last.mine : game.myTurn; // animasyonu süren oyuncu öne çıkar
-  $('my-name').classList.toggle('active', mine && !(game.result && !effect));
-  $('foe-name').classList.toggle('active', !mine && !(game.result && !effect));
-  $('status').className = game.result && !effect ? '' : mine ? 'me' : 'foe';
-  $('status').textContent = !foe.online ? 'Rakibin bağlantısı koptu'
-    : effect ? (mine ? 'Sen oynadın' : 'Rakip oynadı')
-      : game.result ? 'Oyun bitti' : mine ? 'Sıra sende' : 'Sıra rakipte';
+  $('my-name').classList.toggle('active', mine && !ended);
+  $('foe-name').classList.toggle('active', !mine && !ended);
+  const status = $('status');
+  if (!foe.online) {
+    status.className = 'note';
+    status.textContent = 'Bağlantı koptu';
+    status.setAttribute('aria-label', 'Rakibin bağlantısı koptu');
+  } else if (ended) {
+    status.className = 'note';
+    status.textContent = 'Oyun bitti';
+    status.setAttribute('aria-label', 'Oyun bitti');
+  } else {
+    status.className = mine ? 'me' : 'foe';
+    status.textContent = '';
+    status.setAttribute('aria-label', mine ? 'Sıra sende' : `Sıra ${foe.name} oyuncusunda`);
+  }
 }
 
 function render() {
   const { game, foe, name } = state;
   if (!game) {
-    $('waiting-text').textContent = state.listed ? 'Odan listede görünüyor. Arkadaşın listeden ya da bu kodla katılabilir:' : 'Odan listede görünmüyor. Arkadaşın bu kodla katılsın:';
+    $('waiting-text').textContent = 'Odan açık, herkesin listesinde görünüyor. İstersen kodu da paylaşabilirsin:';
     $('room-code').textContent = state.code;
-    return show('waiting');
+    show('waiting');
+    renderRooms(lastRooms);
+    return;
   }
   show('game');
   if (game.moves < lastMoves) { // yeni oyun başladı
@@ -324,21 +357,24 @@ function render() {
   else if (game.moves !== lastMoves || !$('last').children.length) {
     const el = cardEl(game.last.key);
     el.classList.toggle('discarded', game.last.action === 'discard');
-    const label = document.createElement('div');
-    const verb = game.last.action === 'discard' ? 'attı' : 'oynadı';
-    label.textContent = game.last.mine ? `Sen ${verb}n` : `${foe.name} ${verb}`;
-    label.className = 'who';
     const box = document.createElement('div');
     box.className = game.last.mine ? 'mine' : '';
-    box.append(el, label);
+    box.append(el);
+    if (game.last.action === 'discard') {
+      const label = document.createElement('div');
+      label.textContent = 'Atıldı';
+      label.className = 'who';
+      box.append(label);
+    }
     $('last').replaceChildren(box);
     if (newMove) throwCard(el, game.last.mine);
   }
 
   const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
+  const animateChars = settings.anim && !calm.matches;
   if (game.moves !== lastMoves) stopEffect();
-  if (newMove) soundMove(game, before);
-  if (newMove && game.last.action === 'play' && !calm.matches) {
+  if (newMove) soundMove(game, before, !animateChars);
+  if (newMove && game.last.action === 'play' && animateChars) {
     effect = playEffect(view, themedCard(CARDS[game.last.key], game.last.key, currentTheme()), game.last.mine, before);
     // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
     effect.timers = [
@@ -430,12 +466,12 @@ function throwCard(el, mine) {
   ], { duration: 650, easing: 'ease-out' });
 }
 
-function soundMove({ last, me, foe }, before) {
+function soundMove({ last, me, foe }, before, still = calm.matches) {
   if (last.action === 'discard') stopSound = play('kart-at', { pan: last.mine ? -0.3 : 0.3 });
   else {
     const [was, is] = last.mine ? [before.foe, foe.stats] : [before.me, me.stats]; // kartın hedefi
     const damage = { fence: is.fence < was.fence, castle: is.castle < was.castle };
-    stopSound = playCard(themedCard(CARDS[last.key], last.key, currentTheme()), { key: last.key, sounds: currentTheme().sounds, mine: last.mine, damage, still: calm.matches });
+    stopSound = playCard(themedCard(CARDS[last.key], last.key, currentTheme()), { key: last.key, sounds: currentTheme().sounds, mine: last.mine, damage, still });
   }
 }
 
@@ -459,7 +495,7 @@ function renderResult() {
   if (!dialog.open) {
     $('menu').close();
     if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
-    const stops = [stopSound, playResult(game.result === 'win', calm.matches ? 900 : 0)];
+    const stops = [stopSound, playResult(game.result === 'win', !settings.anim || calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
     if (quip) speakLine(quip, { persona: game.result === 'win' ? 'komutan' : 'panik', cue: game.result === 'win' ? 'komutan' : THEMES[settings.theme].sounds?.lose ? '' : 'duktur' });
     dialog.showModal();
@@ -498,7 +534,7 @@ function enter(msg) {
 }
 
 $('solo').onclick = () => enter({ t: 'solo' });
-$('create').onclick = () => enter({ t: 'create', listed: $('listed').checked });
+$('create').onclick = () => enter({ t: 'create', listed: true });
 $('lobby-form').onsubmit = (e) => {
   e.preventDefault();
   if ($('code').value.trim().length !== 5) return toast('5 haneli oda kodunu yaz.');
@@ -562,6 +598,7 @@ function applyVolume() {
   setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
   configureVoice({ on: settings.voice, effects: settings.effectsVolume / 100, isMuted: settings.muted });
   $('mute').setAttribute('aria-pressed', settings.muted);
+  $('anim-toggle').checked = settings.anim;
   $('quips-toggle').checked = settings.quips;
   $('voice-toggle').checked = settings.voice;
   for (const kind of ['effects', 'music']) {
@@ -573,6 +610,13 @@ function applyVolume() {
   }
 }
 $('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
+$('anim-toggle').onchange = () => {
+  saveSetting('anim', $('anim-toggle').checked);
+  if (!settings.anim && effect) {
+    stopEffect();
+    if (state?.game) { renderBoard(); afterEffect(); }
+  }
+};
 $('quips-toggle').onchange = () => {
   saveSetting('quips', $('quips-toggle').checked);
   if (!settings.quips) hush();

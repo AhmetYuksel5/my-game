@@ -94,12 +94,13 @@ test('bekleyen odalar listelenir; gizli, dolu ve sahibi kopan oda görünmez', {
   assert.deepEqual((await seen.next()).rooms, []);
 
   const hidden = await client();
-  hidden.send({ t: 'create', name: 'Gizli' });
+  hidden.send({ t: 'create', name: 'Gizli', listed: false });
   assert.equal((await hidden.next()).listed, false);
 
   const a = await client();
-  a.send({ t: 'create', name: 'Ali', listed: true });
+  a.send({ t: 'create', name: 'Ali' });
   const room = await a.next();
+  assert.equal(room.listed, true);
   assert.deepEqual((await seen.next()).rooms, [{ code: room.code, name: 'Ali' }]);
 
   a.ws.terminate();

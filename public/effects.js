@@ -296,7 +296,7 @@ export const ANIMATIONS = {
     return 1200;
   },
 
-  // Komik paytak yürüyüşle yayan saldırı (2 ve 3'lük saldırılar)
+  // Komik yürüyüşle yayan saldırı (2 ve 3'lük saldırılar)
   waddle(s, card) {
     const count = (card?.effects?.[0]?.attack ?? 2) >= 3 ? 3 : 2;
     const funny = (el, start, dur, x0, x1, scale = 1.25) => {

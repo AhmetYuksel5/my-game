@@ -23,10 +23,9 @@
       <div class="themes" role="group" aria-label="Tema"></div>
       <button type="button" id="solo">Bilgisayara karşı oyna</button>
       <button type="button" id="create">Arkadaşınla oyna: oda kur</button>
-      <label class="check"><input type="checkbox" id="listed" checked> Odam listede görünsün</label>
       <section id="rooms" hidden aria-labelledby="rooms-title">
-        <h2 id="rooms-title">Bekleyen odalar</h2>
-        <p id="no-rooms">Şu an bekleyen oda yok.</p>
+        <h2 id="rooms-title">Bekleyen karşılaşmalar</h2>
+        <p id="no-rooms">Şu an bekleyen karşılaşma yok.</p>
         <ul id="room-list"></ul>
       </section>
       <div class="join">
@@ -37,10 +36,12 @@
   </main>
 
   <main id="waiting" hidden>
-    <h1>Rakip bekleniyor</h1>
+    <h1>Odalar</h1>
     <p id="waiting-text"></p>
-    <p id="room-code"></p>
-    <button id="share">Davet linkini paylaş</button>
+    <div class="code-bar">
+      <span id="room-code"></span>
+      <button type="button" id="share">Davet linkini paylaş</button>
+    </div>
     <button class="quiet" data-leave>Vazgeç</button>
   </main>
 
@@ -74,6 +75,7 @@
     <div class="themes" role="group" aria-label="Tema"></div>
     <label class="menu-row"><span>Efektler</span> <span class="volume"><input type="range" id="effects-volume" min="0" max="100" step="5"><output></output></span></label>
     <label class="menu-row"><span>Müzik</span> <span class="volume"><input type="range" id="music-volume" min="0" max="100" step="5"><output></output></span></label>
+    <label class="menu-row check"><span>Karakter animasyonları</span> <input type="checkbox" id="anim-toggle"></label>
     <label class="menu-row check"><span>Diyaloglar</span> <input type="checkbox" id="quips-toggle"></label>
     <label class="menu-row check"><span>Seslendirme</span> <input type="checkbox" id="voice-toggle"></label>
     <p class="how">Karta dokun: oyna. Basılı tut: at.</p>

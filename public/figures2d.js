@@ -152,6 +152,7 @@ export function createArt(theme) {
     sivil: 0.43, asker: 0.50, asker_selam: 0.40, roket: 0.47, duktur: 0.39,
     serum: 0.45, deli: 0.37, usta: 0.55, diva: 0.43, kurye: 0.44,
     terlikci: 0.53, komutan: 0.39, ucan: 0.92, hastane: 1.05, otobus: 1.22,
+    scooter: 0.61, motor: 0.82, araba: 1.46,
   };
   const cgi = (name, h, x = 0, y = 0) => {
     const iw = +(h * (CGI_RATIO[name] ?? 0.5)).toFixed(1);
@@ -171,7 +172,7 @@ export function createArt(theme) {
     if (has('hood') && has('sack')) return ring + TOOLS.sack() + cgi('sivil', 60);
     if (has('hood') && has('barrel')) return ring + cgi('sivil', 60) + keg(12, -16);
     if (has('hood') && has('bow')) return ring + cgi('terlikci', 62);
-    if (has('hood')) return ring + cgi('deli', 62) + ball(0, -68, 5, '#ffe45c');
+    if (has('hood')) return ring + cgi('deli', 62);
     return ring + cgi('terlikci', 62);
   };
 
@@ -202,11 +203,7 @@ export function createArt(theme) {
 
   const rider = (color) => {
     if (kind === 'roach3d') {
-      return `<ellipse cx="0" cy="-1" rx="26" ry="5" fill="${color}" opacity=".62" stroke="#fff" stroke-width="1"/>`
-        + shape('M-26-12q0-9 9-9h16l4 7h6l5-15h-6v-4h11l3 22q-4 6-11 5h-28q-8 1-9-6z', '#e2473a')
-        + dot(21, -20, 4, '#ffe45c')
-        + ball(-18, -7, 7, '#2a2d32') + ball(17, -7, 7, '#2a2d32') + dot(-18, -7, 2.6, '#dfe6ee') + dot(17, -7, 2.6, '#dfe6ee')
-        + cgi('kurye', 58, -4, -13);
+      return `<ellipse cx="0" cy="-1" rx="28" ry="5" fill="${color}" opacity=".62" stroke="#fff" stroke-width="1"/>` + cgi('motor', 76, 0, 2);
     }
     const steed = isRoach
       ? shape('M-26-12q0-9 9-9h16l4 7h6l5-15h-6v-4h11l3 22q-4 6-11 5h-28q-8 1-9-6z', '#e2473a') + shape('M-34-34h17v14h-17z', '#ffd23f') + ball(-18, -7, 7, '#4a4f57') + ball(17, -7, 7, '#4a4f57') + dot(-18, -7, 2.6, '#dfe6ee') + dot(17, -7, 2.6, '#dfe6ee')
@@ -295,19 +292,22 @@ export function createArt(theme) {
     cloud: () => shape('M-66 6q-2-24 22-26 6-24 34-22 14-12 34 4 26-4 28 18 20 2 20 18-6 14-24 10H-50q-14 2-16-2z', '#3a2e55'),
     bolt: () => shape('M0 0l-13 34h11l-9 34 26-44H3L14 0z', '#ffe27a'),
     scooter: (o) => `<ellipse cx="0" cy="-1" rx="19" ry="4" fill="${o.color}" opacity=".62" stroke="#fff" stroke-width="1"/>`
-      + shape('M-18-7h34v5h-34z', '#2b323d') + line('M12-7l4-32M11-39h10', '#cfd8e3', 2.8)
-      + dot(17, -34, 3.2, '#ffe45c')
-      + ball(-14, -4, 4.5, '#1f2329') + ball(14, -4, 4.5, '#1f2329') + dot(-14, -4, 1.6, '#22d3ee') + dot(14, -4, 1.6, '#22d3ee')
-      + (kind === 'roach3d' ? cgi('kurye', 52, -3, -9) : `<g transform="translate(-3 -9)">${person(o.color, ['helmet'])}</g>`),
+      + (kind === 'roach3d'
+        ? cgi('scooter', 74, 0, 2)
+        : shape('M-18-7h34v5h-34z', '#2b323d') + line('M12-7l4-32M11-39h10', '#cfd8e3', 2.8)
+          + dot(17, -34, 3.2, '#ffe45c')
+          + ball(-14, -4, 4.5, '#1f2329') + ball(14, -4, 4.5, '#1f2329') + dot(-14, -4, 1.6, '#22d3ee') + dot(14, -4, 1.6, '#22d3ee')
+          + `<g transform="translate(-3 -9)">${person(o.color, ['helmet'])}</g>`),
     rod: () => shape('M-12 0h24l-5-10h-14z', '#8a94a0') + line('M0-10v-44', '#cfd8e3', 3.4)
       + line('M-9-38h18M-6-29h12', '#9aa4b0', 2) + ball(0, -56, 5, '#ffd23f') + dot(-1.4, -57.5, 1.4, '#ffffff'),
     car: (o) => `<ellipse cx="0" cy="-1" rx="44" ry="6" fill="${o.color}" opacity=".55" stroke="#fff" stroke-width="1.2"/>`
-      + shape('M-42-10q0-14 10-16l10-18h40l14 18q12 2 12 16v6h-86z', '#f5c531')
-      + flat('M-42-15h86v4h-86z', o.color)
-      + shape('M-20-40h18v14h-22z', '#c4e6f5') + shape('M2-40h18l8 14H2z', '#c4e6f5')
-      + (kind === 'roach3d' ? cgi('asker', 24, -10, -24) + cgi('komutan', 24, 12, -24) : '')
-      + dot(41, -18, 4, '#fff299') + dot(-40, -18, 3.4, '#e03e36')
-      + ball(-24, -7, 10, '#23272e') + ball(24, -7, 10, '#23272e') + dot(-24, -7, 4, '#dfe6ee') + dot(24, -7, 4, '#dfe6ee'),
+      + (kind === 'roach3d'
+        ? cgi('araba', 72, 0, 4)
+        : shape('M-42-10q0-14 10-16l10-18h40l14 18q12 2 12 16v6h-86z', '#f5c531')
+          + flat('M-42-15h86v4h-86z', o.color)
+          + shape('M-20-40h18v14h-22z', '#c4e6f5') + shape('M2-40h18l8 14H2z', '#c4e6f5')
+          + dot(41, -18, 4, '#fff299') + dot(-40, -18, 3.4, '#e03e36')
+          + ball(-24, -7, 10, '#23272e') + ball(24, -7, 10, '#23272e') + dot(-24, -7, 4, '#dfe6ee') + dot(24, -7, 4, '#dfe6ee')),
     bus: (o) => `<ellipse cx="0" cy="-1" rx="64" ry="8" fill="${o.color}" opacity=".52" stroke="#fff" stroke-width="1.4"/>`
       + (kind === 'roach3d'
         ? cgi('otobus', 94, 0, 4)

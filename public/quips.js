@@ -14,8 +14,7 @@ export const HAMAMCAN_QUIPS = {
     reply: [null, null, 'Ezik, sen diva değilsin!', null, null],
   },
   barikat: { say: ['Divalar bariyer açmazmış!'] },
-  kundakci: { say: ['Ben ampulüm, lülülü!'] },
-  kahin: { say: ['Taburcu edicez.'], reply: ['Lülülülü!'] },
+  kahin: { say: ['Taburcu edicez.'] },
   lanet: { say: [null], reply: ['Duktur yok mu duktur?!'] },
 };
 
@@ -39,15 +38,10 @@ export const HAMAMCAN_PLUS_QUIPS = {
     reply: ['Ezik, sen diva değilsin!'],
     voice: 'diva', replyVoice: 'muhittin', cue: 'diva', avatar: 'card-ankakusu', replyAvatar: 'card-okcu',
   },
-  kundakci: {
-    say: ['Ben ampulüm, lülülü!', 'Lülü lü lügg!'],
-    reply: ['Duktur yok mu duktur?!', 'Doktor yok mu?! Adam ölüyor!'],
-    voice: 'deli', replyVoice: 'panik', avatar: 'card-kundakci', replyAvatar: 'card-kahin',
-  },
   kahin: {
     say: ['Taburcu edicez.'],
-    reply: ['Lülülülü!', 'Duktur yok mu duktur?!'],
-    voice: 'duktur', replyVoice: 'deli', avatar: 'card-kahin', replyAvatar: 'card-kundakci',
+    reply: ['Duktur yok mu duktur?!'],
+    voice: 'duktur', replyVoice: 'panik', avatar: 'card-kahin', replyAvatar: 'card-kundakci',
   },
   lanet: {
     say: [null],
@@ -55,13 +49,13 @@ export const HAMAMCAN_PLUS_QUIPS = {
     replyVoice: 'panik', replyAvatar: 'card-kundakci',
   },
   akinci: {
-    say: ['Makarayız abi, caddedeyiz abi!', 'Acemiyim lülülü!'],
+    say: ['Makarayız abi, caddedeyiz abi!'],
     voice: 'motorcu', avatar: 'card-akinci',
   },
   acemi: {
-    say: ['Acemiyim lülülü!', null],
+    say: [null],
     reply: ['B12 diyince de Muhittin ya!'],
-    voice: 'muhittin', replyVoice: 'komutan', cue: 'komutan', avatar: 'card-acemi', replyAvatar: 'stat-soldiers',
+    replyVoice: 'komutan', replyAvatar: 'stat-soldiers',
   },
   yagmaci: {
     say: ['Dün gece ev sahibi bizi yine gördü.'],
