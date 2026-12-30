@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kare Kare</title>
+<meta name="description" content="Satranç koordinatlarını ve açılışları her gün on dakikada çalış. Her hamle tahtanın ortasında büyük harflerle görünür.">
+<meta name="theme-color" content="#24452f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><path fill='%23f3f1e4' d='M0 0h2v2H0z'/><path fill='%23387a4d' d='M1 0h1v1H1zM0 1h1v1H0z'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="#/">Kare Kare</a><button id="gear" aria-label="Ayarlar" aria-expanded="false" aria-controls="settings">Ayarlar</button></header>
+<form id="settings" hidden>
+  <label>Ortadaki yazı <select name="hold"><option value="800">Kısa</option><option value="1300">Orta</option><option value="2200">Uzun</option></select></label>
+  <label>Kare adları <select name="labels"><option value="edge">Kenarda</option><option value="all">Her karede</option><option value="none">Gizli</option></select></label>
+  <label><input type="checkbox" name="voice"> Hamleleri sesli oku</label>
+</form>
+<main id="app"></main>
+<footer>Tahta: <a href="https://github.com/lichess-org/chessground">Lichess Chessground</a>. Açılış adları: <a href="https://github.com/lichess-org/chess-openings">Lichess</a>. <a href="LICENSE">GPL-3.0</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>
