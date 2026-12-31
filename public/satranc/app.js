@@ -1,7 +1,7 @@
 // Kare Kare: ekran. Dersler ve tekrar düzeni course.js içindedir.
 import { Chessground } from './vendor/chessground.min.js';
 import { Chess } from './vendor/chess.js';
-import { COURSES, LINES, SPLITS, SQUARES, MAX, dayOf, dueLines, grade, makeAsker, nextNew, passStage, poolOf } from './course.js';
+import { COURSES, LINES, SPLITS, SQUARES, MAX, dayOf, dueLines, grade, makeAsker, nextNew, passStage, poolOf, zoneOf } from './course.js';
 import { courseOf, loadRound, loadRounds, personName, sharedLine, splitGames, tagsOf } from './pgn.js';
 
 const app = document.getElementById('app');
@@ -14,7 +14,7 @@ const other = (c) => (c === 'white' ? 'black' : 'white');
 const KEY = 'kare-kare';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })();
 const S = { fade: 600, labels: 'edge', voice: false, dark: '#387a4d', light: '#f3f1e4', lines: {}, squares: {}, day: {}, best: {}, ...saved };
-S.coord = { mode: 'find', side: 'white', level: 'easy', timed: true, color: 'all', split: 1, zones: [], ...saved.coord };
+S.coord = { mode: 'find', side: 'white', level: 'easy', hint: 4, timed: true, color: 'all', split: 1, zones: [], ...saved.coord };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* gizli sekme: kayıtsız sürer */ } };
 const today = () => {
   const n = dayOf();
@@ -158,6 +158,8 @@ function zoneGrid(split, side, cell) {
 function coords() {
   const { mode, side, level, timed, color, split, zones } = S.coord;
   const pool = poolOf(S.coord);
+  const hint = level === 'easy' ? S.coord.hint : 1; // Kolay'da sorulan karenin dilimi canlı, gerisi silik ve pasif
+  const passive = (q) => hint > 1 && zoneOf(q, hint) !== zoneOf(target, hint);
   const board = makeBoard({ fen: '8/8/8/8/8/8/8/8', orientation: side, coordinates: false }, 'none');
   let target, first, nextSquare, running = false, left = 60, ok = 0, bad = 0, file = '';
   const okEl = el('span', {}, '0'), badEl = el('span', {}, '0'), timeEl = el('span', {}, timed ? '60' : '∞');
@@ -176,13 +178,15 @@ function coords() {
   // Yüzen seçim penceresi: önce harfler, seçince aynı yerde sayılar
   const pad = el('div', { cls: 'pad', hidden: true, role: 'group', 'aria-label': 'Kare adı' });
   board.inner.append(pad);
+  // Silik dilimdeki harf ve sayılar seçilemez
+  const idle = (k) => hint > 1 && !SQUARES.some((q) => q[k >= 'a' ? 0 : 1] === k && !passive(q));
   function drawPad(msg) {
     const focus = pad.contains(document.activeElement);
     const row = side === 'white' ? 8 - target[1] : target[1] - 1;
     pad.className = `pad ${row < 4 ? 'low' : 'high'}`; // yanan kareyi örtmesin
     pad.replaceChildren(
       el('p', {}, el('span', { 'aria-live': 'polite' }, msg ?? (file ? `${file}… hangi sayı?` : 'Hangi harf?')), file ? btn('Harfe dön', () => { file = ''; drawPad(); }) : null),
-      el('div', {}, ...[...(file ? RANKS : FILES)].map((k) => btn(k, () => press(k)))));
+      el('div', {}, ...[...(file ? RANKS : FILES)].map((k) => btn(k, () => press(k), { disabled: idle(k) }))));
     pad.hidden = false;
     if (focus) pad.querySelector('div button').focus();
   }
@@ -193,6 +197,7 @@ function coords() {
     group('Çalışma', 'mode', [['find', 'Kareyi bul'], ['name', 'Kareyi söyle']]),
     group('Zorluk', 'level', [['easy', 'Kolay'], ['medium', 'Orta'], ['hard', 'Zor']]),
     el('p', { cls: 'soft' }, { easy: 'Birkaç soru aynı harfte kalır, sonra birkaç soru aynı sayıda.', medium: 'Her soruda ya harf ya sayı değişir, ikisi birden değişmez.', hard: 'Tahtanın her yerinden karışık sorar.' }[level]),
+    level === 'easy' ? group('Aranacak yer', 'hint', [[4, 'Çeyrek tahta'], [2, 'Yarım tahta'], [1, 'Bütün tahta']]) : null,
     group('Kareler', 'color', [['all', 'Hepsi'], ['dark', 'Siyah'], ['light', 'Beyaz']]),
     group('Tahtayı böl', 'split', [[1, 'Bütün'], [2, 'İkiye'], [4, 'Dörde'], [8, 'Sekize']]),
     picker ? el('div', {}, el('p', { cls: 'soft' }, zones.length ? 'Yalnızca seçtiğin dilimler soruluyor.' : 'Bir dilime dokunursan yalnızca orası sorulur.'), picker) : null,
@@ -204,6 +209,10 @@ function coords() {
     lines.className = 'zones';
     board.wrap.querySelector('cg-container').append(lines); // tahtanın yuvarlanmış ölçüsüyle aynı kalsın
   }
+  const shade = zoneGrid(hint, side, (z) => el('i', { 'data-z': z }));
+  shade.className = 'zones shade';
+  board.wrap.querySelector('cg-container').append(shade);
+  const light = (on) => { for (const c of shade.children) c.classList.toggle('off', on && hint > 1 && Number(c.dataset.z) !== zoneOf(target, hint)); };
   const mark = (m) => ground.set({ highlight: { custom: new Map(Object.entries(m)) } });
 
   function begin() {
@@ -225,6 +234,7 @@ function coords() {
   }
   function ask() {
     target = nextSquare(S.squares); first = true; file = '';
+    light(true);
     if (mode === 'find') { mark({}); board.show(target); say(spoken(target)); } else { board.clear(); mark({ [target]: 'ask' }); drawPad(); }
   }
   function answer(sq) {
@@ -246,14 +256,14 @@ function coords() {
     } else { file = ''; drawPad(`${sq} değil. Hangi harf?`); }
   }
   function press(k) {
-    if (running !== true || mode !== 'name') return;
+    if (running !== true || mode !== 'name' || idle(k)) return;
     if (k >= 'a') { file = k; drawPad(); } else if (file) answer(file + k);
   }
   function finish() {
-    stopTimers(); running = false; pad.hidden = true; mark({});
+    stopTimers(); running = false; pad.hidden = true; mark({}); light(false);
     if (timed && left === 0) {
       today().coord = true;
-      const key = [mode, side, ...(level === 'hard' ? [] : [level]), ...(color === 'all' ? [] : [color]), ...(zones.length ? [`${split}:${[...zones].sort()}`] : [])].join('-');
+      const key = [mode, side, ...(level === 'hard' ? [] : [level]), ...(hint > 1 ? [`h${hint}`] : []), ...(color === 'all' ? [] : [color]), ...(zones.length ? [`${split}:${[...zones].sort()}`] : [])].join('-');
       const rec = ok > (S.best[key] ?? 0);
       if (rec) S.best[key] = ok;
       note.textContent = rec ? `${ok} doğru: bu ayarda en iyi sonucun.` : `${ok} doğru. Bu ayarda en iyi sonucun ${S.best[key] ?? 0}.`;
@@ -265,7 +275,7 @@ function coords() {
   board.wrap.addEventListener('pointerdown', (e) => {
     if (mode !== 'find') return;
     const sq = ground.getKeyAtDomPos([e.clientX, e.clientY]);
-    if (sq) answer(sq);
+    if (sq && running === true && !passive(sq)) answer(sq);
   });
   return { key: (e) => { if (/^[a-h1-8]$/.test(e.key)) press(e.key); if (e.key === 'Backspace' && file && running === true) { file = ''; drawPad(); } } };
 }
@@ -384,6 +394,9 @@ let builtIn;
 const loadBuiltIn = () => (builtIn ??= fetch('maclar.pgn').then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(splitGames).catch((e) => { builtIn = null; throw e; }));
 const lichessError = (e) => (e.status === 429 ? 'Lichess çok sık istek aldı. Bir dakika sonra yeniden dene.' : [401, 403].includes(e.status) ? 'Lichess bu turu üye girişi olmadan vermiyor. Başka bir tur seç.' : 'Lichess\'e ulaşılamadı. İnternetini denetleyip yeniden dene.');
 
+// Lichess'te Event maçın kendi adıdır, turnuva adı BroadcastName'de durur
+const eventName = (t) => t.BroadcastName ?? t.Event ?? 'Turnuva';
+
 function gameRow(pgn, href) {
   const t = tagsOf(pgn), course = courseOf(t);
   const score = t.Result === '*' ? 'Sürüyor' : (t.Result ?? '').replaceAll('1/2', '½').replace('-', '–');
@@ -421,7 +434,7 @@ function round(id) {
       const games = await loadRound(id);
       roundCache.set(id, games);
       if (mine !== seq) return;
-      if (games[0]) title.textContent = tagsOf(games[0]).Event ?? 'Tur';
+      if (games[0]) title.textContent = eventName(tagsOf(games[0]));
       list.replaceChildren(...(games.length ? gameRows(games, `#/turnuva/r/${encodeURIComponent(id)}`) : ['Bu turda henüz maç yok.']));
     } catch (e) { if (mine === seq) list.replaceChildren(el('p', {}, lichessError(e)), btn('Yeniden dene', fill)); }
   };
@@ -463,7 +476,7 @@ function replay(game, src) {
   let side = 'white';
   app.replaceChildren(el('div', { cls: 'play' }, board.box, el('div', { cls: 'side' },
     el('a', { href: src ? `#/turnuva/r/${encodeURIComponent(src.id)}` : '#/turnuva' }, 'Maç listesi'),
-    el('div', {}, el('h1', {}, `${personName(tags.White)} – ${personName(tags.Black)}`), el('p', { cls: 'soft' }, [tags.Event, tags.Date?.slice(0, 4), tags.Opening ?? tags.ECO].filter(Boolean).join(', '))),
+    el('div', {}, el('h1', {}, `${personName(tags.White)} – ${personName(tags.Black)}`), el('p', { cls: 'soft' }, [eventName(tags), tags.Date?.slice(0, 4), tags.Opening ?? tags.ECO].filter(Boolean).join(', '))),
     why, el('div', { cls: 'row' }, back, fwd, auto, btn('Çevir', () => { side = other(side); ground.set({ orientation: side }); })), list,
     line && plies >= 5 ? btn(`Bu açılışı çalış: ${line.name}`, () => { location.hash = `#/acilis/${line.id}`; }) : null)));
   const ground = board.start();

@@ -74,6 +74,7 @@ coords.squares:nth-of-type(odd) :nth-child(odd),coords.squares:nth-of-type(even)
 .frame:has(.edge) .strip{padding-left:20px}
 .zones{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;outline:3px solid #ff9d00;outline-offset:-3px}
 .zones i{border:1.5px solid #ff9d00}.zones .off{background:#dfe8dcc7}
+.shade{outline:0}.shade i{border:0;transition:background .2s}
 .zonepick{display:grid;gap:4px;max-width:360px;margin-top:6px}.zonepick button{padding:4px;font:600 18px var(--num);min-height:48px}
 .pad{position:absolute;left:4%;right:4%;z-index:25;background:#fff;border-radius:12px;padding:10px;box-shadow:0 8px 28px #0007;animation:pop .15s ease-out}
 .pad.low{top:52%}.pad.high{bottom:52%}
