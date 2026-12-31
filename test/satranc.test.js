@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Chess } from '../public/satranc/vendor/chess.js';
-import { LINES, SQUARES, dueLines, grade, nextNew, passStage, pickSquare, poolOf } from '../public/satranc/course.js';
+import { LINES, SQUARES, dueLines, grade, makeAsker, nextNew, passStage, pickSquare, poolOf } from '../public/satranc/course.js';
 import { courseOf, personName, roundsOf, sharedLine, splitGames, tagsOf } from '../public/satranc/pgn.js';
 
 test('bütün açılış hatları kurallı, beyazla biter ve her hamle açıklanır', () => {
@@ -80,4 +80,25 @@ test('Lichess turları ve maç başlıkları okunur', () => {
   assert.equal(courseOf(tagsOf(games[0])), 'Vezir Gambiti');
   assert.equal(courseOf(tagsOf(games[1])), null);
   assert.deepEqual(sharedLine(['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'cxd5', 'Nxd5']).plies, 7);
+});
+
+test('zorluk: kolay aynı sırada kalır, orta tek yön değiştirir', () => {
+  let x = 7;
+  const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  for (const pool of [SQUARES, poolOf({ split: 8, zones: [2], color: 'dark' })]) {
+    const mid = makeAsker(pool, 'medium');
+    for (let i = 0, a = mid({}, rnd); i < 200; i++) {
+      const b = mid({}, rnd);
+      assert.ok(a !== b && (a[0] === b[0] || a[1] === b[1]), `${a} ${b}`);
+      a = b;
+    }
+    const hard = makeAsker(pool, 'hard');
+    for (let i = 0; i < 50; i++) assert.ok(pool.includes(hard({}, rnd)));
+  }
+  const easy = makeAsker(SQUARES, 'easy');
+  for (let run = 0; run < 20; run++) {
+    const five = Array.from({ length: 5 }, () => easy({}, rnd));
+    assert.equal(new Set(five).size, 5);
+    assert.equal(new Set(five.map((q) => q[run % 2])).size, 1, five.join());
+  }
 });

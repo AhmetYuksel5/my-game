@@ -1,7 +1,7 @@
 // Kare Kare: ekran. Dersler ve tekrar düzeni course.js içindedir.
 import { Chessground } from './vendor/chessground.min.js';
 import { Chess } from './vendor/chess.js';
-import { COURSES, LINES, SPLITS, SQUARES, MAX, dayOf, dueLines, grade, nextNew, passStage, pickSquare, poolOf } from './course.js';
+import { COURSES, LINES, SPLITS, SQUARES, MAX, dayOf, dueLines, grade, makeAsker, nextNew, passStage, poolOf } from './course.js';
 import { courseOf, loadRound, loadRounds, personName, sharedLine, splitGames, tagsOf } from './pgn.js';
 
 const app = document.getElementById('app');
@@ -14,7 +14,7 @@ const other = (c) => (c === 'white' ? 'black' : 'white');
 const KEY = 'kare-kare';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })();
 const S = { fade: 600, labels: 'edge', voice: false, dark: '#387a4d', light: '#f3f1e4', lines: {}, squares: {}, day: {}, best: {}, ...saved };
-S.coord = { mode: 'find', side: 'white', timed: true, color: 'all', split: 1, zones: [], ...saved.coord };
+S.coord = { mode: 'find', side: 'white', level: 'easy', timed: true, color: 'all', split: 1, zones: [], ...saved.coord };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* gizli sekme: kayıtsız sürer */ } };
 const today = () => {
   const n = dayOf();
@@ -139,7 +139,6 @@ function home() {
 
 // ---- Koordinat ----
 const FILES = 'abcdefgh', RANKS = '12345678';
-const COLORS = { all: 'Bütün kareler', dark: 'Siyah kareler', light: 'Beyaz kareler' };
 // Dilimin kapladığı harf ve sayılar, ör. "a–d 1–4"
 function zoneName(z, split) {
   const [cols, rows] = SPLITS[split], w = 8 / cols, h = 8 / rows, x = (z % cols) * w, y = Math.floor(z / cols) * h;
@@ -157,10 +156,10 @@ function zoneGrid(split, side, cell) {
 }
 
 function coords() {
-  const { mode, side, timed, color, split, zones } = S.coord;
+  const { mode, side, level, timed, color, split, zones } = S.coord;
   const pool = poolOf(S.coord);
   const board = makeBoard({ fen: '8/8/8/8/8/8/8/8', orientation: side, coordinates: false }, 'none');
-  let target, first, running = false, left = 60, ok = 0, bad = 0, file = '';
+  let target, first, nextSquare, running = false, left = 60, ok = 0, bad = 0, file = '';
   const okEl = el('span', {}, '0'), badEl = el('span', {}, '0'), timeEl = el('span', {}, timed ? '60' : '∞');
   const note = el('p', { cls: 'soft' }, mode === 'find' ? 'Adı yazan kareye dokun.' : 'Yanan karenin önce harfini, sonra sayısını seç.');
   const startBtn = btn('Başla', begin, { cls: 'go' });
@@ -192,6 +191,8 @@ function coords() {
     el('div', { cls: 'score' }, el('div', {}, timeEl, el('small', {}, 'saniye')), el('div', {}, okEl, el('small', {}, 'doğru')), el('div', {}, badEl, el('small', {}, 'yanlış')), startBtn),
     note,
     group('Çalışma', 'mode', [['find', 'Kareyi bul'], ['name', 'Kareyi söyle']]),
+    group('Zorluk', 'level', [['easy', 'Kolay'], ['medium', 'Orta'], ['hard', 'Zor']]),
+    el('p', { cls: 'soft' }, { easy: 'Birkaç soru aynı harfte kalır, sonra birkaç soru aynı sayıda.', medium: 'Her soruda ya harf ya sayı değişir, ikisi birden değişmez.', hard: 'Tahtanın her yerinden karışık sorar.' }[level]),
     group('Kareler', 'color', [['all', 'Hepsi'], ['dark', 'Siyah'], ['light', 'Beyaz']]),
     group('Tahtayı böl', 'split', [[1, 'Bütün'], [2, 'İkiye'], [4, 'Dörde'], [8, 'Sekize']]),
     picker ? el('div', {}, el('p', { cls: 'soft' }, zones.length ? 'Yalnızca seçtiğin dilimler soruluyor.' : 'Bir dilime dokunursan yalnızca orası sorulur.'), picker) : null,
@@ -207,7 +208,7 @@ function coords() {
 
   function begin() {
     if (running) return finish();
-    running = true; ok = bad = 0; left = 60; target = undefined;
+    running = true; ok = bad = 0; left = 60; nextSquare = makeAsker(pool, level);
     okEl.textContent = badEl.textContent = '0';
     startBtn.textContent = 'Bitir'; startBtn.className = '';
     ask();
@@ -223,7 +224,7 @@ function coords() {
     }
   }
   function ask() {
-    target = pickSquare(S.squares, target, Math.random, pool); first = true; file = '';
+    target = nextSquare(S.squares); first = true; file = '';
     if (mode === 'find') { mark({}); board.show(target); say(spoken(target)); } else { board.clear(); mark({ [target]: 'ask' }); drawPad(); }
   }
   function answer(sq) {
@@ -252,7 +253,7 @@ function coords() {
     stopTimers(); running = false; pad.hidden = true; mark({});
     if (timed && left === 0) {
       today().coord = true;
-      const key = [mode, side, ...(color === 'all' ? [] : [color]), ...(zones.length ? [`${split}:${[...zones].sort()}`] : [])].join('-');
+      const key = [mode, side, ...(level === 'hard' ? [] : [level]), ...(color === 'all' ? [] : [color]), ...(zones.length ? [`${split}:${[...zones].sort()}`] : [])].join('-');
       const rec = ok > (S.best[key] ?? 0);
       if (rec) S.best[key] = ok;
       note.textContent = rec ? `${ok} doğru: bu ayarda en iyi sonucun.` : `${ok} doğru. Bu ayarda en iyi sonucun ${S.best[key] ?? 0}.`;

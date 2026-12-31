@@ -159,3 +159,23 @@ export function zoneOf(q, split) {
 }
 export const poolOf = ({ color = 'all', split = 1, zones = [] }) => SQUARES.filter((q) =>
   (color === 'all' || isDark(q) === (color === 'dark')) && (!zones.length || zones.includes(zoneOf(q, split))));
+
+// Zorluk. Kolay: aynı harfte (c2, c5, c7…), sonra aynı sayıda (a4, f4, d4…) en çok 5 soru.
+// Orta: her soruda yalnızca harf ya da yalnızca sayı değişir. Zor: herhangi bir kare.
+export const RUN = 5;
+export function makeAsker(pool, level) {
+  let axis = 1, used = [], last;
+  return (levels, rnd = Math.random) => {
+    const pick = (from) => pickSquare(levels, last, rnd, from);
+    let next;
+    if (level === 'easy') {
+      const line = used.length && used.length < RUN ? pool.filter((q) => q[axis] === last[axis] && !used.includes(q)) : [];
+      if (line.length) next = pick(line); else { axis = 1 - axis; used = []; next = pick(pool); }
+      used.push(next);
+    } else {
+      const near = level === 'medium' && last ? pool.filter((q) => q !== last && (q[0] === last[0] || q[1] === last[1])) : [];
+      next = pick(near.length ? near : pool);
+    }
+    return (last = next);
+  };
+}
