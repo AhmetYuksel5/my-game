@@ -18,7 +18,7 @@ Hamamcan Tower: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 - `public/config.js`: GitHub Pages'in bağlanacağı sunucu adresi. `tools/yayinla.sh`: Cloud Run kurulumu.
 - `public/icons/<tema>/`: temanın 38 simgesi. Yeni kart eklenince her temaya simgesi de eklenir. Denetim: `node tools/check-icons.js <klasör>`
 - `public/nokta/`: Nokta Kuşatma, aynı sunucuyu kullanan ikinci oyun (`/nokta/`). `rules.js` ortak kurallar, `server/nokta.js` odalar ve hamle denetimi (`/nokta-ws`).
-- `public/satranc/`: Kare Kare, satranç koordinat ve açılış çalışması (`/satranc/`). Sunucusuz çalışır, ilerleme tarayıcıda durur. `course.js` açılış hatları ve tekrar düzeni; yeni hat buraya eklenir, `test/satranc.test.js` kurallı olduğunu denetler. `vendor/` hazır alınmıştır, elle değiştirme (`vendor/KAYNAK.md`). Bu klasör GPL-3.0'dır; kodunu diğer oyunlara taşıma.
+- `public/satranc/`: Kare Kare, satranç koordinat ve açılış çalışması (`/satranc/`). Sunucusuz çalışır, ilerleme tarayıcıda durur. `course.js` açılış hatları ve tekrar düzeni; yeni hat buraya eklenir, `test/satranc.test.js` kurallı olduğunu denetler. `pgn.js` turnuva maçları ve Lichess yayınları, `maclar.pgn` hazır maçlar. `vendor/` hazır alınmıştır, elle değiştirme (`vendor/KAYNAK.md`). Bu klasör GPL-3.0'dır; kodunu diğer oyunlara taşıma.
 
 ## Komutlar
 - `npm install`, `npm run dev` (http://localhost:8080), `npm test`

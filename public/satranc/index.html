@@ -12,11 +12,13 @@
 </head><body>
 <header><a href="#/">Kare Kare</a><button id="gear" aria-label="Ayarlar" aria-expanded="false" aria-controls="settings">Ayarlar</button></header>
 <form id="settings" hidden>
-  <label>Ortadaki yazı <select name="hold"><option value="800">Kısa</option><option value="1300">Orta</option><option value="2200">Uzun</option></select></label>
+  <label>Ortadaki yazı <select name="fade"><option value="350">Kısa</option><option value="600">Orta</option><option value="1200">Uzun</option></select></label>
   <label>Kare adları <select name="labels"><option value="edge">Kenarda</option><option value="all">Her karede</option><option value="none">Gizli</option></select></label>
   <label><input type="checkbox" name="voice"> Hamleleri sesli oku</label>
+  <div class="colors"><span id="colt">Tahta rengi</span><div id="swatches" role="group" aria-labelledby="colt"></div>
+    <label>Koyu <input type="color" name="dark"></label><label>Açık <input type="color" name="light"></label></div>
 </form>
 <main id="app"></main>
-<footer>Tahta: <a href="https://github.com/lichess-org/chessground">Lichess Chessground</a>. Açılış adları: <a href="https://github.com/lichess-org/chess-openings">Lichess</a>. <a href="LICENSE">GPL-3.0</a></footer>
+<footer>Tahta: <a href="https://github.com/lichess-org/chessground">Lichess Chessground</a>. Açılış adları: <a href="https://github.com/lichess-org/chess-openings">Lichess</a>. Hazır maçlar: <a href="https://github.com/Dragjon/chessdatabase">chessdatabase</a>. <a href="LICENSE">GPL-3.0</a></footer>
 <script type="module" src="app.js"></script>
 </body></html>

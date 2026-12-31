@@ -1,7 +1,8 @@
 // Kare Kare: ekran. Dersler ve tekrar düzeni course.js içindedir.
 import { Chessground } from './vendor/chessground.min.js';
 import { Chess } from './vendor/chess.js';
-import { COURSES, LINES, SQUARES, MAX, dayOf, dueLines, grade, nextNew, passStage, pickSquare } from './course.js';
+import { COURSES, LINES, SPLITS, SQUARES, MAX, dayOf, dueLines, grade, nextNew, passStage, pickSquare, poolOf } from './course.js';
+import { courseOf, loadRound, loadRounds, personName, sharedLine, splitGames, tagsOf } from './pgn.js';
 
 const app = document.getElementById('app');
 const PIECE = { p: 'Piyon', n: 'At', b: 'Fil', r: 'Kale', q: 'Vezir', k: 'Şah' };
@@ -12,7 +13,8 @@ const other = (c) => (c === 'white' ? 'black' : 'white');
 // ---- Kayıt: yalnızca bu tarayıcıda durur ----
 const KEY = 'kare-kare';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })();
-const S = { hold: 1300, labels: 'edge', voice: false, lines: {}, squares: {}, day: {}, best: {}, ...saved };
+const S = { fade: 600, labels: 'edge', voice: false, dark: '#387a4d', light: '#f3f1e4', lines: {}, squares: {}, day: {}, best: {}, ...saved };
+S.coord = { mode: 'find', side: 'white', timed: true, color: 'all', split: 1, zones: [], ...saved.coord };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* gizli sekme: kayıtsız sürer */ } };
 const today = () => {
   const n = dayOf();
@@ -49,23 +51,27 @@ const spoken = (sq) => `${sq[0]} ${sq[1]}`;
 function makeBoard(config, labels = S.labels) {
   const wrap = el('div');
   const big = el('b'), small = el('span');
-  const call = el('div', { cls: 'call', 'aria-live': 'polite' }, big, small);
-  const box = el('div', { cls: `boardbox ${labels}` }, wrap, call);
+  const call = el('div', { cls: 'call', 'aria-hidden': 'true' }, big, small);
+  // Ortadaki yazı çabuk kaybolur; aynısı tahtanın üstündeki şeritte kalır
+  const strip = el('p', { cls: 'strip', 'aria-live': 'polite' });
+  const inner = el('div', { cls: `boardbox ${labels}` }, wrap, call);
+  const box = el('div', { cls: 'frame' }, strip, inner);
   let hide;
-  const show = (text, sub = '', { ms = S.hold, cls = '' } = {}) => {
+  const show = (text, sub = '', { cls = '', keep = true } = {}) => {
     clearTimeout(hide);
     call.className = 'call';
     void call.offsetWidth; // aynı yazı üst üste gelince de canlansın
     big.textContent = text; small.textContent = sub;
     call.className = `call on ${cls}`;
-    if (ms) hide = setTimeout(() => call.classList.remove('on', 'wait'), ms);
+    if (keep) strip.replaceChildren(el('b', {}, text), sub);
+    hide = setTimeout(() => call.classList.remove('on'), S.fade);
   };
   // chessground ölçüsünü ekrandaki yerinden alır, o yüzden sayfaya eklendikten sonra kurulur
   const start = () => Chessground(wrap, {
     animation: { duration: 220 }, drawable: { enabled: false }, premovable: { enabled: false },
     coordinates: labels !== 'none', coordinatesOnSquares: labels === 'all', ranksPosition: 'left', ...config,
   });
-  return { box, wrap, show, clear: () => { clearTimeout(hide); call.classList.remove('on', 'wait'); }, start };
+  return { box, inner, wrap, show, clear: () => { clearTimeout(hide); call.classList.remove('on'); strip.replaceChildren(); }, start };
 }
 const announce = (board, m, opt) => {
   const castle = m.san.startsWith('O-O');
@@ -85,9 +91,9 @@ function sync(ground, chess, color) {
     movable: { free: false, color, dests: color ? dests(chess) : new Map() },
   });
 }
-function moveList(sans, now) {
+function moveList(sans, now, jump) {
   const list = el('div', { cls: 'moves', 'aria-label': 'Hamleler' });
-  sans.forEach((san, i) => list.append(el('span', { cls: i === now ? 'now' : '' }, `${i % 2 ? '' : `${i / 2 + 1}. `}${figure(san)}`)));
+  sans.forEach((san, i) => list.append(el(jump ? 'button' : 'span', { cls: i === now ? 'now' : '', type: jump && 'button', on: jump && (() => jump(i)) }, `${i % 2 ? '' : `${i / 2 + 1}. `}${figure(san)}`)));
   requestAnimationFrame(() => { const n = list.querySelector('.now'); if (n) list.scrollTop = n.offsetTop - list.offsetTop - 30; });
   return list;
 }
@@ -125,31 +131,78 @@ function home() {
         b.append(el('span', {}, el('strong', {}, l.name), el('small', {}, status(l))), dots(S.lines[l.id]?.stage ?? 0));
         return b;
       })))),
+    el('section', {}, el('h2', {}, 'Turnuva maçları'), el('p', { cls: 'soft' }, 'Açılışlarını ustalar nasıl oynamış, hamle hamle izle.'), el('div', {}, btn('Maçlara bak', () => { location.hash = '#/turnuva'; }))),
     el('section', {}, el('h2', {}, `Bildiğin kareler: ${known}/64`), el('p', { cls: 'soft' }, 'Koyulaştıkça öğrendin. Açık kalanlar daha sık sorulur.'),
       el('div', { cls: 'heat' }, ...SQUARES.map((q) => { const n = S.squares[q] ?? 0; return el('i', { cls: n > 2 ? 'hi' : '', style: `--n:${n}` }, q); })),
       el('div', { cls: 'row' }, btn('Koordinat çalış', () => { location.hash = '#/koordinat'; }), btn('Serbest tahta', () => { location.hash = '#/serbest'; })))));
 }
 
 // ---- Koordinat ----
-let coordOpt = { mode: 'find', side: 'white', timed: true };
+const FILES = 'abcdefgh', RANKS = '12345678';
+const COLORS = { all: 'Bütün kareler', dark: 'Siyah kareler', light: 'Beyaz kareler' };
+// Dilimin kapladığı harf ve sayılar, ör. "a–d 1–4"
+function zoneName(z, split) {
+  const [cols, rows] = SPLITS[split], w = 8 / cols, h = 8 / rows, x = (z % cols) * w, y = Math.floor(z / cols) * h;
+  return `${FILES[x]}–${FILES[x + w - 1]} ${RANKS[y]}–${RANKS[y + h - 1]}`;
+}
+// Dilimleri tahtanın baktığı yöne göre dizer
+function zoneGrid(split, side, cell) {
+  const [cols, rows] = SPLITS[split], flip = side === 'black';
+  const g = el('div', { style: `grid-template:repeat(${rows},1fr)/repeat(${cols},1fr)` });
+  for (let i = 0; i < cols * rows; i++) {
+    const x = i % cols, y = Math.floor(i / cols);
+    g.append(cell((flip ? cols - 1 - x : x) + cols * (flip ? y : rows - 1 - y)));
+  }
+  return g;
+}
+
 function coords() {
-  const { mode, side, timed } = coordOpt;
+  const { mode, side, timed, color, split, zones } = S.coord;
+  const pool = poolOf(S.coord);
   const board = makeBoard({ fen: '8/8/8/8/8/8/8/8', orientation: side, coordinates: false }, 'none');
   let target, first, running = false, left = 60, ok = 0, bad = 0, file = '';
   const okEl = el('span', {}, '0'), badEl = el('span', {}, '0'), timeEl = el('span', {}, timed ? '60' : '∞');
-  const note = el('p', { cls: 'soft' }, mode === 'find' ? 'Ortada yazan kareye dokun.' : 'Yanan karenin adını yaz: önce harf, sonra sayı.');
+  const note = el('p', { cls: 'soft' }, mode === 'find' ? 'Adı yazan kareye dokun.' : 'Yanan karenin önce harfini, sonra sayısını seç.');
   const startBtn = btn('Başla', begin, { cls: 'go' });
-  const opt = (label, key, val) => btn(label, () => { coordOpt = { ...coordOpt, [key]: val }; route(); }, { 'aria-pressed': String(coordOpt[key] === val) });
-  const keys = el('div', { cls: 'keys', hidden: mode === 'find' },
-    ...[...'abcdefgh', ...'12345678'].map((k) => btn(k, () => press(k), { 'data-k': k })));
-  const side_ = el('div', { cls: 'side' }, el('h1', {}, 'Koordinat'),
-    el('div', { cls: 'score' }, el('div', {}, timeEl, el('small', {}, 'saniye')), el('div', {}, okEl, el('small', {}, 'doğru')), el('div', {}, badEl, el('small', {}, 'yanlış'))),
-    note, keys, el('div', { cls: 'row' }, startBtn),
-    el('div', { cls: 'row' }, opt('Kareyi bul', 'mode', 'find'), opt('Kareyi söyle', 'mode', 'name')),
-    el('div', { cls: 'row' }, opt('Beyazdan bak', 'side', 'white'), opt('Siyahtan bak', 'side', 'black')),
-    el('div', { cls: 'row' }, opt('1 dakika', 'timed', true), opt('Süresiz', 'timed', false)));
-  app.replaceChildren(el('div', { cls: 'play' }, board.box, side_));
+  const change = (o) => { S.coord = { ...S.coord, ...o }; save(); route(); };
+  const group = (title, key, opts) => el('fieldset', {}, el('legend', {}, title),
+    ...opts.map(([val, label]) => btn(label, () => change(key === 'split' ? { split: val, zones: [] } : { [key]: val }), { 'aria-pressed': String(S.coord[key] === val) })));
+  const active = (z) => !zones.length || zones.includes(z);
+  const picker = split > 1 && zoneGrid(split, side, (z) => btn(zoneName(z, split), () => {
+    const next = zones.includes(z) ? zones.filter((o) => o !== z) : [...zones, z];
+    change({ zones: next.length === SPLITS[split][0] * SPLITS[split][1] ? [] : next });
+  }, { 'aria-pressed': String(zones.includes(z)) }));
+  if (picker) picker.className = 'zonepick';
+
+  // Yüzen seçim penceresi: önce harfler, seçince aynı yerde sayılar
+  const pad = el('div', { cls: 'pad', hidden: true, role: 'group', 'aria-label': 'Kare adı' });
+  board.inner.append(pad);
+  function drawPad(msg) {
+    const focus = pad.contains(document.activeElement);
+    const row = side === 'white' ? 8 - target[1] : target[1] - 1;
+    pad.className = `pad ${row < 4 ? 'low' : 'high'}`; // yanan kareyi örtmesin
+    pad.replaceChildren(
+      el('p', {}, el('span', { 'aria-live': 'polite' }, msg ?? (file ? `${file}… hangi sayı?` : 'Hangi harf?')), file ? btn('Harfe dön', () => { file = ''; drawPad(); }) : null),
+      el('div', {}, ...[...(file ? RANKS : FILES)].map((k) => btn(k, () => press(k)))));
+    pad.hidden = false;
+    if (focus) pad.querySelector('div button').focus();
+  }
+
+  app.replaceChildren(el('div', { cls: 'play' }, board.box, el('div', { cls: 'side' }, el('h1', {}, 'Koordinat'),
+    el('div', { cls: 'score' }, el('div', {}, timeEl, el('small', {}, 'saniye')), el('div', {}, okEl, el('small', {}, 'doğru')), el('div', {}, badEl, el('small', {}, 'yanlış')), startBtn),
+    note,
+    group('Çalışma', 'mode', [['find', 'Kareyi bul'], ['name', 'Kareyi söyle']]),
+    group('Kareler', 'color', [['all', 'Hepsi'], ['dark', 'Siyah'], ['light', 'Beyaz']]),
+    group('Tahtayı böl', 'split', [[1, 'Bütün'], [2, 'İkiye'], [4, 'Dörde'], [8, 'Sekize']]),
+    picker ? el('div', {}, el('p', { cls: 'soft' }, zones.length ? 'Yalnızca seçtiğin dilimler soruluyor.' : 'Bir dilime dokunursan yalnızca orası sorulur.'), picker) : null,
+    group('Bakış', 'side', [['white', 'Beyazdan'], ['black', 'Siyahtan']]),
+    group('Süre', 'timed', [[true, '1 dakika'], [false, 'Süresiz']]))));
   const ground = board.start();
+  if (split > 1) {
+    const lines = zoneGrid(split, side, (z) => el('i', { cls: active(z) ? '' : 'off' }));
+    lines.className = 'zones';
+    board.wrap.querySelector('cg-container').append(lines); // tahtanın yuvarlanmış ölçüsüyle aynı kalsın
+  }
   const mark = (m) => ground.set({ highlight: { custom: new Map(Object.entries(m)) } });
 
   function begin() {
@@ -158,6 +211,7 @@ function coords() {
     okEl.textContent = badEl.textContent = '0';
     startBtn.textContent = 'Bitir'; startBtn.className = '';
     ask();
+    board.box.scrollIntoView({ block: 'nearest' });
     if (timed) {
       const end = Date.now() + 60_000;
       const tick = () => {
@@ -169,38 +223,42 @@ function coords() {
     }
   }
   function ask() {
-    target = pickSquare(S.squares, target); first = true; file = '';
-    if (mode === 'find') { mark({}); board.show(target, '', { ms: 0, cls: 'wait' }); say(spoken(target)); } else { board.clear(); mark({ [target]: 'ask' }); }
+    target = pickSquare(S.squares, target, Math.random, pool); first = true; file = '';
+    if (mode === 'find') { mark({}); board.show(target); say(spoken(target)); } else { board.clear(); mark({ [target]: 'ask' }); drawPad(); }
   }
   function answer(sq) {
-    if (!running) return;
+    if (running !== true) return;
     const right = sq === target;
     if (first) { S.squares[target] = grade(S.squares[target], right); first = false; if (right) ok++; else bad++; }
     okEl.textContent = ok; badEl.textContent = bad;
     if (right) {
       if (!timed && ok >= 20) today().coord = true;
       save();
-      if (mode === 'name') { board.show(target, '', { ms: 350, cls: 'yes' }); say(spoken(target)); running = 'wait'; later(() => { running = true; ask(); }, 350); } else ask();
+      if (mode === 'find') return ask();
+      pad.hidden = true;
+      mark({ [target]: 'good' });
+      board.show(target, '', { cls: 'yes' }); say(spoken(target));
+      running = 'wait'; later(() => { running = true; ask(); }, 350);
     } else if (mode === 'find') {
       mark({ [sq]: 'bad' });
-      board.show(target, `Dokunduğun: ${sq}`, { ms: 0, cls: 'wait no' });
-    } else { board.show(sq, 'değil', { ms: 700, cls: 'no' }); }
+      board.show(target, `Dokunduğun: ${sq}`, { cls: 'no' });
+    } else { file = ''; drawPad(`${sq} değil. Hangi harf?`); }
   }
   function press(k) {
     if (running !== true || mode !== 'name') return;
-    if (k >= 'a') file = k; else if (file) { answer(file + k); file = ''; }
-    for (const b of keys.children) b.toggleAttribute('aria-current', b.dataset.k === file);
+    if (k >= 'a') { file = k; drawPad(); } else if (file) answer(file + k);
   }
   function finish() {
-    stopTimers(); running = false; mark({});
+    stopTimers(); running = false; pad.hidden = true; mark({});
     if (timed && left === 0) {
       today().coord = true;
-      const key = `${mode}-${side}`, rec = ok > (S.best[key] ?? 0);
+      const key = [mode, side, ...(color === 'all' ? [] : [color]), ...(zones.length ? [`${split}:${[...zones].sort()}`] : [])].join('-');
+      const rec = ok > (S.best[key] ?? 0);
       if (rec) S.best[key] = ok;
-      note.textContent = rec ? `${ok} doğru: bu modda en iyi sonucun.` : `${ok} doğru. En iyi sonucun ${S.best[key] ?? 0}.`;
+      note.textContent = rec ? `${ok} doğru: bu ayarda en iyi sonucun.` : `${ok} doğru. Bu ayarda en iyi sonucun ${S.best[key] ?? 0}.`;
     } else note.textContent = `${ok} doğru, ${bad} yanlış.`;
     save();
-    board.show(String(ok), 'doğru', { ms: 0, cls: 'yes' });
+    board.show(String(ok), 'doğru', { cls: 'yes' });
     startBtn.textContent = 'Yeniden'; startBtn.className = 'go';
   }
   board.wrap.addEventListener('pointerdown', (e) => {
@@ -208,7 +266,7 @@ function coords() {
     const sq = ground.getKeyAtDomPos([e.clientX, e.clientY]);
     if (sq) answer(sq);
   });
-  return { key: (e) => { if (/^[a-h1-8]$/.test(e.key)) press(e.key); } };
+  return { key: (e) => { if (/^[a-h1-8]$/.test(e.key)) press(e.key); if (e.key === 'Backspace' && file && running === true) { file = ''; drawPad(); } } };
 }
 
 // ---- Açılış ----
@@ -255,23 +313,23 @@ function opening(id, forced) {
     tries = 0;
     if (stage === 2) {
       const m = all[ply()];
-      board.show(`${m.from} ${m.to}`, m.san.startsWith('O-O') ? 'Rok' : PIECE[m.piece], { ms: 0, cls: 'wait two' });
+      board.show(`${m.from} ${m.to}`, m.san.startsWith('O-O') ? 'Rok' : PIECE[m.piece], { cls: 'two' });
       say(`${spoken(m.from)}, ${spoken(m.to)}`);
     }
   }
   function advance(m) {
     announce(board, m, { cls: 'yes' });
     explain(ply() - 1); sync(ground, chess); lists();
-    if (ply() === sans.length) return later(finish, S.hold + 300);
-    later(mine() ? prompt : () => advance(chess.move(sans[ply()])), stage === 2 ? Math.min(S.hold, 900) : mine() ? 0 : S.hold);
+    if (ply() === sans.length) return later(finish, S.fade + 400);
+    later(mine() ? prompt : () => advance(chess.move(sans[ply()])), stage === 2 ? S.fade + 100 : mine() ? 0 : S.fade + 400);
   }
   function played(from, to) {
     const m = all[ply()];
     if (from === m.from && to === m.to) return advance(chess.move(sans[ply()]));
     errors++; tries++;
     sync(ground, chess, turn(chess));
-    if (stage === 2) { board.show(`${m.from} ${m.to}`, `Oynadığın: ${from} → ${to}`, { ms: 0, cls: 'wait two no' }); return; }
-    board.show(to, 'bu değil', { ms: 900, cls: 'no' });
+    if (stage === 2) { board.show(`${m.from} ${m.to}`, `Oynadığın: ${from} → ${to}`, { cls: 'two no' }); return; }
+    board.show(to, 'bu değil', { cls: 'no', keep: false });
     if (tries === 1) tell('Bu hatta başka hamle var', `İpucu: ${m.san.startsWith('O-O') ? 'şahını güvene al' : `${PIECE[m.piece].toLocaleLowerCase('tr')} oynar`}.`);
     else tell(`${m.from} → ${m.to}`, line.moves[ply()][1]);
   }
@@ -319,26 +377,181 @@ function free() {
   draw();
 }
 
+// ---- Turnuva maçları ----
+const roundCache = new Map();
+let builtIn;
+const loadBuiltIn = () => (builtIn ??= fetch('maclar.pgn').then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(splitGames).catch((e) => { builtIn = null; throw e; }));
+const lichessError = (e) => (e.status === 429 ? 'Lichess çok sık istek aldı. Bir dakika sonra yeniden dene.' : [401, 403].includes(e.status) ? 'Lichess bu turu üye girişi olmadan vermiyor. Başka bir tur seç.' : 'Lichess\'e ulaşılamadı. İnternetini denetleyip yeniden dene.');
+
+function gameRow(pgn, href) {
+  const t = tagsOf(pgn), course = courseOf(t);
+  const score = t.Result === '*' ? 'Sürüyor' : (t.Result ?? '').replaceAll('1/2', '½').replace('-', '–');
+  return el('a', { cls: 'line', href },
+    el('span', {}, el('strong', {}, `${personName(t.White)} – ${personName(t.Black)}`),
+      el('small', {}, [t.Event && !href.includes('/r/') ? `${t.Event} ${t.Date?.slice(0, 4) ?? ''}` : t.Opening, course].filter(Boolean).join('. '))),
+    el('b', { cls: 'num' }, score));
+}
+// Çalışılan açılışın oynandığı maçlar üste gelir; adres maçın dosyadaki sırasını taşır
+const gameRows = (games, base) => games.map((g, i) => [g, i]).sort((a, b) => !!courseOf(tagsOf(b[0])) - !!courseOf(tagsOf(a[0]))).map(([g, i]) => gameRow(g, `${base}/${i}`));
+
+function tournaments() {
+  const mine = seq, live = el('div', { cls: 'lines' }), old = el('div', { cls: 'lines' });
+  const fill = async () => {
+    live.replaceChildren(el('p', { cls: 'soft' }, 'Yükleniyor…'));
+    try {
+      const rounds = await loadRounds();
+      if (mine !== seq) return;
+      live.replaceChildren(...rounds.map((r) => el('a', { cls: 'line', href: `#/turnuva/r/${encodeURIComponent(r.id)}` },
+        el('span', {}, el('strong', {}, r.tour), el('small', {}, r.round)), r.live ? el('b', { cls: 'num live' }, 'Canlı') : '')));
+      if (!rounds.length) live.replaceChildren(el('p', { cls: 'soft' }, 'Şu an listelenen turnuva yok.'));
+    } catch (e) { if (mine === seq) live.replaceChildren(el('p', {}, lichessError(e)), btn('Yeniden dene', fill)); }
+  };
+  app.replaceChildren(el('div', { cls: 'home' },
+    el('section', {}, el('h1', {}, 'Turnuva maçları'), el('p', { cls: 'soft' }, 'Senin açılışlarınla kazanılmış maçlar. Hamleler ortada büyük yazılır.'), old),
+    el('section', {}, el('h2', {}, 'Lichess turnuvaları'), el('p', { cls: 'soft' }, 'Süren ve yeni biten turnuvalar.'), live)));
+  loadBuiltIn().then((g) => { if (mine === seq) old.replaceChildren(...gameRows(g, '#/turnuva/hazir')); }, () => old.replaceChildren('Maçlar açılamadı. Sayfayı yenile.'));
+  fill();
+}
+function round(id) {
+  const mine = seq, list = el('div', { cls: 'lines' }), title = el('h1', {}, 'Tur');
+  const fill = async () => {
+    list.replaceChildren(el('p', { cls: 'soft' }, 'Yükleniyor…'));
+    try {
+      const games = await loadRound(id);
+      roundCache.set(id, games);
+      if (mine !== seq) return;
+      if (games[0]) title.textContent = tagsOf(games[0]).Event ?? 'Tur';
+      list.replaceChildren(...(games.length ? gameRows(games, `#/turnuva/r/${encodeURIComponent(id)}`) : ['Bu turda henüz maç yok.']));
+    } catch (e) { if (mine === seq) list.replaceChildren(el('p', {}, lichessError(e)), btn('Yeniden dene', fill)); }
+  };
+  app.replaceChildren(el('section', { cls: 'stack' }, el('a', { href: '#/turnuva' }, 'Bütün turnuvalar'), title, list));
+  fill();
+}
+async function openGame(source, id, i) {
+  const mine = seq;
+  app.replaceChildren(el('p', { cls: 'soft' }, 'Yükleniyor…'));
+  try {
+    const games = source === 'hazir' ? await loadBuiltIn() : roundCache.get(id) ?? await loadRound(id);
+    if (source === 'r') roundCache.set(id, games);
+    if (mine !== seq) return;
+    const game = parseGame(games[i]);
+    if (!game) return app.replaceChildren(el('p', {}, 'Bu maç açılamadı.'), el('a', { href: '#/turnuva' }, 'Bütün turnuvalar'));
+    current = replay(game, source === 'r' ? { id, i } : null);
+  } catch (e) {
+    if (mine === seq) app.replaceChildren(el('p', {}, source === 'r' ? lichessError(e) : 'Maçlar açılamadı.'), btn('Yeniden dene', route), el('a', { href: '#/turnuva' }, 'Bütün turnuvalar'));
+  }
+}
+function parseGame(pgn) {
+  try {
+    const c = new Chess();
+    c.loadPgn(pgn);
+    const moves = c.history({ verbose: true });
+    return { tags: tagsOf(pgn), moves, start: moves[0]?.before ?? c.fen() };
+  } catch { return null; } // Fischer rastgele gibi desteklenmeyen dizilişler
+}
+function replay(game, src) {
+  let { tags, moves } = game, playing = false, clock;
+  const mine = seq, sans = () => moves.map((m) => m.san);
+  const chess = new Chess(game.start);
+  const board = makeBoard({ orientation: 'white', viewOnly: true });
+  const why = el('div', { cls: 'why', 'aria-live': 'polite' }), list = el('div');
+  const { line, plies } = sharedLine(sans());
+  const back = btn('Geri', () => { stop(); go(-1); }), fwd = btn('İleri', () => { stop(); go(1); }, { cls: 'go' });
+  const auto = btn('Oynat', () => { if (playing) return stop(); playing = true; auto.textContent = 'Durdur'; if (n() === moves.length) { chess.load(game.start); } step(); });
+  const n = () => chess.history().length;
+  let side = 'white';
+  app.replaceChildren(el('div', { cls: 'play' }, board.box, el('div', { cls: 'side' },
+    el('a', { href: src ? `#/turnuva/r/${encodeURIComponent(src.id)}` : '#/turnuva' }, 'Maç listesi'),
+    el('div', {}, el('h1', {}, `${personName(tags.White)} – ${personName(tags.Black)}`), el('p', { cls: 'soft' }, [tags.Event, tags.Date?.slice(0, 4), tags.Opening ?? tags.ECO].filter(Boolean).join(', '))),
+    why, el('div', { cls: 'row' }, back, fwd, auto, btn('Çevir', () => { side = other(side); ground.set({ orientation: side }); })), list,
+    line && plies >= 5 ? btn(`Bu açılışı çalış: ${line.name}`, () => { location.hash = `#/acilis/${line.id}`; }) : null)));
+  const ground = board.start();
+  function tell(i) {
+    const end = i === moves.length - 1;
+    const no = i < 0 ? '' : `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} ${figure(moves[i].san)}`;
+    const result = { '1-0': 'Beyaz kazandı.', '0-1': 'Siyah kazandı.', '1/2-1/2': 'Berabere.' }[tags.Result] ?? 'Maç sürüyor, yeni hamleler kendiliğinden gelir.';
+    const text = i < 0 ? 'İleri ile hamle hamle ya da Oynat ile izle.' : plies >= 5 && i < plies ? line.moves[i][1]
+      : plies >= 5 && i === plies && i < line.moves.length ? `Maç burada çalıştığın hattan ayrılıyor. Senin hattında ${figure(line.moves[i][0])} vardı.` : end ? result : '';
+    why.replaceChildren(el('b', {}, no || `${moves.length} hamle`.replace(/^\d+/, String(Math.ceil(moves.length / 2)))), text);
+  }
+  function draw() {
+    sync(ground, chess);
+    back.disabled = !n(); fwd.disabled = n() === moves.length;
+    list.replaceChildren(moveList(sans(), n() - 1, (i) => { stop(); chess.load(game.start); for (const m of moves.slice(0, i + 1)) chess.move(m.san); announce(board, moves[i]); draw(); }));
+    tell(n() - 1);
+  }
+  function go(d) {
+    if (d < 0) { if (!chess.undo()) return; board.clear(); } else { if (n() === moves.length) return; announce(board, chess.move(moves[n()].san)); }
+    draw();
+  }
+  function step() {
+    if (!playing || mine !== seq) return;
+    go(1);
+    if (n() === moves.length) stop(); else { clock = setTimeout(step, S.fade + 1100); timers.push(clock); }
+  }
+  function stop() { playing = false; clearTimeout(clock); auto.textContent = 'Oynat'; }
+  // Süren maç: yarım dakikada bir yeni hamle var mı diye bakar
+  async function refresh() {
+    try {
+      const games = await loadRound(src.id);
+      roundCache.set(src.id, games);
+      const fresh = parseGame(games[src.i]);
+      if (mine !== seq) return;
+      if (fresh && fresh.tags.White === tags.White && fresh.tags.Black === tags.Black) {
+        const atEnd = n() === moves.length, same = chess.history().every((s, i) => fresh.moves[i]?.san === s);
+        const more = fresh.moves.length > moves.length;
+        ({ tags, moves } = fresh);
+        if (!same) { chess.load(game.start); for (const m of moves) chess.move(m.san); draw(); }
+        else if (atEnd && more) { for (const m of moves.slice(n(), -1)) chess.move(m.san); go(1); } else draw();
+      }
+    } catch { /* bağlantı koptuysa sonraki turda yeniden denenir */ }
+    if (mine === seq && tags.Result === '*') later(refresh, 30_000);
+  }
+  if (src && tags.Result === '*') { for (const m of moves) chess.move(m.san); later(refresh, 30_000); }
+  draw();
+  return { key: (e) => { if (e.key === 'ArrowRight') { stop(); go(1); } if (e.key === 'ArrowLeft') { stop(); go(-1); } } };
+}
+
 // ---- Gezinme ve ayarlar ----
-let current;
+let current, seq = 0; // seq: geç gelen ağ yanıtı kapanmış ekrana yazmasın
 function view(fn) {
   stopTimers();
+  seq++;
   window.speechSynthesis?.cancel();
   current = fn();
 }
 function route() {
-  const [, page, id] = location.hash.split('/');
-  view(page === 'koordinat' ? coords : page === 'acilis' ? () => opening(id) : page === 'serbest' ? free : home);
+  const [, page, id, x, y] = location.hash.split('/').map(decodeURIComponent);
+  view(page === 'koordinat' ? coords : page === 'acilis' ? () => opening(id) : page === 'serbest' ? free
+    : page !== 'turnuva' ? home : id === 'hazir' ? () => { openGame('hazir', null, x); } : id !== 'r' ? tournaments : y ? () => { openGame('r', x, y); } : () => round(x));
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 addEventListener('keydown', (e) => { if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('select,input')) current?.key?.(e); });
 
 const form = document.getElementById('settings'), gear = document.getElementById('gear');
 gear.addEventListener('click', () => { form.hidden = !form.hidden; gear.setAttribute('aria-expanded', String(!form.hidden)); });
-form.hold.value = S.hold; form.labels.value = S.labels; form.voice.checked = S.voice;
+form.fade.value = S.fade; form.labels.value = S.labels; form.voice.checked = S.voice;
+
+// Tahta rengi: hazır çiftler ya da iki renk seçici
+const PALETTE = [['Yeşil', '#387a4d', '#f3f1e4'], ['Ahşap', '#b58863', '#f0d9b5'], ['Mavi', '#5b7fa6', '#e6edf3'], ['Mor', '#7d68a8', '#ece6f4'],
+  ['Kiraz', '#a5483f', '#f3ddd0'], ['Turkuaz', '#2f8486', '#dff0ea'], ['Gri', '#7d8790', '#e6e8ea'], ['Gece', '#3d4756', '#a9b4c2']];
+const inkOn = (hex) => { // zemine göre koyu veya beyaz yazı
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+  return 0.21 * r + 0.72 * g + 0.07 * b > 0.2 ? '#16241b' : '#fff';
+};
+const swatches = document.getElementById('swatches');
+function paint() {
+  const st = document.documentElement.style;
+  for (const k of ['dark', 'light']) { st.setProperty(`--${k}`, S[k]); st.setProperty(`--on-${k}`, inkOn(S[k])); form[k].value = S[k]; }
+  for (const b of swatches.children) b.setAttribute('aria-pressed', String(b.dataset.c === S.dark + S.light));
+}
+swatches.append(...PALETTE.map(([name, dark, light]) => btn('', () => { S.dark = dark; S.light = light; save(); paint(); }, { 'aria-label': name, title: name, 'data-c': dark + light, style: `--a:${dark};--b:${light}` })));
+for (const k of ['dark', 'light']) form[k].addEventListener('input', () => { S[k] = form[k].value; save(); paint(); });
+paint();
 form.addEventListener('change', (e) => {
-  S.hold = Number(form.hold.value); S.labels = form.labels.value; S.voice = form.voice.checked;
+  if (e.target.type === 'color') return;
+  S.fade = Number(form.fade.value); S.labels = form.labels.value; S.voice = form.voice.checked;
   save();
-  if (e.target === form.labels) route(); else if (S.voice) say('e 4');
+  if (e.target === form.labels) route(); else if (e.target === form.voice && S.voice) say('e 4');
 });
 route();

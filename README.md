@@ -27,7 +27,7 @@ npm run dev
 `http://localhost:8080` adresini iki ayrı sekmede açarak kendi kendine deneyebilirsin. Testler: `npm test`
 
 ## Kare Kare (satranç çalışması)
-`/satranc/` adresinde koordinat ve açılış (Vezir Gambiti, İtalyan) çalışması. Her hamle tahtanın ortasında büyük yazılır. Tahtası Lichess'in açık kaynak kodudur, bu klasör GPL-3.0 lisanslıdır.
+`/satranc/` adresinde koordinat ve açılış (Vezir Gambiti, İtalyan) çalışması ve turnuva maçları (hazır maçlar ve Lichess yayınları). Her hamle tahtanın ortasında büyük yazılır. Tahtası Lichess'in açık kaynak kodudur, bu klasör GPL-3.0 lisanslıdır.
 
 ## Belgeler
 - [Arkadaşlar için başlangıç rehberi (Antigravity)](docs/BASLANGIC.md)

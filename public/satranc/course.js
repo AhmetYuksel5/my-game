@@ -142,9 +142,20 @@ export const nextNew = (all) => LINES.find((l) => !all[l.id]?.box);
 export const SQUARES = [...'87654321'].flatMap((r) => [...'abcdefgh'].map((f) => f + r));
 export const MAX = 4;
 export const grade = (n = 0, ok) => (ok ? Math.min(n + 1, MAX) : Math.max(n - 2, 0));
-export function pickSquare(levels, last, rnd = Math.random) {
-  const pool = SQUARES.filter((s) => s !== last);
+export function pickSquare(levels, last, rnd = Math.random, from = SQUARES) {
+  const pool = from.filter((s) => s !== last);
   const w = pool.map((s) => MAX + 1 - (levels[s] ?? 0));
   let x = rnd() * w.reduce((a, b) => a + b, 0);
   return pool.find((_, i) => (x -= w[i]) < 0) ?? pool.at(-1);
 }
+
+// Çalışılacak kareler: renk ve dilim süzgeci. Dilimler a1 köşesinden sayılır.
+export const SPLITS = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 8: [4, 2] }; // [yan yana, üst üste]
+const at = (q) => [q.charCodeAt(0) - 97, q[1] - 1];
+export const isDark = (q) => { const [f, r] = at(q); return (f + r) % 2 === 0; };
+export function zoneOf(q, split) {
+  const [cols, rows] = SPLITS[split], [f, r] = at(q);
+  return Math.floor((f * cols) / 8) + cols * Math.floor((r * rows) / 8);
+}
+export const poolOf = ({ color = 'all', split = 1, zones = [] }) => SQUARES.filter((q) =>
+  (color === 'all' || isDark(q) === (color === 'dark')) && (!zones.length || zones.includes(zoneOf(q, split))));
