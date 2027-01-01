@@ -1,4 +1,4 @@
-# Hamamcan Tower
+# Kule Yarışı
 
 İki kişinin internetten karşılıklı veya tek kişinin bilgisayara karşı oynadığı, sıra tabanlı kule dikme ve kart oyunu. Telefon ve bilgisayar tarayıcısında çalışır.
 

@@ -36,9 +36,11 @@ test('temaya özel CGI sanat dosyaları mevcut', () => {
   }
 });
 
-test('eski hamamcan teması kaldırıldı, Hamamcan+ ve tüm temaların Hamamcan versiyonu çalışır', () => {
+test('eski hamamcan ve altin temaları kaldırıldı, her temanın özgün Hamamcan versiyonu ve 38 simgesi var', () => {
   assert.equal('hamamcan' in THEMES, false);
+  assert.equal('altin' in THEMES, false);
   assert.ok('hamamcan3d' in THEMES);
+  const wanted = [...Object.keys(STATS).map((k) => `stat-${k}.svg`), ...Object.keys(CARDS).map((k) => `card-${k}.svg`)].sort();
   const plus = resolveTheme('hamamcan3d', false);
   assert.equal(plus.isHamamcan, true);
   assert.equal(plus.kind, 'roach3d');
@@ -56,7 +58,8 @@ test('eski hamamcan teması kaldırıldı, Hamamcan+ ve tüm temaların Hamamcan
     assert.equal(adapted.isHamamcan, true, `${id} hamamcan`);
     assert.equal(adapted.id, id);
     assert.equal(adapted.kind, 'roach');
-    assert.equal(adapted.iconTheme, 'hamamcan3d');
+    assert.equal(adapted.iconTheme, `hamamcan-${id}`);
+    assert.deepEqual(readdirSync(new URL(`../public/icons/${adapted.iconTheme}`, import.meta.url)).sort(), wanted, adapted.iconTheme);
     assert.deepEqual(adapted.style, base.style);
     assert.deepEqual(adapted.solid, base.solid);
     assert.deepEqual(adapted.css, base.css);

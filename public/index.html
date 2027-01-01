@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hamamcan Tower</title>
+  <meta name="color-scheme" content="light">
+  <title>Kule Yarışı</title>
   <link rel="icon" href="logo.webp">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
@@ -13,7 +14,7 @@
     <button id="settings" class="quiet" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.6 2.8 1.9.8L18.9 4l2.8 2.8-1.5 2.4.8 1.900L24 11.800v.4l-3 .9-.8 1.9 1.5 2.4-2.8 2.8-2.4-1.5-1.9.8L14 22h-4l-.6-2.5-1.9-.8-2.4 1.5-2.8-2.8 1.5-2.4-.8-1.900L0 12.200v-.4l3-.7.8-1.9-1.5-2.400L5.1 4l2.4 1.6 1.9-.8zM12 8.200a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.600z"/></svg></button>
     <div class="brand">
       <img class="logo" src="logo.webp" alt="">
-      <h1>Hamamcan Tower</h1>
+      <h1>Kule Yarışı</h1>
     </div>
     <div class="start">
       <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
@@ -57,7 +58,12 @@
     <section id="field">
       <dl id="my-stats" class="stats"></dl>
       <div id="scene"></div>
-      <div id="last"></div>
+      <div id="table" aria-label="Deste ve son kart">
+        <div id="deck" class="pile" aria-label="Kart destesi">
+          <div class="card back" aria-hidden="true"></div>
+        </div>
+        <div id="last" class="pile" aria-label="Son oynanan kart"></div>
+      </div>
       <dl id="foe-stats" class="stats"></dl>
     </section>
     <section id="result" class="result-bar" hidden aria-live="polite">

@@ -1,4 +1,5 @@
 /* Renkler, köşe yuvarlaklığı ve yazı tipi themes.js içindeki temadan gelir (applyTheme) */
+:root { color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { height: 100%; background: var(--grass); }
@@ -105,35 +106,74 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 #foe-stats { grid-area: 1 / 3; z-index: 1; }
 #scene { grid-area: 1 / 2; }
 .stats { margin: 0; align-self: start; border-radius: calc(var(--radius) * .7); overflow: hidden; color: #fff; font-size: clamp(11px, 2.3vh, 16px); }
-.stats div { display: flex; justify-content: space-between; gap: 8px; padding: .16em .2em .16em .5em; position: relative; }
+.stats div { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: .18em .26em .18em .34em; position: relative; }
 .stats .weapons, .stats .crystals { margin-top: 3px; }
 .stats dt { display: flex; align-items: center; white-space: nowrap; }
-.stats dt span { margin-left: 4px; }
-.stats dd { margin: 0; padding-right: .5em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 0; padding-right: .35em; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stats .builders, .stats .bricks { background: var(--bricks); }
 .stats .soldiers, .stats .weapons { background: var(--weapons); }
 .stats .mages, .stats .crystals { background: var(--crystals); }
-/* Kaynağın altında onu üreten: açık renkli satırda "2 tuğla"; ucu üstteki kaynağı gösterir */
+/* Kaynağın altında onu üreten: açık renkli satırda üretici simgesi + sayı; ucu üstteki kaynağı gösterir */
 .stats .builders { --c: var(--bricks); } .stats .soldiers { --c: var(--weapons); } .stats .mages { --c: var(--crystals); }
 .stats .producer { background: color-mix(in srgb, var(--c) 24%, var(--surface)); color: var(--ink); align-items: center; }
-.stats .producer dd { background: var(--surface); color: var(--ink); border-radius: 99px; padding: 0 .3em 0 .5em; line-height: 1.35; display: flex; align-items: center; gap: 2px; }
-.stats .producer dd img { width: 1.15em; height: 1.15em; object-fit: contain; }
-.stats .producer dt img { width: 1.6em; height: 1.6em; margin: -.15em -.15em -.15em -.15em; }
-.stats .producer dd { position: relative; }
-.stats .producer dd::after { content: ''; position: absolute; left: .8em; bottom: 94%; translate: -50% 0; border: .3em solid transparent; border-bottom-color: var(--surface); border-top: 0; z-index: 1; }
-.stats div:not(.producer) dd { padding-right: calc(1.45em + 2px); } /* rakamlar alt alta gelsin */
-.stats .up { animation: up 1.2s; }
-.stats .down { animation: down 1.2s; }
-@keyframes up { 0%, 50% { background: #f2c230; color: #222; } }
-@keyframes down { 0%, 50% { background: #fff; color: #b00020; } }
+.stats .producer dd { background: var(--surface); color: var(--ink); border-radius: 99px; padding: 0 .35em; line-height: 1.35; display: flex; align-items: center; gap: 2px; position: relative; }
+.stats .producer dd img { width: 1.1em; height: 1.1em; object-fit: contain; }
+.stats .producer dt img { width: 1.55em; height: 1.55em; margin: -.12em 0; }
+.stats .producer dd::after { content: ''; position: absolute; left: 50%; bottom: 94%; translate: -50% 0; border: .28em solid transparent; border-bottom-color: var(--surface); border-top: 0; z-index: 1; }
+.stats .up { animation: up .85s; }
+.stats .down { animation: down .85s; }
+@keyframes up { 0%, 40% { background: color-mix(in srgb, #f2c230 65%, var(--surface)); color: #222; } }
+@keyframes down { 0%, 40% { background: color-mix(in srgb, #fff 75%, var(--surface)); color: #b00020; } }
 
 #scene, #scene > * { width: 100%; height: 100%; min-height: 0; display: block; }
 #scene { position: relative; z-index: -1; }
 #scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rise { transition: transform .8s ease-out; }
-#last { z-index: 2; position: absolute; left: 50%; top: 0; translate: -50% 0; text-align: center; font-size: .8rem; font-weight: 700; }
-#last .card { width: 102px; height: 124px; margin: auto; }
-#last .card.discarded { filter: grayscale(1); opacity: .7; }
+
+/* Ortadaki iki deste: solda kapalı kart destesi, sağda en son oynanan kart + hafif birikme derinliği */
+#table {
+  --pile-w: 94px; --pile-h: 116px;
+  z-index: 2; position: absolute; left: 50%; top: 2px; translate: -50% 0;
+  display: flex; align-items: flex-start; gap: 14px; pointer-events: none;
+}
+.pile { position: relative; width: var(--pile-w); min-height: var(--pile-h); text-align: center; font-size: .78rem; font-weight: 700; }
+#table .card { width: var(--pile-w); height: var(--pile-h); margin: 0; }
+#deck .card.back {
+  --c: var(--mine);
+  border: 3px solid var(--paper);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--hi) 85%, #fff) 0 14%, transparent 15%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, #fff 14%, transparent) 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, #000 10%, transparent) 0 4px, transparent 4px 10px),
+    linear-gradient(155deg, color-mix(in srgb, var(--mine) 86%, #fff), color-mix(in srgb, var(--mine) 80%, #000));
+  box-shadow:
+    0 2px 0 var(--paper), 0 3px 0 color-mix(in srgb, var(--ink) 26%, transparent),
+    0 5px 0 var(--paper), 0 6px 0 color-mix(in srgb, var(--ink) 22%, transparent),
+    0 8px 0 var(--paper), 0 9px 14px #0003;
+}
+#deck .card.back::before {
+  content: ''; position: absolute; inset: 7px; border-radius: calc(var(--radius) * .55);
+  border: 1.5px solid color-mix(in srgb, var(--paper) 65%, transparent);
+}
+#last:empty::before {
+  content: ''; display: block; width: var(--pile-w); height: var(--pile-h);
+  border-radius: var(--radius); border: 2px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  background: color-mix(in srgb, var(--paper) 24%, transparent);
+}
+/* Oynanan kartların altında çaktırmadan biriken kart katmanları */
+#last[data-depth]::before, #last[data-depth]::after {
+  content: ''; position: absolute; left: 0; top: 0; width: var(--pile-w); height: var(--pile-h);
+  border-radius: var(--radius); background: var(--paper);
+  border: 2px solid color-mix(in srgb, var(--edge) 85%, var(--ink));
+  box-shadow: 0 2px 6px #0002; z-index: -1; opacity: 0; transition: opacity .35s, transform .35s;
+}
+#last[data-depth="1"]::before { opacity: .88; transform: translate(-2px, 3px) rotate(-1.4deg); }
+#last[data-depth="2"]::before { opacity: .92; transform: translate(-2.5px, 3px) rotate(-1.6deg); }
+#last[data-depth="2"]::after { opacity: .78; transform: translate(2.5px, 5px) rotate(1.3deg); z-index: -2; }
+#last[data-depth="3"]::before { opacity: .95; transform: translate(-3px, 3.5px) rotate(-1.8deg); }
+#last[data-depth="3"]::after { opacity: .86; transform: translate(3px, 6px) rotate(1.5deg); z-index: -2; box-shadow: 0 3px 0 color-mix(in srgb, var(--paper) 92%, var(--edge)), 0 6px 12px #0003; }
+#last .card { position: relative; z-index: 1; box-shadow: 0 3px 10px #0002; }
+#last .card.discarded { filter: grayscale(1); opacity: .74; }
 #last .who { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 99px; color: #fff; background: var(--theirs); }
 #last .mine .who { background: var(--mine); }
 
@@ -158,13 +198,16 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 .card .art img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
 .card .art, .card .cost { pointer-events: none; }
 .cost img { width: 1.35em; height: 1.35em; object-fit: contain; flex: none; }
-.stats dt img { width: 1.3em; height: 1.3em; flex: none; }
+.stats dt img { width: 1.35em; height: 1.35em; flex: none; }
 .card .text { flex: none; --max: .7rem; --room: calc(100cqw + 4px); margin: 0 -2px; line-height: 1.2; letter-spacing: -.01em; }
 .card .text.lines { --room: calc(100cqw - 2px); align-self: stretch; text-align: left; margin: 0 1px; }
 /* Başlıksız kart: resim ve etki yazısı büyür */
 .no-titles .card .title { display: none; }
 .no-titles .card .text { --max: .78rem; font-weight: 700; }
 #last .art { font-size: 24px; }
+/* Desteden yeni çekilen tek kartın sakin vurgu ışığı */
+#hand .card.fresh-draw { animation: fresh-draw .9s ease-out; }
+@keyframes fresh-draw { 0%, 35% { box-shadow: 0 0 0 3px var(--hi), 0 6px 16px #0003; } }
 /* Kaynağı yetmeyen kart: renkleri neredeyse silinmiş, açık gri */
 #hand .card.poor { background: color-mix(in srgb, var(--c) 5%, var(--poor)); border-color: color-mix(in srgb, var(--c) 20%, color-mix(in srgb, var(--poor), var(--ink) 22%)); color: color-mix(in srgb, var(--ink) 58%, var(--poor)); }
 #hand .card.poor .cost { color: inherit; }
@@ -200,8 +243,8 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 #menu[open] { display: grid; gap: 12px; width: min(350px, 92vw); }
 .menu-row { display: grid; grid-template-columns: 4.7em 1fr; gap: 14px; align-items: center; text-align: left; font-weight: 600; }
 .menu-row.check { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
-/* Tema seçici: 9 tema, Hamamcan+ ilk satırda 2 sütun kaplayarak tam 2 dengeli satır oluşturur */
-.themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+/* Tema seçici: 8 tema, tam 2 dengeli satırda (4x2) görünür */
+.themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .themes button {
   --max: .74rem; --room: calc(100cqw - 8px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -209,10 +252,6 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   border-bottom: 3px solid var(--tile-accent, var(--mine));
   border-radius: 12px;
-}
-.themes button[data-theme-id="hamamcan3d"] {
-  grid-column: span 2; flex-direction: row; gap: 8px; padding: 6px 10px;
-  --max: .86rem; --room: calc(100cqw - 54px);
 }
 .themes img { display: block; width: min(36px, 100%); height: 34px; object-fit: contain; margin: 0; flex: none; }
 .themes button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--hi); background: var(--surface); }
@@ -234,20 +273,15 @@ input[type=range] { padding: 0; border: 0; background: none; min-width: 0; heigh
 dialog { border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); border-radius: 18px; padding: 22px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 14px 36px #0005; }
 dialog::backdrop { background: #0008; }
 dialog h2 { margin: 0; font-size: 1.7rem; }
-/* Kartın etkisi: +5, −4 */
 #floats { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
-#floats b { position: absolute; transform: translate(-50%, -50%); font-size: 1.05rem; line-height: 1; color: #fff; padding: 3px 7px; border-radius: 99px; border: 2px solid #fff; box-shadow: 0 2px 6px #0005; }
-#floats b.big { font-size: 1.7rem; padding: 5px 12px; }
-#floats .income { position: absolute; width: 18px; height: 18px; object-fit: contain; background: #fff; border-radius: 5px; padding: 1px; box-shadow: 0 2px 5px #0005; }
-#floats .plus { background: #1f8f3f; }
-#floats .minus { background: #c4202b; }
 
 #toast { pointer-events: none; position: fixed; left: 50%; bottom: 14px; translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 6; max-width: 90vw; box-shadow: 0 4px 16px #0005; }
 
 @media (max-width: 640px) and (orientation: portrait) {
   #hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .card { height: clamp(112px, 17vh, 150px); }
-  .stats { font-size: 11px; }
+  .stats { font-size: 12px; }
+  #table { --pile-w: 76px; --pile-h: 96px; gap: 10px; }
   /* Dik ekranda savaş alanı tüm genişliği kullanır, değerler üstünde durur */
   #scene { grid-area: 1 / 1 / 2 / -1; }
 }
@@ -258,14 +292,13 @@ dialog h2 { margin: 0; font-size: 1.7rem; }
   .stats { font-size: 11px; }
   #game { gap: 3px; }
   #pause { padding: 4px 10px; }
-  #last .card { width: 84px; height: 104px; }
+  #table { --pile-w: 74px; --pile-h: 92px; gap: 10px; }
   .card .title, .card .text { --max: .66rem; }
   .no-titles .card .text { --max: .72rem; }
   #menu[open] { gap: 7px; padding: 12px 18px; width: min(640px, 92vw); }
   #menu h2 { font-size: 1.2rem; }
   #menu > button, #menu .segments button { padding: 7px; }
   .themes button { padding: 4px 2px; }
-  .themes button[data-theme-id="hamamcan3d"] { padding: 4px 8px; }
   .themes img { width: 26px; height: 22px; }
   #lobby { width: min(720px, 100%); grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 12px 18px; }
   #lobby h1 { font-size: 1.45rem; }
@@ -308,10 +341,6 @@ dialog h2 { margin: 0; font-size: 1.7rem; }
 /* Kaynak simgesi kendi renginin üstünde kaybolmasın */
 .stats div:not(.producer) dt img { background: #ffffffe6; border-radius: 5px; padding: 1px; }
 
-/* Diğer temaların Hamamcan versiyonlarında simgelere temanın çizim dokusunu yansıtır */
-body[data-hamamcan="true"][data-theme="piksel"] .card .art img,
-body[data-hamamcan="true"][data-theme="piksel"] .stats dt img { image-rendering: pixelated; filter: contrast(1.12) saturate(1.15); }
-body[data-hamamcan="true"][data-theme="vitray"] .card .art img { filter: saturate(1.28) contrast(1.12); }
-body[data-hamamcan="true"][data-theme="kagit"] .card .art img { filter: saturate(.88) drop-shadow(2px 3px 0 #0003); }
-body[data-hamamcan="true"][data-theme="altin"] .card .art img { filter: sepia(.24) saturate(1.22) contrast(1.06) drop-shadow(0 2px 3px #0006); }
-body[data-hamamcan="true"][data-theme="pastel"] .card .art img { filter: saturate(1.1) brightness(1.05); }
+/* Piksel temasında keskin kenar korunsun */
+body[data-theme="piksel"] .card .art img,
+body[data-theme="piksel"] .stats dt img { image-rendering: pixelated; }

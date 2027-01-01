@@ -602,7 +602,7 @@ function buildLand(scene) {
   }
   for (const [x, z, r] of [[-70, 130, 7], [60, 122, 5], [150, -60, 10], [-30, -80, 9]]) scene.add(m('rock', '#9aa19b', [x, r * 0.4, z], r));
   const clouds = [[-300, 330, -500, 1.5], [120, 390, -600, 2], [420, 300, -480, 1.3]].map(([x, y, z, s]) => {
-    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', { altin: '#e8b070', vitray: '#ffe3c2' }[theme.id] ?? '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
+    const c = group(...[[-30, 0, 20], [0, 8, 28], [32, 0, 21]].map(([cx, cy, r]) => m('ball', theme.id === 'vitray' ? '#ffe3c2' : '#ffffff', [cx, cy], [r, r * 0.7, r], { glow: true })));
     c.position.set(x, y, z);
     c.scale.setScalar(s);
     scene.add(c);

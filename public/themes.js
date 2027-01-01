@@ -90,12 +90,6 @@ export const THEMES = {
     land: { sky: ['#b9d3cf', '#f4e8d2'], hill: '#b8c79a', grass: '#8da871', tree: '#5e7f5a', tree2: '#7c9a6b', trunk: '#8a6242', path: '#dec394' },
     css: { ink: '#3c3530', paper: '#fbf1de', bricks: '#b5553c', weapons: '#5b7d50', crystals: '#6c5b8f', stone: '#6d675d', mine: '#3f718f', theirs: '#b0433a', segment: '#ead9ba', radius: '8px' },
   },
-  altin: {
-    name: 'Altın', kind: 'knight', style: { line: 1.4, ink: '#2a1708', shade: 0.12, overlay: 'sheen' }, solid: { geo: 'smooth', shine: 120 },
-    me: { main: '#2c5fc4', wall: '#cfd6e0', dark: '#97a2b3' }, foe: { main: '#c42b2b', wall: '#e6b44a', dark: '#b07a24' },
-    land: { sky: ['#2c1c3f', '#c98a4b'], hill: '#5b4a4e', grass: '#5f6b34', tree: '#33502f', tree2: '#46663a', trunk: '#5b3a1e', path: '#c79a4a' },
-    css: { ink: '#fbe9c0', paper: '#3a2430', surface: '#51343f', bricks: '#94361f', weapons: '#2f6b3c', crystals: '#3a4fa8', stone: '#5e4a45', mine: '#2a55ac', theirs: '#a82626', name1: '#a9c8ff', name2: '#ffb3a6', poor: '#4a4248', segment: '#26161f', edge: '#a9803a', hi: '#ffcf4a', radius: '10px', font: 'Georgia, "Noto Serif", serif' },
-  },
   pastel: {
     name: 'Pastel boya', kind: 'knight', style: { line: 1.9, ink: '#3b3450', shade: 0, overlay: 'scribble', smile: true }, solid: { geo: 'smooth' },
     me: { main: '#4a90e2', wall: '#c9d6ea', dark: '#a7b8d6' }, foe: { main: '#ef5350', wall: '#ffd9a0', dark: '#f0b56a' },
@@ -110,7 +104,7 @@ const DEFAULTS = {
   poor: '#dedcd7', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
 
-// Seçili temayı döndürür; hamamcanMode açıksa herhangi bir temayı kendi renk/çizim dilini koruyarak Hamamcan dünyasına çevirir
+// Seçili temayı döndürür; hamamcanMode açıksa o temanın kendi çizim dilindeki Hamamcan sürümünü kullanır
 export function resolveTheme(id, hamamcanMode = false) {
   const safeId = id in THEMES ? id : 'hamamcan3d';
   const base = THEMES[safeId];
@@ -124,7 +118,7 @@ export function resolveTheme(id, hamamcanMode = false) {
     id: safeId,
     ...base,
     kind: 'roach',
-    iconTheme: 'hamamcan3d',
+    iconTheme: `hamamcan-${safeId}`,
     anims: HAMAMCAN_ANIMS,
     sounds: HAMAMCAN_SOUNDS,
     words: HAMAMCAN_WORDS,
