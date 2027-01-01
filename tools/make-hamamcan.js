@@ -24,10 +24,10 @@ const at = (x, y, s, body, rot = 0) => `<g transform="translate(${x} ${y})${rot 
 
 // ---- Hamamcan ----
 // Kafa: merkez (0,0). Tepesi dar, çenesi geniş; gözler iki yana fırlar, kanatlar baştan sarkar
-function head({ hamamsu = false, look = [0, 0], brow = 0, mouth = 'grin', hat = '', antenna = true, wings = true, fine = true } = {}) {
+function head({ look = [0, 0], brow = 0, mouth = 'grin', hat = '', antenna = true, wings = true, fine = true } = {}) {
   const side = (d, draw) => draw(d) + `<g transform="scale(-1 1)">${draw(d)}</g>`;
   const eye = (x) => p(cd(x, -7, 8.4), '#fffdf6', 1.8) + f(cd(x + look[0], -6.6 + look[1], 3), '#8c8040') + f(cd(x + look[0], -6.6 + look[1], 1.5), '#1a120c') + f(cd(x + look[0] - 1, -7.8 + look[1], 0.8), '#ffffff')
-    + (hamamsu ? p(`M${x - 8.4}-8.4a8.4 8.4 0 0 1 16.8 0q-8.4-5-16.8 0z`, '#e882b8', 1.3) + l(`M${x - 8}-9.5l-3-3M${x + 8}-9.5l3-3M${x - 4}-13.5l-1.5-3.5M${x + 4}-13.5l1.5-3.5`, INK, 1.6) : p(`M${x - 8.2}-9a8.4 8.4 0 0 1 16.4 0q-8.2-9.4-16.4 0z`, '#b87850', 1.3)) // göz kapağı
+    + p(`M${x - 8.2}-9a8.4 8.4 0 0 1 16.4 0q-8.2-9.4-16.4 0z`, '#b87850', 1.3) // göz kapağı
     + l(`M${x - 6.4} 2.6q6.4 4 12.8 0`, '#8a4f33', 1.4); // göz torbası
   const teeth = 'M-9.4 8.6l5 1.3-.4 4.4-4.2-1zM4.4 9.9l5-1.3-.4 4.7-4.2 1z';
   const mouths = {
@@ -35,13 +35,12 @@ function head({ hamamsu = false, look = [0, 0], brow = 0, mouth = 'grin', hat = 
     shout: p('M-10 5.4Q0 10 10 5.4 13 19 0 19.4-13 19-10 5.4z', '#4a1512', 1.7) + f('M-7 6.8l4.4 1.1v4l-4-.8zM2.6 7.9L7 6.8l-.4 4.3-4 .8z', '#fdf3d6') + f('M-4 19q4-4 8 0z', '#d9536a'),
     angry: p('M-11 13Q0 5 11 13 0 17-11 13z', '#4a1512', 1.7) + f('M-6 10.4l3.6-1.2v3.6l-3.4.4zM2.4 9.2L6 10.4l-.2 2.8-3.4-.4z', '#fdf3d6'),
   };
-  if (hamamsu) mouths.grin = p('M-10 9q5-4 10-1 5-3 10 1-3 8-10 8T-10 9z', '#e04f80', 1.6) + f('M-6 10.4q6 2 12 0-2 3.5-6 3.5t-6-3.5z', '#fffdf6');
   const stubble = 'M-9 17.4h1v1.6h-1zM-6 19h1v1.6h-1zM-3 20h1v1.6h-1zM0 20.4h1V22H0zM3 20h1v1.6H3zM6 19h1v1.6H6zM9 17.2h1v1.6H9zM-12 14.6h1V16h-1zM11.6 14.4h1v1.4h-1z';
   return (wings ? side('M-9-13C-20-9-25 8-23 21q4 5 10-1L-7-2z', (d) => p(d, WING) + l('M-13-6q-6 11-6 25', '#8f3a12', 1.2)) : '')
     + (antenna ? ll('M-4-17q-2-12-15-15M4-17q2-12 15-15', '#9a3d1d', 1.2) : '')
     + p('M-10-15C-8-20.5 8-20.5 10-15 14-6 19 2 17.6 10 15.6 18.6 8 22 0 22S-15.6 18.6-17.6 10C-19 2-14-6-10-15z', SKIN)
-    + (hamamsu ? f(cd(-13, 6, 3) + cd(13, 6, 3), '#ff92b6', 0.7) : f('M-16.6 11Q-14 20.6 0 21.4 14 20.6 16.6 11 12 19 0 19.2-12 19-16.6 11z', '#4a2c1c', 0.32)) // allık ya da kirli sakal
-    + (fine && !hamamsu ? f(stubble, '#3b2114', 0.75) + f('M-3-1h1.3v1.3H-3zM2 1h1.2v1.2H2zM-.6 3.4h1.2v1.2H-.6zM4.6 4h1.1v1.1H4.6zM-6 4.4h1.1v1.1H-6zM-1-5h1v1.4h-1zM.8-8.4h1V-7h-1zM-9.8 4.6h1v1h-1zM9 5h1v1H9z', '#7a432a', 0.8) + l('M-2-13q2 2 4 0M-1.6-10.6q1.6 1.4 3.2 0', '#8a4f33', 1.1) : '')
+    + f('M-16.6 11Q-14 20.6 0 21.4 14 20.6 16.6 11 12 19 0 19.2-12 19-16.6 11z', '#4a2c1c', 0.32) // kirli sakal
+    + (fine ? f(stubble, '#3b2114', 0.75) + f('M-3-1h1.3v1.3H-3zM2 1h1.2v1.2H2zM-.6 3.4h1.2v1.2H-.6zM4.6 4h1.1v1.1H4.6zM-6 4.4h1.1v1.1H-6zM-1-5h1v1.4h-1zM.8-8.4h1V-7h-1zM-9.8 4.6h1v1h-1zM9 5h1v1H9z', '#7a432a', 0.8) + l('M-2-13q2 2 4 0M-1.6-10.6q1.6 1.4 3.2 0', '#8a4f33', 1.1) : '')
     + eye(-9.6) + eye(9.6)
     + (brow ? l(`M-17 ${-15 - brow}L-5 ${-13.4 + brow}M17 ${-15 - brow}L5 ${-13.4 + brow}`, INK, 2.8) : '')
     + mouths[mouth] + hat;
@@ -54,7 +53,6 @@ const HAT = {
   baret: p('M-13.5-14q0-14 13.5-14t13.5 14q-13 5-27 0z', '#ffc928') + p('M-3-28.5h6v11h-6z', '#ffdb5c', 1.5) + p('M-16-14.5q16 6 32 0v3.4q-16 6-32 0z', '#ffc928', 1.7),
   ayna: p('M-13-17.5q13-4 26 0v3.5q-13-4-26 0z', '#ffffff', 1.6) + p(cd(0, -21, 5.5), '#dfe8ef', 1.7) + f(cd(-1.5, -22.5, 1.7), '#ffffff'),
   kask: p('M-14-12q-2-17 14-17t14 17q-14 5-28 0z', '#e2473a') + p('M-12-13q12-6 24 0v4q-12-5-24 0z', '#9fd4ee', 1.5),
-  fiyonk: p('M-2-19l-11-7q-4 7 0 13l11-4zM2-19l11-7q4 7 0 13l-11-4z', '#ff85b3', 1.7) + p(cd(0, -18.5, 3.6), '#ff5f9a', 1.6),
 };
 // Göğüs: ince kollar, sırtta kanat; kıyafete göre
 const torso = 'M-11 17q11 5 22 0 6 12 4 31h-30q-2-19 4-31z';
@@ -66,16 +64,13 @@ const WEAR = {
   duktur: () => p(torso, '#9fd0e8') + p('M-11 17l-3 9q-2 8-1 22h12L-3 21zM11 17l3 9q2 8 1 22H3L3 21z', '#ffffff') + l('M-7 19q-2 12 5 12M7 19q2 10-2 14', '#3c4652', 2) + p(cd(5, 35, 2.8), '#c9ced6', 1.3) + f('M-11 33h5v1.6h-5z', '#e2473a'),
   // Deli gömleği: kollar önde bağlı
   gomlek: () => p('M-13 17q13 6 26 0 7 12 4 31h-34q-2-19 4-31z', '#f2ead6') + l('M-15 26h30M-16 44h32', '#b99b6b', 2.4) + p('M-16 29q16 13 31 7l1 7q-20 6-33-7zM16 29q-14 13-31 8l-1 6q20 6 33-7z', '#fbf6e8', 1.7) + p('M-3 24h6v5h-6z', '#c9ced6', 1.3),
-  hamamsu: () => p(torso, '#ff9ec4') + p('M-4 19h8v28h-8z', '#fff5f8', 1.4) + p('M-15 37q15 4 30 0l2 12h-34z', '#f472a8', 1.6) + l('M-7 25h-4M7 25h4M-7 31h-4M7 31h4', '#fff', 1.4),
 };
 const bust = (color = RED, wear = 'atlet') => p('M-12 18Q-24 26-22 48H22Q24 26 12 18z', WING)
   + (wear === 'gomlek' ? '' : ll('M-12 24l-9 6 3 8M12 24l9 6-3 8', LIMB, 1.8)) + WEAR[wear](color);
 const arm = (d) => ll(d, LIMB, 2.8);
 
 // ---- Eşyalar (merkez 0,0) ----
-const ammo = (c = '#637538') => p('M-16-10h32v22h-32z', c) + p('M-18-13h36v6h-36z', '#4a5929') + f('M-14 0h28v4h-28z', '#ffd23f') + p('M-5-4h10v10h-10z', '#ffd23f', 1.5) + l('M-5-13q0-5 5-5t5 5', INK, 2.2);
 const slingshot = () => ll('M0 14V2M0 2l-9-13M0 2l9-13', WOOD, 3.2) + l('M-9-11l9 13 9-13', '#e8b46a', 1.8) + p(cd(0, 2, 4.2), '#8a94a0', 1.6);
-const heart = (x, y, s = 1, c = '#ff6fa3') => at(x, y, s, p('M0 7C-10 0-12-9-6-10c3-.6 5 1 6 3 1-2 3-3.6 6-3 6 1 4 10-6 17z', c, 1.8));
 // Delikli tuğla: önü altı gözlü, üstü ve yanı görünür
 const brick = (c = BRICK) => p('M-14-4l6-6h21l-5 6z', c) + f('M-14-4l6-6h21l-5 6z', '#ffffff', 0.35) + p('M8-4l5-6v12l-5 7z', c) + f('M8-4l5-6v12l-5 7z', '#3a1206', 0.28) + p('M-14-4H8V9h-22z', c)
   + f([-12, -5, 2].flatMap((x) => [-2, 3.8].map((y) => `M${x} ${y}h4.4v3.4h-4.4z`)).join(''), '#5d2110');
@@ -92,8 +87,6 @@ const tower = (x, top, w, n, h, roof = BLUE) => Array.from({ length: n }, (_, i)
 // İksir şişesi
 const potion = (c = '#c45be8') => p('M-4.5-16h9v10l10 15q4 9-6 10h-17q-10-1-6-10l10-15z', '#eefbff') + f('M-7.6-.2h15.2l6 9.4q2.6 6.4-5 7.3h-17.2q-7.6-.9-5-7.3z', c) + f(cd(-4, 9, 2.4) + cd(4, 5, 1.7) + cd(3, 12.5, 1.5), '#ffffff', 0.75) + l('M-5.5 3l-4 6.5', '#ffffff', 1.8)
   + p('M-6-18.5h12v4H-6z', '#eefbff', 1.6) + p('M-4-23.5h8v5.5h-8z', WOOD, 1.6);
-const paper = (body) => p('M11 5h32l10 10v44H11z', PAPER) + p('M43 5v10h10z', '#dfe5ea') + l('M17 14h17M17 20h24', '#9fb3c4', 2) + body;
-const cross = (x, y, k = 1) => p(cd(x, y, 11 * k), RED) + l(`M${x - 5 * k} ${y - 5 * k}l${10 * k} ${10 * k}M${x + 5 * k} ${y - 5 * k}l${-10 * k} ${10 * k}`, '#ffffff', 3.4 * k);
 const sign = (x, y, k = 1, c = BLUE) => p(`M${x - 7 * k} ${y - 7 * k}h${14 * k}v${14 * k}h${-14 * k}z`, c, 1.7) + l(`M${x - 3 * k} ${y - 4 * k}v${8 * k}M${x + 3 * k} ${y - 4 * k}v${8 * k}M${x - 3 * k} ${y}h${6 * k}`, '#ffffff', 2 * k);
 const windows = (x, y, cols, rows, dx = 9, dy = 10) => Array.from({ length: cols * rows }, (_, i) => p(`M${x + (i % cols) * dx} ${y + Math.floor(i / cols) * dy}h5v6h-5z`, i % 3 === 1 ? '#8fc4de' : '#ffd95a', 1.4)).join('');
 const wall = (x, y, cols, rows, w, h) => p(`M${x} ${y}h${cols * w}v${rows * h}h${-cols * w}z`, BRICK) + l(Array.from({ length: rows }, (_, j) => `M${x} ${y + j * h}h${cols * w}` + Array.from({ length: cols }, (_, i) => `M${x + i * w + (j % 2 ? w / 2 : w)} ${y + j * h}v${h}`).slice(0, j % 2 ? cols : cols - 1).join('')).join(''), INK, 1.5);
@@ -101,26 +94,30 @@ const wire = (x, y, n) => l(`M${x} ${y}` + Array.from({ length: n }, () => 'q3.5
 const star = (x, y, r, c = '#ffd23f') => p(`M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3} ${-r * 0.7} ${r * 0.3} ${-r * 0.3} ${r * 0.7} ${-r * 0.3} ${-r * 0.7} ${-r * 0.7} ${-r * 0.3} ${r * 0.7} ${-r * 0.3}z`, c, 1.4);
 const ekmek = p('M-9-4q-3-7 5-8h8q8 1 5 8v10H-9z', '#e8b46a') + f('M-6-3q-1-4 3-5h6q4 1 3 5v6H-6z', '#f8e0b0');
 const supurge = (len) => ll(`M0 ${len}V-6`, WOOD, 3) + p('M-5-10h10l5 14q-10 4-20 0z', '#ffd23f') + l('M-4-3l-2 7M0-3v8M4-3l2 7', '#b9793f', 1.4) + p('M-6-11h12v4H-6z', RED);
-const redo = (x, y, r) => ll(`M${x - r} ${y - 3}a${r} ${r} 0 0 1 ${r * 1.75} ${-r * 0.45}M${x + r} ${y + 3}a${r} ${r} 0 0 1 ${-r * 1.75} ${r * 0.45}`, '#6cc04a', 3.4) + p(`M${x + r * 0.5} ${y - r * 0.95}l9 6 1-10z`, '#6cc04a', 1.6) + p(`M${x - r * 0.5} ${y + r * 0.95}l-9-6-1 10z`, '#6cc04a', 1.6);
 
 const hero = (opts, towel, s = 1, x = 32, y = 26) => at(x, y + 3, s * 0.86, bust(towel, opts.wear) + head(opts));
 
 // Hırsızın beresi ve göz maskesi
 const MASKE = p('M-13-14q-1-14 13-14t13 14z', '#2c2440') + p('M-15-16q15-5 30 0v4q-15-5-30 0z', RED, 1.6) + p(cd(0, -28.5, 2.8), RED, 1.4) + `<path fill-rule="evenodd" d="M-19.5-11q19.5-5 39 0l1 8q-9 7-16 2.5-4.5-3-9 0-7 4.5-16-2.5z${cd(-9.6, -7, 6.6)}${cd(9.6, -7, 6.6)}" fill="#1d1b26"/>`;
+// Tabanca, balyoz, alev
+const gun = () => p('M-17-10h34v9h-3l-4 4h-20l-7-4z', '#5d6875') + p('M-16 0h12l-4 17h-12z', '#8a5228') + l('M-3 4q1 7 7 6 4-1 3-6', INK, 2) + l('M-13-8v5M-9.5-8v5M-6-8v5', '#39414b', 1.6) + p('M17-8h3v5h-3z', '#39414b', 1.4);
+const balyoz = () => ll('M0 20V-10', WOOD, 3.4) + p('M-12-20h24v11h-24z', '#7d8894') + p('M-14-21.5h4v14h-4zM10-21.5h4v14h-4z', '#aab4bf', 1.5);
+const alev = (x, y, k) => at(x, y, k, p('M0 0c-9 0-11-9-5-16 1 4 3 4 3 0 0-6 3-9 6-13 0 8 9 11 8 19-1 6-6 10-12 10z', '#ff6a1f', 1.6) + f('M0-2c-4 0-5-5-2-8 2-2 2-4 2-6 3 4 6 6 5 10-1 3-3 4-5 4z', '#ffe36a'));
+const kir = (body) => `<g transform="rotate(-14 20 46)">${at(20, 45, 0.9, body)}</g>` + l('M33 36l-4 7 5 4-3 8', '#ffffff', 4) + l('M33 36l-4 7 5 4-3 8', INK, 1.6) + l('M40 40l6-3M42 48l7 1M10 30l-4-4M20 27V21', INK, 2) + at(44, 22, 0.86, balyoz(), 52);
 const ICONS = {
   // Kaynaklar
   'stat-builders': at(27, 40, 1.12, head({ hat: HAT.baret, antenna: false, wings: false })) + at(53, 44, 1, ll('M0 14V-4', WOOD, 3) + p('M-8-12h15v8H-8z', '#7d8894')),
   'stat-bricks': at(18, 50, 1.02, brick()) + at(47, 50, 1.02, brick('#d9704c')) + at(32, 26, 1.1, brick()),
   'stat-soldiers': at(32, 37, 1.2, head({ hat: HAT.kepi, antenna: false })),
-  'stat-weapons': at(32, 36, 1.35, ammo()),
+  'stat-weapons': at(32, 30, 1.5, gun(), -6),
   'stat-mages': at(32, 38, 1.15, head({ hat: HAT.ayna, antenna: false })),
   'stat-crystals': at(32, 36, 1.4, potion()),
   'stat-castle': l('M25 9V2', INK, 2) + p('M26 2l11 3-11 3z', RED, 1.3) + tower(14, 12, 36, 4, 12),
   'stat-fence': wire(4, 16, 8) + wall(4, 18, 4, 4, 14, 10),
   // Tuğla kartları
   'card-siper': wall(5, 36, 4, 3, 13.5, 7) + p('M3 31h58v6H3z', CONCRETE),
-  'card-temel': p('M12 28h32l-5 30H17z', '#7d8894') + p('M9 24h38v7H9z', '#96a1ad') + p('M12 24q6-11 16-7 8-6 15 7z', CONCRETE) + l('M12 28Q28-6 44 28', INK, 1.8) + at(48, 22, 1, ll('M4 12L12 26', WOOD, 3) + p('M-10-6l14 6 2 12q-12-4-16-18z', '#dfe6ee')),
-  'card-barikat': ll('M14 14l-6 44M14 14l6 44M50 14l-6 44M50 14l6 44', '#5b636d', 3) + [22, 37].map((y) => p(`M4 ${y}h56v10H4z`, '#ffffff') + f([6, 22, 38, 54].map((x) => `M${x} ${y + 1}h${x > 50 ? 5 : 8}l-3 8h-${x > 50 ? 4 : 8}z`).join(''), RED)).join('') + p(cd(14, 13, 4.5) + cd(50, 13, 4.5), '#ffb52e'),
+  'card-temel': at(18, 51, 1.05, brick()) + at(46, 51, 1.05, brick('#d9704c')) + p('M5 36q27-5 54 0v5H5z', '#d8d3c8', 1.8) + p('M10 33l28-15 6 11z', '#c9d2db') + ll('M41 22l5-6', '#8b96a2', 2) + ll('M47 15l10-7', '#c0562e', 5),
+  'card-barikat': wall(6, 24, 4, 5, 13, 7) + p('M4 19h56v6H4z', CONCRETE),
   'card-devsirme': wall(3, 24, 3, 5, 11, 7) + p('M17 37h18v12H17z', '#4a2013', 1.5) + at(47, 27, 0.66, head({ look: [-3, 1] })) + ll('M50 41q-2 7-9 5', LIMB, 2.8) + at(31, 43, 0.72, brick('#e0784e')) + l('M40 33l4-3M39 54l5 2', INK, 1.8),
   'card-burc': tower(13, 32, 38, 2, 14) + `<g transform="rotate(-4 32 28)">${wall(13, 14, 3, 3, 11, 5)}${p('M20 18h7v8h-7zM34 18h7v11h-7z', '#3a2018', 1.5)}${p('M8 9l44-3v5L8 14z', '#cfd7df')}</g>` + l('M15 6V2M20 6V1M44 4V1M48 4V2', '#8f4a2a', 2),
   'card-cirak': hero({ hat: HAT.baret }, '#ffb02e', 1.05, 28, 28) + arm('M38 52q10-2 11-9') + at(52, 32, 0.9, ll('M0 12V2', WOOD, 3) + p('M-8-12q8-6 16 0L4 3h-8z', '#dfe6ee')),
@@ -135,20 +132,20 @@ const ICONS = {
   'card-boluk': `<g id="yan">${at(13, 35, 0.64, bust('#4b5631', 'asker') + head({ hat: HAT.kepi, antenna: false, fine: false }))}</g><use href="#yan" x="38"/>` + at(32, 34, 0.84, bust('#4b5631', 'asker') + head({ hat: HAT.kepi, brow: 1, mouth: 'shout', antenna: false, fine: false })),
   'card-acemi': hero({ hat: HAT.kepi, wear: 'asker', look: [-1, 1] }, '#4b5631', 1.05, 30, 27) + arm('M43 54q12-8 5-24'),
   'card-hucum': hero({ hat: HAT.kepi, wear: 'asker', mouth: 'shout', look: [2, 0] }, '#4b5631', 0.95, 22, 29) + p('M34 32l22-13v28L34 40z', '#ffd23f') + p('M34 31h-5v10h5z', RED) + l('M59 25l4-3M60 33h4M59 41l4 3', INK, 2.2),
-  'card-kundakci': hero({ wear: 'gomlek', mouth: 'shout', look: [0, -1] }, RED, 1.02, 32, 30),
+  'card-kundakci': alev(14, 46, 1.25) + alev(32, 42, 1.5) + alev(50, 46, 1.25) + at(15, 51, 0.8, brick()) + at(50, 48, 0.62, potion()) + at(32, 48, 0.72, gun()) + alev(24, 62, 0.5) + alev(42, 62, 0.5),
   'card-yagmaci': hero({ look: [3, 1], hat: MASKE }, '#2c2440', 0.95, 24, 26) + p('M38 30q-8 27 9 28t14-15q-3-10-13-13z', '#c79a5b') + ll('M40 30l10-2', '#8a5a2a', 2) + at(50, 45, 0.85, ekmek),
   'card-lagimci': p('M8 19Q32 2 56 19q-12-4-24-4T8 19z', RED) + f('M22 10q10-4 20 0l-2 6q-8-2-16 0z', '#ffd23f') + l('M14 18l11 22M26 15l3 24M50 18L39 40M38 15l-3 24', '#6b7280', 1.4) + p(cd(22, 44, 11), '#cfd8e3', 1.6) + l('M14 44h16M22 36v16', '#5a6672', 1.5) + at(36, 44, 0.62, head({ hat: HAT.kask, antenna: false, wings: false })),
   'card-dev': star(50, 14, 13, '#fff3b0') + star(50, 14, 8, '#ff8a1f') + hero({ hat: HAT.kepi, wear: 'asker', look: [2, -1] }, '#4b5631', 0.92, 23, 32) + at(43, 29, 0.95, p('M-22-5h34v10h-34z', '#5c6b34') + p('M12-7h5V7h-5z', '#4b5631') + l('M-14-5v10M4-5v10', INK, 1.4), -38) + arm('M33 54q9-3 9-17'),
   // İlaç kartları
   'card-tasbuyusu': at(22, 27, 0.68, brick()) + at(40, 27, 0.68, brick('#d9704c')) + at(31, 15, 0.68, brick()) + ll('M4 31l12 4', WOOD, 3) + p('M12 33h40l-8 15H21z', '#3f9a5a') + ll('M22 48l-3 10', '#5b636d', 2.4) + p(cd(46, 52, 7), '#2f343b') + f(cd(46, 52, 3), '#ffd23f'),
-  'card-demirbuyusu': at(32, 43, 1.12, ammo()) + at(32, 20, 0.84, ammo('#76884a')) + p('M8 57q-3-5 0-9 3 4 0 9zM55 57q-3-5 0-9 3 4 0 9z', '#ffd23f', 1.4),
+  'card-demirbuyusu': at(26, 22, 0.9, gun(), -28) + at(40, 24, 0.9, gun(), -8) + p('M7 34h50v24H7z', '#7d8a45') + l('M7 42h50M7 50h50', INK, 1.6) + p('M11 33h6v26h-6zM47 33h6v26h-6z', '#5f6b33', 1.6),
   'card-kristalbuyusu': ll('M46 4v52M38 58h16M46 8H26', '#8a94a0', 2.4) + p('M16 9h20q3 0 3 3v22q0 8-9 9v4h-8v-4q-9-1-9-9V12q0-3 3-3z', '#eaf7fb') + f('M14.4 22h23.200v12q0 6-8 7.400h-7q-8.200-1.400-8.200-7.400z', '#7fd3f0') + sign(26, 17, 0.5, RED) + l('M26 47q0 12-14 11', '#5fb6d6', 2.4),
-  'card-toz': paper(l('M17 27h26M17 33h18', '#9fb3c4', 2) + `<g transform="rotate(-14 32 44)">${p('M16 38h32v12H16z', '#ffd9d2', 2.4)}${l('M21 44h22', RED, 3)}</g>`) + at(49, 50, 0.8, p('M-13-7h11l-3 6 4 8h-12zM3-7H13V7H4l-3-7z', BRICK)),
-  'card-pas': at(30, 35, 1.18, ammo('#7b8560')) + cross(46, 46, 0.95),
-  'card-karanlik': at(29, 36, 1.3, potion('#a9a3b5')) + cross(47, 46),
+  'card-toz': kir(at(3, 0, 1.25, brick())),
+  'card-pas': kir(gun()),
+  'card-karanlik': kir(at(4, -2, 0.95, potion())),
   'card-kahin': hero({ hat: HAT.ayna, wear: 'duktur', look: [1, 0] }, RED, 1, 27, 27) + arm('M38 51q9 0 11-6') + at(52, 38, 0.9, p('M-9-13H9v26H-9z', '#b9793f') + p('M-6-9H6V9H-6z', PAPER, 1.4) + l('M-3-4h6M-3 0h6M-3 4h4', '#9fb3c4', 1.5)),
   'card-ejderha': l('M10 14h44M14 14v8M50 14v8', '#2c323b', 3.2) + p('M4 11h18v4H4zM42 11h18v4H42z', '#9aa4b0', 1.4) + p('M22 10h20v11H22z', '#3b424d', 1.7) + l('M22 21l-4 10M42 21l4 10', '#2c323b', 2.4) + at(32, 43, 0.68, head({ brow: 1, antenna: false, wings: false })),
-  'card-ankakusu': heart(11, 14, 0.72) + heart(54, 18, 0.72) + star(54, 46, 5, '#ffd23f') + hero({ hamamsu: true, hat: HAT.fiyonk, wear: 'hamamsu' }, '#ff85b3', 1, 31, 31),
+  'card-ankakusu': tower(8, 12, 30, 6, 8) + at(47, 44, 0.95, potion()) + [[44, 8, 5], [55, 16, 3.6], [3.5, 26, 2.8]].map(([x, y, r]) => star(x, y, r, '#d98cff')).join(''),
   'card-lanet': p('M20 26h24v31q0 3-3 3H23q-3 0-3-3z', '#7fbf4a') + p('M20 34h24v18H20z', PAPER, 1.8) + p('M22 18h20l2 8H20z', '#8a94a0') + p('M27 10h12v8H27z', RED) + p('M25 41q0-6 7-6t7 6q0 3-2 4v4H27v-4q-2-1-2-4z', '#ffffff', 1.6) + f(cd(29.4, 41, 1.7) + cd(34.6, 41, 1.7), INK) + l('M22 12l-8-3M22 14H11M22 16l-8 4', '#b78cff', 2.6),
 };
 

@@ -24,7 +24,8 @@ let sentMove = null; // cevabı beklenen hamle; çift dokunuşta ikinci kez yoll
 let retry = 0;
 let queued = null; // bağlantı kurulmadan istenen oda işlemi
 let lastRooms = []; // sunucudan gelen son bekleyen oda listesi
-const TOP_STATS = Object.entries(STATS).filter(([k]) => k !== 'castle' && k !== 'fence');
+// Önce harcanan kaynak, altında onu üreten
+const TOP_STATS = Object.entries(PRODUCTION).flatMap(([who, what]) => [what, who]).map((k) => [k, STATS[k]]);
 let shown = {}; // artış/azalış animasyonu için ekrandaki son değerler
 let lastMoves = null; // ekranda gösterilen son hamle
 let effect = null; // oynayan kart animasyonu; bitene kadar kimse yeni kart oynayamaz
@@ -116,6 +117,7 @@ function connect() {
       toast(msg.message);
     } else if (msg.t === 'error') {
       play('yetersiz');
+      sentMove = null; // reddedilen hamlenin yerine başkası oynanabilsin
       toast(msg.message);
     }
   };
@@ -227,12 +229,14 @@ function cardEl(key, tag = 'div') {
   const card = CARDS[key];
   const words = THEMES[settings.theme].words ?? {};
   const [res, amount] = card.cost;
+  const text = words.texts?.[key] ?? describe(card, words.stats);
   const el = document.createElement(tag);
   el.className = `card ${res}`;
-  for (const [cls, content] of [['title', words.cards?.[key] ?? card.name], ['art', iconEl('card', key)], ['text', describe(card, words.stats)]]) {
+  for (const [cls, content] of [['title', words.cards?.[key] ?? card.name], ['art', iconEl('card', key)], ['text', text]]) {
     const part = document.createElement('span');
     part.className = cls;
     part.append(content);
+    if (cls === 'text' && text.includes('\n')) part.classList.add('lines');
     if (cls !== 'art') fit(part, cls === 'title' ? 800 : 600);
     el.append(part);
   }
@@ -242,7 +246,7 @@ function cardEl(key, tag = 'div') {
   need.textContent = `−${amount}`; // oynayınca gidecek miktar; yetmiyorsa markPoor 5/8 yazar
   cost.append(iconEl('stat', res), need);
   el.prepend(cost);
-  if (tag === 'button') el.setAttribute('aria-label', `${words.cards?.[key] ?? card.name}: ${describe(card, words.stats)}. Bedeli ${amount}`);
+  if (tag === 'button') el.setAttribute('aria-label', `${words.cards?.[key] ?? card.name}: ${text}. Bedeli ${amount}`);
   return el;
 }
 
@@ -256,7 +260,8 @@ function renderStats(id, stats) {
     const producer = key in PRODUCTION; // her tur altındaki kaynağa bu kadar ekler
     row.className = `${key} ${producer ? 'producer' : ''} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
     row.title = name;
-    row.innerHTML = `<dt aria-label="${name}"><span>${name}</span></dt><dd>${producer ? '+' : ''}${stats[key]}</dd>`;
+    row.innerHTML = `<dt aria-label="${name}"><span>${name}</span></dt><dd>${stats[key]}</dd>`;
+    if (producer) row.lastChild.append(iconEl('stat', PRODUCTION[key])); // "2 tuğla": her tur yukarıdaki sayıya eklenir
     row.firstChild.prepend(iconEl('stat', key));
     return row;
   }));
@@ -317,7 +322,7 @@ function showGains(gains) {
   }
 }
 
-// ---- Sıra başı geliri: üreticinin yanındaki +2, altındaki kaynağın sayısına uçar ----
+// ---- Sıra başı geliri: üreticinin yanındaki 2 tuğla, tek tek üstteki sayıya uçar ----
 let due = null; // henüz gösterilmeyen gelir: { side, stats }
 let dueTimer;
 const beforeIncome = ({ stats }) => ({ ...stats, ...Object.fromEntries(Object.entries(PRODUCTION).map(([who, what]) => [what, stats[what] - stats[who]])) });
@@ -334,28 +339,33 @@ function payIncome(fly) {
   Object.entries(PRODUCTION).forEach(([who, what], i) => {
     const [from, to] = [who, what].map((key) => $(id).querySelector(`.${key} dd`));
     const [a, b] = [from, to].map((el) => el.getBoundingClientRect());
-    const coin = document.createElement('b');
-    coin.className = 'income';
-    coin.textContent = `+${stats[who]}`;
-    coin.style.left = `${a.left + a.width / 2}px`;
-    coin.style.top = `${a.top + a.height / 2}px`;
-    $('floats').append(coin);
-    to.textContent = stats[what] - stats[who];
-    const dx = b.left + b.width / 2 - a.left - a.width / 2;
+    const dx = b.left + b.width / 2 - a.right + 8;
     const dy = b.top + b.height / 2 - a.top - a.height / 2;
-    const out = side === 'me' ? 34 : -34; // panelin dışına doğru bir yay çizer
-    const timing = { duration: 850, delay: i * 160, fill: 'both', easing: 'ease-in-out' };
-    from.previousSibling.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.5)', offset: 0.3 }, { transform: 'none' }], timing);
-    coin.animate([
-      { transform: 'translate(-50%, -50%) scale(.9)' },
-      { transform: `translate(calc(-50% + ${out}px), calc(-50% + ${dy * 0.3}px)) scale(1.7)`, offset: 0.45 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)` },
-    ], timing);
-    setTimeout(() => {
-      coin.remove();
-      to.textContent = stats[what];
-      to.parentElement.classList.add('up');
-    }, timing.duration + timing.delay);
+    const out = side === 'me' ? 30 : -30; // panelin dışına doğru bir yay çizer
+    const count = Math.min(stats[who], 5);
+    const timing = { duration: 800, fill: 'both', easing: 'ease-in-out' };
+    let shownValue = stats[what] - stats[who];
+    to.textContent = shownValue;
+    from.previousSibling.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.5)', offset: 0.3 }, { transform: 'none' }], { ...timing, delay: i * 160 });
+    for (let n = 0; n < count; n++) {
+      const coin = iconEl('stat', what);
+      coin.classList.add('income');
+      coin.style.left = `${a.right - 8}px`;
+      coin.style.top = `${a.top + a.height / 2}px`;
+      $('floats').append(coin);
+      const delay = i * 160 + n * 130;
+      coin.animate([
+        { transform: 'translate(-50%, -50%) scale(.8)' },
+        { transform: `translate(calc(-50% + ${out}px), calc(-50% + ${dy * 0.3}px)) scale(1.8)`, offset: 0.45 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7)` },
+      ], { ...timing, delay });
+      setTimeout(() => {
+        coin.remove();
+        shownValue = n === count - 1 ? stats[what] : shownValue + 1;
+        to.textContent = shownValue;
+        to.parentElement.classList.add('up');
+      }, timing.duration + delay);
+    }
   });
 }
 

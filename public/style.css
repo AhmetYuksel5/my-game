@@ -76,20 +76,22 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 #scene { grid-area: 1 / 2; }
 .stats { margin: 0; align-self: start; border-radius: calc(var(--radius) * .7); overflow: hidden; color: #fff; font-size: clamp(11px, 2.3vh, 16px); }
 .stats div { display: flex; justify-content: space-between; gap: 8px; padding: .16em .2em .16em .5em; position: relative; }
-.stats .soldiers, .stats .mages { margin-top: 3px; }
+.stats .weapons, .stats .crystals { margin-top: 3px; }
 .stats dt { display: flex; align-items: center; white-space: nowrap; }
 .stats dt span { margin-left: 4px; }
 .stats dd { margin: 0; padding-right: .5em; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stats .builders, .stats .bricks { background: var(--bricks); }
 .stats .soldiers, .stats .weapons { background: var(--weapons); }
 .stats .mages, .stats .crystals { background: var(--crystals); }
-/* Üretici (usta, asker, doktor) açık renkli, yanında sarı +2; ucu altındaki kaynağı gösterir */
+/* Kaynağın altında onu üreten: açık renkli satırda "2 tuğla"; ucu üstteki kaynağı gösterir */
 .stats .builders { --c: var(--bricks); } .stats .soldiers { --c: var(--weapons); } .stats .mages { --c: var(--crystals); }
 .stats .producer { background: color-mix(in srgb, var(--c) 24%, var(--surface)); color: var(--ink); align-items: center; }
-.stats .producer dd, #floats .income { background: var(--hi); color: #2b2000; border-radius: 99px; padding: 0 .5em; line-height: 1.35; }
+.stats .producer dd { background: var(--surface); color: var(--ink); border-radius: 99px; padding: 0 .3em 0 .5em; line-height: 1.35; display: flex; align-items: center; gap: 2px; }
+.stats .producer dd img { width: 1.15em; height: 1.15em; object-fit: contain; }
 .stats .producer dt img { width: 1.6em; height: 1.6em; margin: -.15em -.15em -.15em -.15em; }
-.stats .producer dd { position: relative; } /* iç boşluğu alttaki sayıyla aynı: rakamlar alt alta gelir */
-.stats .producer dd::after { content: ''; position: absolute; left: 50%; top: 92%; translate: -50% 0; border: .32em solid transparent; border-top-color: var(--hi); border-bottom: 0; z-index: 1; }
+.stats .producer dd { position: relative; }
+.stats .producer dd::after { content: ''; position: absolute; left: .8em; bottom: 94%; translate: -50% 0; border: .3em solid transparent; border-bottom-color: var(--surface); border-top: 0; z-index: 1; }
+.stats div:not(.producer) dd { padding-right: calc(1.45em + 2px); } /* rakamlar alt alta gelsin */
 .stats .up { animation: up 1.2s; }
 .stats .down { animation: down 1.2s; }
 @keyframes up { 0%, 50% { background: #f2c230; color: #222; } }
@@ -113,9 +115,9 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
   justify-content: space-between; position: relative; font-weight: 600; text-align: center; overflow: hidden;
 }
 .card.bricks { --c: var(--bricks); } .card.weapons { --c: var(--weapons); } .card.crystals { --c: var(--crystals); }
-.card .cost { align-self: stretch; display: flex; justify-content: space-between; background: var(--c); color: #fff; margin: -3px -3px 0; padding: 0 6px 1px; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-/* Kaynak yetmiyorsa şerit, biriken kadar dolu bir çubuktur: 5/8 */
-#hand .poor .cost { background: linear-gradient(90deg, var(--c) var(--fill, 0%), color-mix(in srgb, var(--poor), #000 28%) var(--fill, 0%)); }
+.card .cost { align-self: stretch; display: flex; justify-content: space-between; align-items: center; position: relative; color: color-mix(in srgb, var(--c), var(--ink) 25%); padding: 0 2px 5px; font-size: .84rem; line-height: 1.25; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* İnce çubuk: kaynağın ne kadarı birikti */
+.card .cost::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--fill, 100%), color-mix(in srgb, var(--ink) 16%, transparent) var(--fill, 100%)); }
 /* Tek satır yazı: --w yazının genişliği (em), --room kutunun genişliği; sığmayan yazı küçülür, kesilmez */
 .fit { white-space: pre; font-size: min(var(--max, .8rem), calc(var(--room, 100cqw) / var(--w, 1))); }
 .card, .themes button { container-type: inline-size; }
@@ -125,16 +127,18 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 .card .art { position: relative; width: 100%; margin: 2px 0; border-radius: calc(var(--radius) / 2); overflow: hidden; }
 .card .art img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
 .card .art, .card .cost { pointer-events: none; }
-.cost img { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+.cost img { width: 1.35em; height: 1.35em; object-fit: contain; }
 .stats dt img { width: 1.3em; height: 1.3em; flex: none; }
-.card .text { --max: .76rem; line-height: 1.15; }
+.card .text { --max: .7rem; --room: calc(100cqw + 4px); margin: 0 -2px; line-height: 1.2; letter-spacing: -.01em; }
+.card .text.lines { --room: calc(100cqw - 2px); align-self: stretch; text-align: left; margin: 0 1px; }
 /* Başlıksız kart: resim ve etki yazısı büyür */
 .no-titles .card .title { display: none; }
-.no-titles .card .text { --max: .92rem; font-weight: 700; }
+.no-titles .card .text { --max: .78rem; font-weight: 700; }
 #last .art { font-size: 24px; }
-#hand .card.poor { background: var(--poor); border-color: color-mix(in srgb, var(--poor), #000 28%); color: #ffffffb0; }
-/* opacity yerine örtü: kart başına ayrı katman açılmaz */
-#hand .card.poor .art::after { content: ''; position: absolute; inset: 0; background: var(--veil); }
+/* Kaynağı yetmeyen kart: renkleri neredeyse silinmiş, açık gri */
+#hand .card.poor { background: color-mix(in srgb, var(--c) 5%, var(--poor)); border-color: color-mix(in srgb, var(--c) 20%, color-mix(in srgb, var(--poor), var(--ink) 22%)); color: color-mix(in srgb, var(--ink) 58%, var(--poor)); }
+#hand .card.poor .cost { color: inherit; }
+#hand .card.poor img { filter: saturate(.22) opacity(.62); }
 /* Basılı tutulan kart sönerek küçülür, süre dolunca atılır (client.js: HOLD_MS) */
 #hand .card { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #hand .card.holding { animation: hold .55s linear forwards; }
@@ -146,9 +150,10 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 .labels { pointer-events: none; overflow: hidden; }
 .labels span { position: absolute; left: 0; top: 0; min-width: 34px; padding: 0 7px; border-radius: 99px; border: 2px solid #fff; color: #fff; font-weight: 800; line-height: 22px; text-align: center; background: var(--theirs); }
 .labels .me { background: var(--mine); }
-/* Kulenin sayısı oyunun canıdır, öne çıkar; duvarınki sadedir */
-.labels .castle { border: 3px solid #ffc928; padding: 1px 10px; font-size: 1.1rem; }
-.labels .castle::before { content: '♥ '; }
+/* Kulenin sayısı asıl sayıdır, öne çıkar; duvarınki sadedir. 10 kat ve altında yanıp söner */
+.labels .castle { border: 3px solid #ffc928; padding: 1px 10px; font-size: 1.05rem; white-space: nowrap; }
+.labels .low, #scene g.low { animation: low .7s infinite alternate; }
+@keyframes low { to { opacity: .35; } }
 .labels .fence { background: var(--stone); border: 1.5px solid #ffffffb0; font-size: .85rem; font-weight: 700; line-height: 19px; }
 .labels .goal { background: #ffffffe0; color: #6b4a00; border-color: var(--hi); }
 .lobby-menu .in-game, .playing-menu .in-lobby { display: none; }
@@ -191,7 +196,7 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 #floats { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 #floats b { position: absolute; transform: translate(-50%, -50%); font-size: 1.05rem; line-height: 1; color: #fff; padding: 3px 7px; border-radius: 99px; border: 2px solid #fff; box-shadow: 0 2px 6px #0005; }
 #floats b.big { font-size: 1.7rem; padding: 5px 12px; }
-#floats .income { font-size: .8rem; border-color: #fff; }
+#floats .income { position: absolute; width: 18px; height: 18px; object-fit: contain; background: #fff; border-radius: 5px; padding: 1px; box-shadow: 0 2px 5px #0005; }
 #floats .plus { background: #1f8f3f; }
 #floats .minus { background: #c4202b; }
 
@@ -213,7 +218,7 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
   #pause { padding: 4px 10px; }
   #last .card { width: 78px; height: 100px; }
   .card .title, .card .text { --max: .66rem; }
-  .no-titles .card .text { --max: .78rem; }
+  .no-titles .card .text { --max: .72rem; }
   #menu[open] { gap: 6px; padding: 10px 20px; width: min(640px, 92vw); }
   #menu h2 { font-size: 1.2rem; }
   #menu > button, #menu .segments button { padding: 7px; }
@@ -231,7 +236,7 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, .rise { animation: none !important; transition: none !important; } }
 .how { margin: 0; font-size: .9rem; }
-.view-3d #hand .poor .art { filter: none; }
+
 @media (max-width: 400px) { .name { font-size: .8rem; padding: 6px; } #status { font-size: .8rem; } #pause { padding: 6px 9px; } header { gap: 6px; } }
 .result-bar {
   position: fixed; top: max(46px, calc(env(safe-area-inset-top) + 42px)); left: 50%; translate: -50% 0; z-index: 4;
@@ -260,4 +265,4 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 
 
 /* Kaynak simgesi kendi renginin üstünde kaybolmasın */
-.cost img, .stats div:not(.producer) dt img { background: #ffffffe6; border-radius: 5px; padding: 1px; }
+.stats div:not(.producer) dt img { background: #ffffffe6; border-radius: 5px; padding: 1px; }

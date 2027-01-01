@@ -4,7 +4,6 @@
 const PERSONAS = {
   muhittin: { pitch: 1.46, rate: 1.16, baseHz: 460 },
   komutan: { pitch: 0.64, rate: 0.96, baseHz: 195 },
-  diva: { pitch: 1.66, rate: 1.02, baseHz: 560 },
   duktur: { pitch: 1.02, rate: 1.04, baseHz: 310 },
   deli: { pitch: 1.78, rate: 1.32, baseHz: 610 },
   panik: { pitch: 1.68, rate: 1.26, baseHz: 540 },
@@ -53,7 +52,7 @@ function getCtx() {
   return audioCtx.state === 'running' ? audioCtx : null;
 }
 
-// Akıma özel sıfır-boyutlu prosedürel Web Audio efektleri (lülülü, duktur sireni, komutan düdüğü, diva, motor, otobüs zili)
+// Akıma özel sıfır-boyutlu prosedürel Web Audio efektleri (lülülü, duktur sireni, komutan düdüğü, motor, otobüs zili)
 export function playMemeCue(cue, pan = 0) {
   if (!enabled || muted || !level || !cue) return;
   const ctx = getCtx();
@@ -127,9 +126,6 @@ export function playMemeCue(cue, pan = 0) {
     lfo.start(now);
     osc.stop(now + 0.38);
     lfo.stop(now + 0.38);
-  } else if (cue === 'diva') {
-    // Parlak diva ışıltı arpeji
-    [880, 1108, 1318, 1760].forEach((f, i) => tone('sine', f, f * 1.02, i * 0.055, 0.22, 0.32));
   } else if (cue === 'motor') {
     // İki zamanlı kurye motoru gaz verme ("vınn vınn!")
     tone('sawtooth', 95, 220, 0, 0.18, 0.38);

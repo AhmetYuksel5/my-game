@@ -42,7 +42,7 @@ const CGI_RATIO = {
   serum: 0.45, deli: 0.37, usta: 0.55, kurye: 0.44,
   komutan: 0.39, hastane: 1.05, otobus: 1.22,
   scooter: 0.61, motor: 0.82, araba: 1.46,
-  drone: 0.67, paramotor: 0.58, sapanli: 0.59, hamamsu: 0.33,
+  drone: 0.67, paramotor: 0.58, sapanli: 0.59,
   motor3: 0.72, averel: 0.56, ortanca: 0.64, bucur: 0.71, hirsiz: 0.62,
 };
 let cgiLoader;
@@ -176,11 +176,6 @@ const GEAR = {
       ? [m('tube', '#8a94a0', [13, 21, 4], [0.9, 42, 0.9]), m('box', '#7fd3f0', [9, 36, 4], [6, 10, 3])]
       : [m('tube', WOOD, [11, 19, 4], [1.2, 38, 1.2]), m('ball', '#ffe27a', [11, 41, 4], 4.5, { glow: true })])]),
   launcher: () => (theme.kind === 'roach3d' ? [] : [m('tube', '#556330', [1, 21, 8], [3.8, 35, 3.8], { rot: [0, 0, 90] }), m('tube', '#3e4923', [19, 21, 8], [5.6, 4.4, 5.6], { rot: [0, 0, 90] })]),
-  hamamsu: () => (theme.kind === 'roach3d' ? [] : [
-    m('ball', '#ff85b3', [-5, 42, 0], [5, 3.5, 3]), m('ball', '#ff85b3', [5, 42, 0], [5, 3.5, 3]),
-    m('ball', '#ff5f9a', [0, 42, 0], 2.6),
-    m('robe', '#ff9ec4', [0, 14], [9, 14, 8]),
-  ]),
   sack: () => (theme.kind === 'roach3d' ? [] : [m('ball', '#a97a45', [-11, 20], [9, 10, 9]), m('ball', '#ffd54a', [-11, 29], 4)]),
   barrel: () => (theme.kind === 'roach3d' ? [] : barrel(10, 17)),
 };
@@ -201,7 +196,6 @@ function buildRoach3D(color, gear = []) {
   if (has('launcher')) return [...base, cgiPlane('roket', 70)];
   if (has('helmet')) return [...base, cgiPlane(has('sword') ? 'asker' : 'asker_selam', 66)];
   if (has('wizard')) return [...base, cgiPlane('serum', 68)];
-  if (has('hamamsu')) return [...base, cgiPlane('hamamsu', 70)];
   if (has('hardHat')) {
     return [
       ...base,
@@ -673,6 +667,7 @@ export function createView(el, current) {
     });
   }
   // Hedef: 100'e varınca kulenin dolduracağı kesik çizgili boş katlar ve üstünde taçlı sayı
+  const unit = isRoach() ? ' kat' : '';
   const goalHeight = castleHeight(CASTLE_GOAL);
   const goals = [1, -1].map((dir) => {
     const lines = [];
@@ -689,7 +684,7 @@ export function createView(el, current) {
     scene.add(frame);
     const span = document.createElement('span');
     span.className = 'goal';
-    span.textContent = `👑 ${CASTLE_GOAL}`;
+    span.textContent = `👑 ${CASTLE_GOAL}${unit}`;
     labels.append(span);
     return { el: span, x: centre * dir };
   });
@@ -741,7 +736,7 @@ export function createView(el, current) {
     camera.lookAt(target);
     renderer.render(scene, camera);
     for (const g of goals) {
-      const p = toScreen(g.x, goalHeight + 12, 0);
+      const p = toScreen(g.x, goalHeight - 22, 0);
       g.el.style.transform = `translate(${p.x}px, ${Math.max(14, p.y)}px) translate(-50%, -50%)`;
     }
     for (const v of [...values.me, ...values.foe]) {
@@ -757,7 +752,8 @@ export function createView(el, current) {
     update(me, foe) {
       for (const [name, s] of [['me', me], ['foe', foe]]) {
         const side = sides[name];
-        values[name][0].el.textContent = s.castle;
+        values[name][0].el.textContent = s.castle + unit;
+        values[name][0].el.classList.toggle('low', s.castle <= 10);
         values[name][1].el.textContent = s.fence;
         const first = !side.goal;
         // Yıkılan kalenin çatıları ve bayrağı da yere gömülsün

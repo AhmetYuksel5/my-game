@@ -9,28 +9,19 @@ export const HAMAMCAN_QUIPS = {
     say: ['Yiğidim, buraları bi aydınlat hele!', 'Gülüm, buraları bi aydınlat hele!', 'Aslanım, buraları bir aydınlat hele!', 'Kurban olduğum, şuraları bi aydınlat hele!', 'İki gözüm, buraları aydınlat hele!', 'Kirvem, burayı aydınlat hele!'],
     reply: ['Doktor yok mu doktor?!'],
   },
-  ankakusu: {
-    say: ['Divalar yemek yapmaz.', 'Ben divayım, para vermem.', 'Ben divayım canım.', 'Ben divayım, yatarak giderim.', 'Divayım ben, diva!'],
-    reply: [null, null, 'Ezik, sen diva değilsin!', null, null],
-  },
   kahin: { say: ['Taburcu edicez.'] },
   lanet: { say: [null], reply: ['Doktor yok mu doktor?!'] },
 };
 
 // Hamamcan+ (hamamcan3d): yalnızca akımda gerçekten geçen replikler + karakter ses kişilikleri ve balon avatarları
-//   voice/replyVoice : muhittin | komutan | diva | duktur | deli | panik | motorcu
-//   cue/replyCue     : yalnızca özel mp3'ü olmayan kartlarda (komutan, diva, otobus, duktur)
+//   voice/replyVoice : muhittin | komutan | duktur | deli | panik | motorcu
+//   cue/replyCue     : yalnızca özel mp3'ü olmayan kartlarda (komutan, otobus, duktur)
 //   avatar/replyAvatar: kart/kaynak simge adı (balonda mini portre)
 export const HAMAMCAN_PLUS_QUIPS = {
   dev: {
     say: ['Yiğidim, buraları bi aydınlat hele!', 'Gülüm, buraları bi aydınlat hele!', 'Aslanım, buraları bir aydınlat hele!', 'Kurban olduğum, şuraları bi aydınlat hele!', 'İki gözüm, buraları aydınlat hele!', 'Kirvem, burayı aydınlat hele!'],
     reply: ['Doktor yok mu doktor?!', 'Doktor yok mu?! Adam ölüyor!'],
     voice: 'komutan', replyVoice: 'panik', avatar: 'card-dev', replyAvatar: 'card-kundakci',
-  },
-  ankakusu: {
-    say: ['Divalar yemek yapmaz.', 'Ben divayım, para vermem.', 'Ben divayım canım.', 'Ben divayım, yatarak giderim.', 'Divayım ben, diva!'],
-    reply: [null, null, 'Ezik, sen diva değilsin!', null, null],
-    voice: 'diva', replyVoice: 'muhittin', avatar: 'card-ankakusu', replyAvatar: 'card-okcu',
   },
   kahin: {
     say: ['Taburcu edicez.'],

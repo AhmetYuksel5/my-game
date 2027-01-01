@@ -144,3 +144,10 @@ test('bilgisayar, eline geleni oynayan rakibi çoğunlukla yener', () => {
   }
   assert.ok(wins > 195, `${wins}/300`);
 });
+
+test('Büyük Lanet 30 kristalle oynanır', () => {
+  const { game, me, play } = setup('lanet', { crystals: 30 });
+  play();
+  assert.equal(me.crystals, 1); // 30 öder, kartın etkisiyle 1 alır
+  assert.equal(game.turn, 1);
+});

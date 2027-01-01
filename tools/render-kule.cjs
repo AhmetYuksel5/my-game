@@ -158,35 +158,134 @@ async function scene() {
     return g;
   }
 
-  function crate() {
+  const steel = { rough: 0.32, metal: 0.55, map: false };
+  function pistol() {
     const g = new THREE.Group();
-    const one = (y, lid) => {
-      box(g, '#66773a', [0, y + 15, 0], [74, 30, 40], { rough: 0.55, metal: 0.2 });
-      box(g, '#4d5b2b', [0, y + 31, 0], [78, 5, 44], { rough: 0.5, metal: 0.2 });
-      box(g, '#ffc928', [0, y + 15, 20.4], [74, 8, 1]);
-      for (const x of [-37.4, 37.4]) box(g, '#ffc928', [x, y + 15, 0], [1, 8, 40]);
-      for (const x of [-22, 22]) box(g, '#d9dde2', [x, y + 26, 21.4], [7, 12, 2.4], { rough: 0.3, metal: 0.7, map: false });
-      if (lid) { for (const x of [-10, 10]) tube(g, '#2f3620', [x, y + 38, 0], 1.6, 10, { map: false }); tube(g, '#2f3620', [0, y + 43, 0], 1.8, 23, { map: false }, [0, 0, Math.PI / 2]); }
+    const side = (pts, depth, color, o) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1, bevelSegments: 3 });
+      geo.translate(0, 0, -depth / 2);
+      return add(g, geo, mat(color, o), [0, 0, 0]);
     };
-    one(0);
-    one(34, true);
-    for (let i = 0; i < 3; i++) { tube(g, '#d9a93a', [-18 + i * 15, 6, 38], 5, 30, { rough: 0.25, metal: 0.7, map: false }, [0, 0, Math.PI / 2 + i * 0.5]); }
+    side([[-42, 12], [46, 12], [46, 30], [40, 33], [-38, 33], [-44, 26]], 13, '#5d6875', steel); // sürgü
+    side([[-36, 2], [34, 2], [40, 12], [-40, 12]], 11, '#39414b', steel);
+    side([[-40, 6], [-12, 6], [-20, -40], [-46, -40], [-50, -34]], 12, '#8a5228', { rough: 0.6 }); // kabza
+    for (let k = 0; k < 5; k++) box(g, '#343b44', [-34 + k * 4.5, 22, 7.6], [1.8, 15, 1.2], steel);
+    add(g, new THREE.TorusGeometry(10, 1.9, 10, 30), mat('#39414b', steel), [-1, -4, 0]);
+    box(g, '#2a3038', [-2, -3, 0], [3, 11, 3], steel, [0, 0, -0.25]);
+    tube(g, '#22272e', [49, 22, 0], 5, 5, steel, [0, 0, Math.PI / 2]);
+    box(g, '#2a3038', [40, 35.5, 0], [5, 5, 3], steel);
+    return g;
+  }
+  function bottle(liquid = '#b34be0') {
+    const g = new THREE.Group();
+    const lathe = (pts, m) => { const o = add(g, new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(50), 48), m, [0, 0, 0]); o.material.side = THREE.DoubleSide; return o; };
+    lathe([[0, 2], [26, 2], [33, 8], [31, 22], [22, 38], [13, 50]], mat(liquid, { rough: 0.15, map: false, glow: 0.25 }));
+    const glass = mat('#e8f6ff', { rough: 0.05, map: false });
+    Object.assign(glass, { transparent: true, opacity: 0.34, depthWrite: false });
+    const o = lathe([[0, 0], [29, 0], [36, 8], [34, 24], [24, 42], [13, 56], [10, 66], [10, 78], [13, 81]], glass);
+    o.castShadow = false;
+    add(g, new THREE.TorusGeometry(11.5, 2.2, 10, 30), mat('#dff1fa', { rough: 0.1, map: false }), [0, 80, 0], [Math.PI / 2, 0, 0]);
+    tube(g, '#b07a44', [0, 86, 0], 9, 16);
+    for (const [x, y, z, q] of [[-10, 20, 29, 4], [6, 30, 22, 3], [12, 14, 29, 2.6]]) add(g, new THREE.SphereGeometry(q, 16, 12), mat('#ffffff', { map: false, glow: 0.4 }), [x, y, z]);
+    return g;
+  }
+  function hammer() {
+    const g = new THREE.Group();
+    tube(g, '#c98a3d', [0, 0, 0], 4.4, 120);
+    box(g, '#6b7683', [0, 60, 0], [64, 28, 28], { rough: 0.35, metal: 0.5 });
+    for (const x of [-34, 34]) box(g, '#98a4b1', [x, 60, 0], [6, 31, 31], { rough: 0.3, metal: 0.6 });
+    return g;
+  }
+  // Balyozla kırılan eşya: iki yarım, kıymıklar ve tepesine inen balyoz
+  function smashed(make, colors, scale, cut, top) {
+    const g = new THREE.Group();
+    renderer.localClippingEnabled = true;
+    for (const side of [-1, 1]) {
+      const half = make();
+      const wrap = new THREE.Group();
+      half.scale.setScalar(scale);
+      wrap.add(half);
+      wrap.position.set(side * 15, 0, 0);
+      wrap.rotation.z = side * -0.34;
+      g.add(wrap);
+      wrap.updateMatrixWorld(true);
+      const plane = new THREE.Plane(new THREE.Vector3(side, 0.28 * side, 0).normalize(), -side * cut).applyMatrix4(wrap.matrixWorld);
+      half.traverse((o) => { if (o.material) { o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide; } });
+    }
+    for (let n = 0; n < 16; n++) {
+      const a = rnd() * Math.PI;
+      const d = 26 + rnd() * 44;
+      add(g, new THREE.TetrahedronGeometry(2.5 + rnd() * 5), mat(colors[n % colors.length], { rough: 0.5 }), [Math.cos(a) * d * 1.3, 18 + Math.sin(a) * d, 16 + rnd() * 14], [rnd() * 3, rnd() * 3, rnd() * 3]);
+    }
+    const h = hammer();
+    h.position.set(46, top, 6);
+    h.rotation.z = 0.95;
+    h.scale.setScalar(0.92);
+    g.add(h);
+    return g;
+  }
+  function mortar() { // tuğlaya harç süren mala
+    const g = new THREE.Group();
+    for (const [x, y, c] of [[-22, 0, '#d8643a'], [22, 0, '#c8552e'], [0, 29, '#e07448']]) { const b = brick(c); b.position.set(x, y, 0); g.add(b); }
+    box(g, '#cfcabf', [0, 14.4, 0], [88, 4.5, 28], { rough: 1 });
+    for (let n = 0; n < 16; n++) { const o = add(g, new THREE.SphereGeometry(1, 12, 10), mat('#d8d3c8', { rough: 1 }), [-18 + rnd() * 36, 43 + rnd() * 3, -8 + rnd() * 18]); o.scale.set(6 + rnd() * 4, 3.5, 5 + rnd() * 3); }
+    const t = new THREE.Group();
+    const blade = new THREE.ExtrudeGeometry(new THREE.Shape([[-46, 0], [-8, 17], [0, 12], [0, -12], [-8, -17]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 2, bevelEnabled: false });
+    add(t, blade, mat('#c9d2db', { rough: 0.22, metal: 0.6, map: false }), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+    tube(t, '#8b96a2', [8, 6, 0], 2.2, 20, steel, [0, 0, -1]);
+    tube(t, '#c0562e', [32, 15, 0], 5.4, 34, { rough: 0.5 }, [0, 0, Math.PI / 2]);
+    t.position.set(20, 54, 6);
+    t.rotation.set(0.15, -0.25, 0.22);
+    t.scale.setScalar(1.15);
+    g.add(t);
+    return g;
+  }
+  const flame = (g, x, y, z, k) => {
+    for (const [c, q, dz] of [['#ff5a1a', 1, 0], ['#ff9a1f', 0.72, 4], ['#ffe36a', 0.44, 8]]) {
+      const pts = [[0, 0], [9, 3], [13, 12], [9, 24], [4, 36], [0.2, 50]].map(([a, b]) => new THREE.Vector2(a * q, b * q));
+      const o = add(g, new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(30), 24), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }), [x, y, z + dz * k]);
+      o.castShadow = false;
+      o.scale.set(k, k, k * 0.5);
+      o.rotation.z = (rnd() - 0.5) * 0.35;
+    }
+  };
+  function fire() { // rakibin üç kaynağı birden yanar
+    const g = new THREE.Group();
+    const put = (o, x, y, z, k, rz = 0) => { o.position.set(x, y, z); o.scale.setScalar(k); o.rotation.z = rz; g.add(o); };
+    put(brick('#d8643a'), -44, 12, 6, 1); put(brick('#c8552e'), -38, 37, 2, 0.95, 0.08);
+    put(pistol(), 0, 30, 26, 0.72, 0.16);
+    put(bottle(), 46, 0, 4, 0.78, -0.1);
+    for (const [x, y, z, k] of [[-58, 24, -16, 1.5], [-30, 46, -14, 1.5], [0, 38, -18, 2], [30, 34, -16, 1.7], [58, 20, -14, 1.4], [-50, -4, 24, 0.8], [-18, -4, 30, 0.9], [20, -4, 32, 0.9], [62, -4, 22, 0.8]]) flame(g, x, y, z, k);
+    return g;
+  }
+  function growing() { // iksirle büyüyen kule
+    const g = new THREE.Group();
+    g.add(tower(7, { rebar: false }));
+    const b = bottle();
+    b.scale.setScalar(1.05);
+    b.position.set(62, 0, 62);
+    g.add(b);
+    for (let n = 0; n < 34; n++) {
+      const a = n * 0.55;
+      const y = 8 + n * 5.6;
+      const o = add(g, new THREE.SphereGeometry(2.2 + (n % 4), 14, 10), mat(['#c45be8', '#e6a8ff', '#ffe27a'][n % 3], { map: false, glow: 0.8 }), [Math.cos(a) * 58, y, Math.sin(a) * 54]);
+      o.castShadow = false;
+    }
+    return g;
+  }
+  function gunCrate() {
+    const g = new THREE.Group();
+    const put = (x, y, z, rz, ry = 0) => { const o = pistol(); o.scale.setScalar(0.74); o.position.set(x, y, z); o.rotation.set(0, ry, rz); g.add(o); };
+    put(-16, 54, -8, 0.5); put(18, 52, 2, 0.25, 0.2); put(2, 47, 12, 0.05);
+    for (const z of [-24, 24]) for (let k = 0; k < 3; k++) box(g, k % 2 ? '#7d8a45' : '#6d7a3b', [0, 7 + k * 13.5, z], [108, 12.6, 4]);
+    for (const x of [-52, 52]) for (let k = 0; k < 3; k++) box(g, '#5f6b33', [x, 7 + k * 13.5, 0], [4, 12.6, 46]);
+    for (const x of [-46, 46]) box(g, '#4d5829', [x, 20, 26.6], [8, 42, 3]);
+    box(g, '#3f4822', [0, 3, 0], [104, 4, 46]);
     return g;
   }
 
-  const plank = (g, y, n, w = 18, h = 20, z = 0) => { for (let i = 0; i < n; i++) box(g, i % 2 ? '#ffffff' : '#e2382b', [(i - (n - 1) / 2) * w, y, z], [w, h, 7], { rough: 0.5 }); };
-  const lamp = (g, x, y) => tube(g, '#ffb52e', [x, y, 0], 5.4, 9, { rough: 0.2, glow: 0.5, map: false });
-  const legs = (g, x, h) => { for (const t of [-0.3, 0.3]) box(g, '#4b525c', [x, h / 2, -t * h * 0.5], [5, h * 1.05, 4], { metal: 0.4, rough: 0.5 }, [t, 0, 0]); };
-  function stand(rows, n) { // ayaklı bariyer
-    const g = new THREE.Group();
-    for (let r = 0; r < rows; r++) plank(g, 26 + r * 28, n, 18, 18);
-    const x = (n - 2) * 9;
-    legs(g, -x, 24 + rows * 26); legs(g, x, 24 + rows * 26);
-    lamp(g, -x, 42 + (rows - 1) * 28); lamp(g, x, 42 + (rows - 1) * 28);
-    return g;
-  }
   // Bahçe duvarı: taş ayaklı tuğla duvar, üstünde sarmaşık
-  function gardenWall(rows, cols, chunk = false) {
+  function gardenWall(rows, cols, chunk = false, plain = false) {
     const g = new THREE.Group();
     const W = cols * 21;
     const H = rows * 10;
@@ -198,6 +297,10 @@ async function scene() {
     }
     box(g, '#ddd3c0', [0, H / 2, 0], [W - 14, H - 2, 13]); // harç
     if (chunk) return g;
+    if (plain) { // düz duvar
+      box(g, '#cfc4ae', [0, H + 2, 0], [W + 6, 6, 23]);
+      return g;
+    }
     for (const x of [-W / 2, W / 2]) {
       box(g, '#d8cdb8', [x, H / 2 + 3, 0], [17, H + 10, 24]);
       box(g, '#c3b8a2', [x, H + 10, 0], [23, 5, 30]);
@@ -263,14 +366,21 @@ async function scene() {
     logoduz: [() => tower(4, { accent: '#e2473a', top: false }), [0.35, 0.1]],
     elarabasi: [() => wheelbarrow(), [0.5, 0.26]],
     alcakduvar: [() => gardenWall(4, 6), [0.42, 0.2]],
-    ciftbariyer: [() => stand(2, 7), [0.45, 0.16]],
+    ortaduvar: [() => gardenWall(8, 6, false, true), [0.42, 0.16]],
     yuksekduvar: [() => gardenWall(13, 6), [0.42, 0.12]],
     duvarparcasi: [() => gardenWall(4, 5, true), [0.35, 0.14]],
     supurge: [() => broom(), [0.3, 0.05]],
     tava: [() => pan(), [0.4, 0.05]],
     oklava: [() => pin(), [0.3, 0.05]],
     cuval: [() => sack(), [0.3, 0.1]],
-    sandik: [() => crate(), [0.5, 0.3]],
+    sandik: [() => gunCrate(), [0.35, 0.3]],
+    silah: [() => pistol(), [0.35, 0.1]],
+    kiriktugla: [() => smashed(() => brick(), ['#d8643a', '#b9502d'], 1.9, 0, 52), [0.2, 0.18]],
+    kiriksilah: [() => smashed(() => pistol(), ['#5d6875', '#8a5228'], 1.1, -4, 46), [0.15, 0.1]],
+    kirikiksir: [() => smashed(() => bottle(), ['#c45be8', '#dff1fa'], 0.95, 0, 70), [0.15, 0.12]],
+    harc: [() => mortar(), [0.45, 0.3]],
+    yangin: [() => fire(), [0.12, 0.12]],
+    buyuyenkule: [() => growing(), [0.5, 0.16]],
   };
   const result = {};
   for (const [name, [make, [yaw, pitch]]] of Object.entries(shots)) {
