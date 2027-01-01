@@ -27,7 +27,7 @@ export const THEMES = {
     name: 'Hamamcan', kind: 'roach', style: { line: 1.8, ink: '#3b1d10', shade: 0.12 }, solid: { geo: 'smooth' },
     me: { main: '#2f7fd0', wall: '#fbfaf5', dark: '#e6e2d8' }, foe: { main: '#e2473a', wall: '#fbfaf5', dark: '#e6e2d8' },
     land: { sky: ['#a9dcee', '#fff3d6'], hill: '#c9d39a', grass: '#93b065', tree: '#4f7d46', tree2: '#6a9a58', trunk: '#5f8a5a', path: '#b9b6ad' },
-    css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#b9502f', weapons: '#5b6b2f', crystals: '#1f7f8c', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
+    css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
     // Bu temada bazı kartların animasyonu farklıdır
     anims: { mizrakci: 'waddle', lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'hamamsu' },
     sounds: HAMAMCAN_SOUNDS,
@@ -44,7 +44,7 @@ export const THEMES = {
     name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#3b1d10', shade: 0.14 }, solid: { geo: 'smooth', pbr: true },
     me: { main: '#2575d6', wall: '#fbf9f3', dark: '#e5dfd3' }, foe: { main: '#e03e36', wall: '#fbf9f3', dark: '#e5dfd3' },
     land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
-    css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#c2512d', weapons: '#576b2c', crystals: '#1b7f8e', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
+    css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
       'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
       'card-siper': 'alcakduvar', 'card-barikat': 'ciftbariyer', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
@@ -116,7 +116,7 @@ export const THEMES = {
 const DEFAULTS = {
   ink: '#24304a', paper: '#fff8e8', surface: '#ffffff', edge: '#b9b39f', segment: '#e6dcc4',
   mine: '#2563a8', theirs: '#b83a3a', name1: '', name2: '', bricks: '#a8452f', weapons: '#39743c', crystals: '#4a4fa8', stone: '#56606e',
-  poor: '#c9c6bd', veil: '#c9c6bd8c', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
+  poor: '#62656b', veil: '#62656b9c', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
 
 // Kartın temadaki hali: aynı kural, gerekirse başka animasyon

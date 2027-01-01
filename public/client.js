@@ -238,7 +238,9 @@ function cardEl(key, tag = 'div') {
   }
   const cost = document.createElement('span');
   cost.className = 'cost';
-  cost.append(iconEl('stat', res), String(amount));
+  const need = document.createElement('span');
+  need.textContent = `−${amount}`; // oynayınca gidecek miktar; yetmiyorsa markPoor 5/8 yazar
+  cost.append(iconEl('stat', res), need);
   el.prepend(cost);
   if (tag === 'button') el.setAttribute('aria-label', `${words.cards?.[key] ?? card.name}: ${describe(card, words.stats)}. Bedeli ${amount}`);
   return el;
@@ -275,13 +277,23 @@ function cardGains({ last, me, foe, result }, before) {
     }).filter((g) => g.delta));
 }
 
+// Kartın bedeli, kart atılır atılmaz kaynağın yanında −8 diye görünür
+function payCost({ last }, before) {
+  const side = last.mine ? 'me' : 'foe';
+  const [res, amount] = CARDS[last.key].cost;
+  renderStats(last.mine ? 'my-stats' : 'foe-stats', { ...before[side], [res]: before[side][res] - amount });
+  markPoor();
+  showGains([{ side, key: res, delta: -amount, spend: true }]);
+}
+
 function showGains(gains) {
   $('floats').replaceChildren();
   const count = {};
-  for (const { side, key, delta } of gains) {
+  for (const { side, key, delta, spend } of gains) {
     const el = document.createElement('b');
     el.textContent = `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
-    el.className = delta > 0 ? 'plus' : 'minus';
+    el.className = spend ? 'spend' : delta > 0 ? 'plus' : 'minus';
+    if (spend) el.style.background = `var(--${key})`; // kaynağın kendi rengi
     const tall = key === 'castle' || key === 'fence';
     let spot;
     if (tall) {
@@ -405,7 +417,11 @@ function markPoor() {
   hand.forEach((c, i) => {
     const [res, amount] = CARDS[c.key].cost;
     const have = Math.min(stats[res], shown['my-stats']?.[res] ?? Infinity);
-    $('hand').children[i]?.firstChild.classList.toggle('poor', have < amount);
+    const el = $('hand').children[i]?.firstChild;
+    if (!el) return;
+    el.classList.toggle('poor', have < amount);
+    el.style.setProperty('--fill', `${Math.min(100, have / amount * 100)}%`);
+    el.querySelector('.cost span').textContent = have < amount ? `${have}/${amount}` : `−${amount}`;
   });
 }
 
@@ -517,6 +533,7 @@ function render() {
   if (newMove) soundMove(game, before, !animateChars);
   if (newMove && game.last.action === 'play' && animateChars) {
     effect = playEffect(view, themedCard(CARDS[game.last.key], game.last.key, currentTheme()), game.last.mine, before);
+    payCost(game, before);
     // Sayılar darbe indiğinde, sonuç penceresi animasyon bitince görünür
     effect.timers = [
       setTimeout(() => { renderBoard(); showGains(gains); }, effect.impact),
