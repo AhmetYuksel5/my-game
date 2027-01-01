@@ -88,6 +88,7 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 .stats .builders { --c: var(--bricks); } .stats .soldiers { --c: var(--weapons); } .stats .mages { --c: var(--crystals); }
 .stats .producer { background: color-mix(in srgb, var(--c) 16%, var(--surface)); color: var(--ink); align-items: center; }
 .stats .producer dd, #floats .income { background: var(--hi); color: #2b2000; border-radius: 99px; padding: 0 .5em; line-height: 1.35; }
+.stats .producer dt img { width: 1.6em; height: 1.6em; margin: -.15em -.15em -.15em -.15em; }
 .stats .producer dd { position: relative; } /* iç boşluğu alttaki sayıyla aynı: rakamlar alt alta gelir */
 .stats .producer dd::after { content: ''; position: absolute; left: 50%; top: 92%; translate: -50% 0; border: .32em solid transparent; border-top-color: var(--hi); border-bottom: 0; z-index: 1; }
 .stats .up { animation: up 1.2s; }

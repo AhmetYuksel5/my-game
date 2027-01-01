@@ -78,6 +78,7 @@ export function describe(card, stats = {}) {
     .map((e) => {
       if (e.attack) return `Saldırı ${e.attack}`;
       if (e.steal) return `${e.steal}'er kaynak çal`;
+      if (e.who === 'enemy' && e.stat === 'castle') return `Rakip ${signed(e.delta)}`; // kule asıl hedef, adı yazılmaz
       return `${e.who === 'enemy' ? 'Rakip ' : ''}${stats[e.stat] ?? STATS[e.stat].name} ${signed(e.delta)}`;
     })
     .join('\n');

@@ -117,6 +117,20 @@ d.ellipse([c for pt in at((130, 54), (158, 82)) for c in pt], fill='#c9403a')
 thief.alpha_composite(over.resize(thief.size, Image.LANCZOS))
 save(thief, art / 'hirsiz.webp', 350)
 
+# Karttaki Usta ve Asker, Doktor gibi göğüsten yukarı
+for name, source, end in [('usta', 'usta', 0.5), ('asker', 'asker_selam', 0.47)]:
+    im = Image.open(art / f'{source}.webp').convert('RGBA')
+    save(im.crop((0, 0, im.width, round(im.height * end))), art / f'{name}_yakin.webp', 200)
+
+# Vesikalıklar: üretici satırlarındaki küçük resimde yüz belli olsun
+for name, source, (x0, y0, x1, y1) in [
+    ('usta', 'usta', (0.2, 0.09, 0.8, 0.43)),
+    ('asker', 'asker', (0.16, 0.06, 0.84, 0.41)),
+    ('doktor', 'doktor_yakin', (0.08, 0.14, 0.92, 0.72)),
+]:
+    im = Image.open(art / f'{source}.webp').convert('RGBA')
+    save(im.crop((round(im.width * x0), round(im.height * y0), round(im.width * x1), round(im.height * y1))), art / f'vesika_{name}.webp', 200)
+
 # Logo: kulesinin tepesine çıkmış usta
 tower = scaled(load('logoduz'), w=470)
 hero = scaled(Image.open(art / 'usta.webp').convert('RGBA'), h=560)
