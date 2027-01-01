@@ -10,13 +10,15 @@
 </head>
 <body>
   <main id="lobby" hidden>
-    <img class="logo" src="logo.webp" alt="">
-    <h1>Hamamcan Tower</h1>
-    <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
-    <form id="lobby-form">
-      <input id="name" maxlength="16" autocomplete="nickname" placeholder="Adın (isteğe bağlı)" aria-label="Adın, isteğe bağlı">
+    <button id="settings" class="quiet" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.6 2.8 1.9.8L18.9 4l2.8 2.8-1.5 2.4.8 1.900L24 11.800v.4l-3 .9-.8 1.9 1.5 2.4-2.8 2.8-2.4-1.5-1.9.8L14 22h-4l-.6-2.5-1.9-.8-2.4 1.5-2.8-2.8 1.5-2.4-.8-1.900L0 12.200v-.4l3-.7.8-1.9-1.5-2.400L5.1 4l2.4 1.6 1.9-.8zM12 8.200a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.600z"/></svg></button>
+    <div class="brand">
+      <img class="logo" src="logo.webp" alt="">
+      <h1>Hamamcan Tower</h1>
+    </div>
+    <div class="start">
+      <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
       <div class="modes">
-        <button type="button" id="solo">Bilgisayara karşı oyna</button>
+        <button type="button" id="solo">Oyna</button>
         <button type="button" id="online" aria-expanded="false" aria-controls="online-box">Online oyna<span id="room-count" hidden></span></button>
       </div>
       <section id="online-box" hidden>
@@ -28,7 +30,7 @@
         <button type="button" id="create"><span aria-hidden="true">+</span> Karşılaşma oluştur</button>
       </section>
       <div class="themes" role="group" aria-label="Tema"></div>
-    </form>
+    </div>
   </main>
 
   <main id="waiting" hidden>
@@ -69,20 +71,21 @@
   </main>
 
   <dialog id="menu">
-    <h2>Menü</h2>
+    <h2>Ayarlar</h2>
+    <label class="menu-row in-lobby"><span>Adın</span> <input id="name" maxlength="16" autocomplete="nickname"></label>
     <div class="menu-row"><span>Görünüm</span>
       <div class="segments" role="group" aria-label="Görünüm">
         <button type="button" data-view="2d">2B Klasik</button>
         <button type="button" data-view="3d">3B</button>
       </div>
     </div>
-    <div class="themes" role="group" aria-label="Tema"></div>
+    <div class="themes in-game" role="group" aria-label="Tema"></div>
     <label class="menu-row"><span>Efektler</span> <span class="volume"><input type="range" id="effects-volume" min="0" max="100" step="5"><output></output></span></label>
     <label class="menu-row"><span>Müzik</span> <span class="volume"><input type="range" id="music-volume" min="0" max="100" step="5"><output></output></span></label>
     <label class="menu-row check"><span>Karakter animasyonları</span> <input type="checkbox" id="anim-toggle"></label>
-    <p class="how">Karta dokun: oyna. Basılı tut: at.</p>
+    <p class="how in-game">Karta dokun: oyna. Basılı tut: at.</p>
     <button id="continue">Devam et</button>
-    <button class="quiet" data-leave>Oyundan ayrıl</button>
+    <button class="quiet in-game" data-leave>Oyundan ayrıl</button>
   </dialog>
 
   <div id="toast" role="alert" hidden></div>
