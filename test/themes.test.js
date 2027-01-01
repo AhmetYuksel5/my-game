@@ -45,6 +45,8 @@ test('eski hamamcan ve altin temaları kaldırıldı, Hamamcan+ tek başına bir
   assert.ok(plus.art && Object.keys(plus.art).length > 0);
   assert.equal(plus.words?.stats?.castle, 'Kule');
   assert.equal(plus.words?.stats?.fence, 'Bahçe Duvarı');
+  assert.equal(plus.words?.cards?.mancinik, 'Böcek Mancınığı');
+  for (const key of Object.keys(CARDS)) assert.ok(`card-${key}` in plus.art, `hamamcan3d eksik kart sanatı: ${key}`);
   assert.equal(plus.anims?.dev, 'bus');
   for (const [id, theme] of Object.entries(THEMES)) assert.equal(theme.id, id);
   const iconDirs = readdirSync(new URL('../public/icons', import.meta.url));

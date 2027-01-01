@@ -253,14 +253,23 @@ export function createArt(theme) {
     dot: (o) => (style.pixel ? `<path d="M${-o.r} ${-o.r}h${2 * o.r}v${2 * o.r}h${-2 * o.r}z" fill="${o.color}"/>` : `<circle r="${o.r}" fill="${tone(o.color)}"${w > 1 ? ` stroke="${ink}" stroke-width="${w * 0.6}"` : ''}/>`),
     arrow: () => (isRoach ? ball(0, 0, 5.5, '#7a838e') + dot(-1.6, -1.6, 1.5, '#cfd8e3') : line('M-14 0h22', WOOD, 1.8) + shape('M8-4l9 4-9 4z', STEEL) + line('M-16-3l4 3-4 3', '#ffffff', 1.2)),
     spear: () => line('M-22 0h37', '#a87a45', 2.4) + (isRoach ? shape('M11-4l13-5v18L11 4z', '#ffd23f') + shape('M9-5h4V5H9z', '#e2473a') : shape('M14-4.5l13 4.5-13 4.5z', STEEL)),
-    boulder: () => (isRoach ? shape('M-10-6h20v12h-20z', '#c9583a') + flat('M-10-6h20v3h-20z', '#e88b6d') : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
+    boulder: () => (isRoach
+      ? ball(0, 0, 10, '#a85c34', 9)
+        + shape('M-8-3q8-4 16 0M-9 2q9-3 18 0', 'none')
+        + flat('M-8-4q8-5 16 0v3q-8-4-16 0z', '#cf8456')
+        + dot(-3, -2, 2.4, '#fffdf6') + dot(3, -2, 2.4, '#fffdf6')
+        + dot(-2.6, -2, 1.0, '#1a120c') + dot(3.4, -2, 1.0, '#1a120c')
+        + line('M-4-8q-5-6-9-4M4-8q5-6 9-4', '#7a3518', 1.3)
+      : kind === 'ant' ? ball(0, 1, 8, '#a8642c', 9) + shape('M-9-2a9 7 0 0 1 18 0q-9 3-18 0z', '#6b3f1c') : shape('M-9-3l5-7 8 1 6 6-1 8-7 5-8-2-4-6z', '#7d8894') + shade('M3-9l7 6-1 8-7 5z')),
     torch: () => line('M-13 0h16', WOOD, 3.4) + `<g transform="translate(6 5) scale(.55)">${flame()}</g>`,
     barrel: () => keg(9, -17),
     rocket: () => shape('M-16-4h22q8 1 12 4-4 3-12 4h-22z', '#6f7a4a') + shape('M7-4q8 1 11 4-3 3-11 4z', '#e2473a') + shape('M-16-4l-6-5v18l6-5z', '#4b5631') + `<g transform="translate(-22 0) rotate(-90) scale(.6)">${flame()}</g>`,
     flash: () => '<path d="M-3000-3000H3000V3000H-3000z" fill="#fff6c8"/>', // ortalık aydınlanır
     blast: () => ball(0, 0, 40, '#ffb02e') + ball(0, 0, 24, '#fff3b0'),
     catapult: () => line('M-20-8L0-34 20-8', WOOD, 5) + line('M-28-8h56', WOOD, 5)
-      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${isRoach ? shape('M-48-17h18v10h-18z', '#c9583a') : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
+      + `<g data-arm transform="translate(0 -32)">${line('M14 6L-38-4', '#5b3a1e', 4)}<g data-load>${isRoach
+        ? `<g transform="translate(-39 -12)">${ball(-4, 1, 6.5, '#a85c34', 6)}${ball(4, 1, 6.5, '#964e2b', 6)}${ball(0, -4, 7, '#ba6d42', 6.5)}${dot(-2, -5, 1.8, '#fffdf6')}${dot(2, -5, 1.8, '#fffdf6')}${dot(-1.7, -5, 0.8, '#1a120c')}${dot(2.3, -5, 0.8, '#1a120c')}${line('M-3-10q-4-5-7-3M3-10q4-5 7-3', '#7a3518', 1.2)}</g>`
+        : ball(-39, -11, 8, kind === 'ant' ? '#a8642c' : '#7d8894')}</g>${shape('M-49-9h20q-3 9-10 9t-10-9z', '#5b3a1e')}</g>`
       + [-20, 20].map((x) => ball(x, -7, 8, '#8a5a34') + dot(x, -7, 2.4, '#e9dcc3')).join(''),
     scaffold({ top }) {
       const levels = [];

@@ -299,12 +299,12 @@ function dealCard(slot, order, total) {
   card.animate([
     { transform: `translate(${x}px, ${y}px) scale(${sx}, ${sy})`, opacity: 0.72 },
     { transform: 'none', opacity: 1 },
-  ], { duration: 320, delay, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  ], { duration: 500, delay, fill: 'backwards', easing: 'cubic-bezier(.18, .9, .28, 1)' });
   if (total === 1) {
     card.classList.add('fresh-draw');
-    setTimeout(() => card.classList.remove('fresh-draw'), 950);
+    setTimeout(() => card.classList.remove('fresh-draw'), 1100);
   }
-  play('kart-koy', { at: delay + 140, gain: total > 1 ? 0.32 : 0.45, pan: (order % 4) / 4 - 0.35 });
+  play('kart-koy', { at: delay + 320, gain: total > 1 ? 0.30 : 0.40, pan: (order % 4) / 4 - 0.35 });
 }
 
 const affordable = (key) => {
@@ -490,16 +490,16 @@ function render() {
     renderLastCard(game.last, game.moves, true, fromRect);
 
     // 2. Aşama: Kart yerine oturunca sahne / kule tepkisi sakin ve tek odaklı çalışır
-    const settleMs = calm.matches ? 0 : 360;
+    const settleMs = calm.matches ? 0 : 740;
     const finishBeat = () => {
       effect = null;
       // 3. Aşama: Hamle bitince yalnızca yeni gelen 1 kart soldaki kapalı desteden ele kayar
       if (game.last.mine) {
         renderHand(true);
-        schedule(afterEffect, calm.matches ? 0 : 380);
+        schedule(afterEffect, calm.matches ? 0 : 540);
       } else {
         renderHand(false);
-        schedule(afterEffect, calm.matches ? 0 : 180);
+        schedule(afterEffect, calm.matches ? 0 : 220);
       }
     };
     schedule(() => {
@@ -510,7 +510,7 @@ function render() {
         schedule(finishBeat, effect.end + 180);
       } else {
         renderBoard();
-        schedule(finishBeat, calm.matches ? 0 : 300);
+        schedule(finishBeat, calm.matches ? 0 : 340);
       }
     }, settleMs);
   } else {
@@ -550,10 +550,10 @@ function glideToLast(el, mine, fromRect) {
   }
   el.animate([
     { transform: `translate(${x}px, ${y}px) scale(${sx}, ${sy})`, opacity: 0.85 },
-    { transform: 'scale(1.03)', opacity: 1, offset: 0.82 },
+    { transform: 'scale(1.02)', opacity: 1, offset: 0.86 },
     { transform: 'none', opacity: 1 },
-  ], { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-  play('kart-koy', { at: 240, gain: 0.38, pan: 0.1 });
+  ], { duration: 700, easing: 'cubic-bezier(.16, .88, .26, 1)' });
+  play('kart-koy', { at: 560, gain: 0.38, pan: 0.1 });
 }
 
 function soundMove({ last, me, foe }, before, still = calm.matches) {

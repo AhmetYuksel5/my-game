@@ -30,7 +30,7 @@ const HAMAMCAN_WORDS = {
   stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
   texts: { burc: 'Kaçak kat +5' },
   cards: {
-    siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+    siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Böcek Mancınığı', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
     okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Saldırısı', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
     tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
   },
@@ -44,11 +44,11 @@ export const THEMES = {
     css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
       'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-weapons': 'silah', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
-      'card-siper': 'alcakduvar', 'card-barikat': 'ortaduvar', 'card-temel': 'harc', 'card-toz': 'kiriktugla', 'card-pas': 'kiriksilah', 'card-karanlik': 'kirikiksir', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
+      'card-siper': 'alcakduvar', 'card-barikat': 'ortaduvar', 'card-temel': 'harc', 'card-toz': 'kiriktugla', 'card-pas': 'kiriksilah', 'card-karanlik': 'kirikiksir', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-mancinik': 'mancinik', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
       'card-tasbuyusu': 'elarabasi', 'card-demirbuyusu': 'sandik',
       'card-okcu': 'sapanli', 'card-mizrakci': 'yayan', 'card-akinci': 'scooter', 'card-boluk': 'motor3', 'card-acemi': 'asker_yakin',
       'card-hucum': 'araba', 'card-kundakci': 'yangin', 'card-yagmaci': 'hirsiz', 'card-lagimci': 'paramotor', 'card-dev': 'otobus',
-      'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'buyuyenkule',
+      'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'buyuyenkule', 'card-lanet': 'ilac',
     },
     anims: HAMAMCAN_ANIMS,
     sounds: HAMAMCAN_SOUNDS,
