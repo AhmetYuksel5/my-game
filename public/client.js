@@ -138,6 +138,7 @@ function applyState(msg) {
 // Animasyon bitti: sıradaki hamle gösterilir, yoksa kartlar açılır
 function afterEffect() {
   effect = null;
+  payIncome(true);
   while (!effect && incoming.length) applyState(incoming.shift());
   if (effect) return;
   renderTurn();
@@ -165,6 +166,7 @@ function toLobby() {
   shown = {};
   lastMoves = null;
   handCards = [];
+  due = null;
   incoming = [];
   stopEffect();
   hideResult();
@@ -248,9 +250,10 @@ function renderStats(id, stats) {
     const name = names[key] ?? s.name;
     const diff = old ? stats[key] - old[key] : 0;
     const row = document.createElement('div');
-    row.className = `${key} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
+    const producer = key in PRODUCTION; // her tur altındaki kaynağa bu kadar ekler
+    row.className = `${key} ${producer ? 'producer' : ''} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
     row.title = name;
-    row.innerHTML = `<dt aria-label="${name}"><span>${name}</span></dt><dd>${stats[key]}</dd>`;
+    row.innerHTML = `<dt aria-label="${name}"><span>${name}</span></dt><dd>${producer ? '+' : ''}${stats[key]}</dd>`;
     row.firstChild.prepend(iconEl('stat', key));
     return row;
   }));
@@ -299,6 +302,48 @@ function showGains(gains) {
       { opacity: 0, transform: `translate(-50%, calc(-50% + ${rise}px)) scale(1)` },
     ], { duration: 1900, delay: wait, fill: 'both', easing: 'ease-out' }).onfinish = () => el.remove();
   }
+}
+
+// ---- Sıra başı geliri: üreticinin yanındaki +2, altındaki kaynağın sayısına uçar ----
+let due = null; // henüz gösterilmeyen gelir: { side, stats }
+let dueTimer;
+const beforeIncome = ({ stats }) => ({ ...stats, ...Object.fromEntries(Object.entries(PRODUCTION).map(([who, what]) => [what, stats[what] - stats[who]])) });
+function payIncome(fly) {
+  clearTimeout(dueTimer);
+  if (!due) return;
+  const { side, stats } = due;
+  due = null;
+  const id = side === 'me' ? 'my-stats' : 'foe-stats';
+  shown[id] = stats; // satırlar kart etkisi gibi yanıp sönmesin
+  renderStats(id, stats);
+  markPoor();
+  if (!fly || calm.matches) return;
+  Object.entries(PRODUCTION).forEach(([who, what], i) => {
+    const [from, to] = [who, what].map((key) => $(id).querySelector(`.${key} dd`));
+    const [a, b] = [from, to].map((el) => el.getBoundingClientRect());
+    const coin = document.createElement('b');
+    coin.className = 'income';
+    coin.textContent = `+${stats[who]}`;
+    coin.style.left = `${a.left + a.width / 2}px`;
+    coin.style.top = `${a.top + a.height / 2}px`;
+    $('floats').append(coin);
+    to.textContent = stats[what] - stats[who];
+    const dx = b.left + b.width / 2 - a.left - a.width / 2;
+    const dy = b.top + b.height / 2 - a.top - a.height / 2;
+    const out = side === 'me' ? 34 : -34; // panelin dışına doğru bir yay çizer
+    const timing = { duration: 850, delay: i * 160, fill: 'both', easing: 'ease-in-out' };
+    from.previousSibling.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.5)', offset: 0.3 }, { transform: 'none' }], timing);
+    coin.animate([
+      { transform: 'translate(-50%, -50%) scale(.9)' },
+      { transform: `translate(calc(-50% + ${out}px), calc(-50% + ${dy * 0.3}px)) scale(1.7)`, offset: 0.45 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)` },
+    ], timing);
+    setTimeout(() => {
+      coin.remove();
+      to.textContent = stats[what];
+      to.parentElement.classList.add('up');
+    }, timing.duration + timing.delay);
+  });
 }
 
 // ---- Kart dağıtma: kartlar ortadaki desteden döne döne ele gelir ----
@@ -425,6 +470,7 @@ function renderTurn() {
 
 function render() {
   const { game, foe, name } = state;
+  payIncome(false);
   if (!game) {
     show('waiting');
     renderRooms(lastRooms);
@@ -465,6 +511,7 @@ function render() {
   const before = { me: shown['my-stats'], foe: shown['foe-stats'] };
   const animateChars = settings.anim && !calm.matches;
   if (game.moves !== lastMoves) stopEffect();
+  if (newMove && !game.result) due = game.myTurn ? { side: 'me', stats: game.me.stats } : { side: 'foe', stats: game.foe.stats };
   const gains = newMove && game.last.action === 'play' ? cardGains(game, before) : [];
   if (newMove) soundMove(game, before, !animateChars);
   if (newMove && game.last.action === 'play' && animateChars) {
@@ -477,6 +524,7 @@ function render() {
   } else if (game.moves !== lastMoves) {
     renderBoard();
     showGains(gains);
+    dueTimer = setTimeout(() => payIncome(true), 400);
   }
   if (game.moves !== lastMoves && game.myTurn) {
     turnTimer = setTimeout(() => play('sira'), effect ? effect.end + 300 : game.last ? 700 : 1500);
@@ -517,8 +565,8 @@ function soundMove({ last, me, foe }, before, still = calm.matches) {
 
 function renderBoard() {
   const { me, foe } = state.game;
-  renderStats('my-stats', me.stats);
-  renderStats('foe-stats', foe.stats);
+  renderStats('my-stats', due?.side === 'me' ? beforeIncome(due) : me.stats);
+  renderStats('foe-stats', due?.side === 'foe' ? beforeIncome(due) : foe.stats);
   view.update(me.stats, foe.stats);
   markPoor();
 }
@@ -569,9 +617,7 @@ async function setView(name, remember = true) {
 
 const nickname = `Böcek ${1 + Math.floor(Math.random() * 99)}`; // ad yazmayan oyuncunun adı
 function enter(msg) {
-  const name = $('name').value.trim();
-  localStorage.setItem('name', name);
-  const request = { ...msg, name: name || nickname };
+  const request = { ...msg, name: $('name').value.trim() || nickname };
   if (ws.readyState === WebSocket.OPEN) return send(request);
   // Uyuyan sunucunun açılması birkaç saniye sürebilir; son istek bağlanınca gönderilir
   queued = request;
@@ -581,7 +627,9 @@ function enter(msg) {
 $('solo').onclick = () => enter({ t: 'solo' });
 $('create').onclick = () => enter({ t: 'create', listed: true });
 $('online').onclick = () => openOnline($('online-box').hidden);
-$('lobby-form').onsubmit = (e) => e.preventDefault(); // ad yazıp Enter'a basınca sayfa yenilenmesin
+$('name').placeholder = nickname;
+$('name').oninput = () => localStorage.setItem('name', $('name').value.trim());
+$('name').onkeydown = (e) => { if (e.key === 'Enter') $('menu').close(); };
 $('share').onclick = async () => {
   const url = `${location.origin}${location.pathname}?oda=${state.code}`;
   try {
@@ -591,7 +639,14 @@ $('share').onclick = async () => {
     if (err.name !== 'AbortError') toast(url);
   }
 };
-$('pause').onclick = () => { $('menu').showModal(); markTheme(); };
+// Aynı pencere girişte ad ve ses, oyunda tema ve çıkış da gösterir
+for (const id of ['settings', 'pause']) {
+  $(id).onclick = () => {
+    $('menu').className = id === 'pause' ? 'playing-menu' : 'lobby-menu';
+    $('continue').textContent = id === 'pause' ? 'Devam et' : 'Tamam';
+    $('menu').showModal();
+  };
+}
 $('continue').onclick = () => $('menu').close();
 $('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
 $('rematch').onclick = () => send({ t: 'rematch' });

@@ -32,11 +32,11 @@ export const THEMES = {
     anims: { lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'hamamsu' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Kule', fence: 'Duvar' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İksir', castle: 'Kule', fence: 'Duvar' },
       cards: {
         siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Hamamsu Duvarı', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
         okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
-        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İksir Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -56,11 +56,11 @@ export const THEMES = {
     anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'hamamsu' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Kule', fence: 'Bariyer' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İksir', castle: 'Kule', fence: 'Bariyer' },
       cards: {
         siper: 'Mini Bariyer', temel: 'Bol Harç', barikat: 'Hamamsu Bariyeri', devsirme: 'Bariyerden Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Dev Bariyer', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
         okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Ekibi', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
-        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İksir Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -93,23 +93,11 @@ export const THEMES = {
     land: { sky: ['#6b5bd2', '#ffc58a'], hill: '#2fa39a', grass: '#2f9e5b', tree: '#157a4e', tree2: '#5cc46b', trunk: '#8a4a22', path: '#f2b84b' },
     css: { ink: '#1c1830', paper: '#fdf4e3', bricks: '#c2381f', weapons: '#17804c', crystals: '#4b3cc4', stone: '#3d4a63', mine: '#1c5fc4', theirs: '#c42334', segment: '#e8d9f2', radius: '6px' },
   },
-  gravur: {
-    name: 'Ağaç baskı', kind: 'knight', style: { line: 1.8, ink: '#1d1611', shade: 0.0, overlay: 'hatch', print: true }, solid: { geo: 'low' },
-    me: { main: '#2c4a6e', wall: '#efdcb4', dark: '#dcc393' }, foe: { main: '#c23b22', wall: '#efdcb4', dark: '#dcc393' },
-    land: { sky: ['#e2cd9f', '#f3e6c6'], hill: '#dcc698', grass: '#cbb17c', tree: '#5a4a35', tree2: '#6e5b41', trunk: '#1d1611', path: '#efdcb4' },
-    css: { ink: '#1d1611', paper: '#f6e9cb', surface: '#fbf3de', bricks: '#a8321c', weapons: '#3d3a2a', crystals: '#2c4a6e', stone: '#5c4a36', mine: '#2c4a6e', theirs: '#b2351e', segment: '#e2cd9f', edge: '#8c7550', radius: '3px', font: 'Georgia, "Noto Serif", serif' },
-  },
   kagit: {
     name: 'Kâğıt', kind: 'knight', style: { line: 0.8, ink: '#ffffffa0', shade: 0.1, shadow: true }, solid: { geo: 'low' },
     me: { main: '#4b7f9e', wall: '#d9d3c4', dark: '#a9a290' }, foe: { main: '#c0493d', wall: '#e8cfa6', dark: '#c39c6b' },
     land: { sky: ['#b9d3cf', '#f4e8d2'], hill: '#b8c79a', grass: '#8da871', tree: '#5e7f5a', tree2: '#7c9a6b', trunk: '#8a6242', path: '#dec394' },
     css: { ink: '#3c3530', paper: '#fbf1de', bricks: '#b5553c', weapons: '#5b7d50', crystals: '#6c5b8f', stone: '#6d675d', mine: '#3f718f', theirs: '#b0433a', segment: '#ead9ba', radius: '8px' },
-  },
-  neon: {
-    name: 'Neon', kind: 'knight', style: { line: 0, neon: '#140c2a', shade: 0 }, solid: { geo: 'low', neon: '#140c2a' },
-    me: { main: '#2ee6ff', wall: '#5b8cff', dark: '#3d5fd0' }, foe: { main: '#ff3d81', wall: '#ff9a3d', dark: '#d0632f' },
-    land: { sky: ['#0b0620', '#3a1460'], hill: '#5a2bb0', grass: '#7a35ff', tree: '#24d18a', tree2: '#24d18a', trunk: '#8a5bff', path: '#ff3df0' },
-    css: { grass: '#120a26', ink: '#efeaff', paper: '#1c1338', surface: '#2b1f52', bricks: '#c4461f', weapons: '#0f8a55', crystals: '#6a3df0', stone: '#3a3468', mine: '#1565c9', theirs: '#c71f62', name1: '#7ff0ff', name2: '#ff9cc0', poor: '#2a2740', veil: '#2a2740a8', segment: '#120b28', edge: '#5b4a96', hi: '#ffe04a', radius: '12px' },
   },
   altin: {
     name: 'Altın', kind: 'knight', style: { line: 1.4, ink: '#2a1708', shade: 0.12, overlay: 'sheen' }, solid: { geo: 'smooth', shine: 120 },

@@ -89,8 +89,9 @@ const tower = (x, top, w, n, h, roof = BLUE) => Array.from({ length: n }, (_, i)
       : f([0.14, 0.43, 0.72].map((k) => `M${(x + w * k).toFixed(1)} ${y + 2.6}h${(w * 0.16).toFixed(1)}v${h - 5.6}h${(-w * 0.16).toFixed(1)}z`).join(''), i % 2 ? '#3f86ab' : '#4d6b86')
         + l(`M${i % 2 ? x - 2.5 : x + w - 8} ${y + h - 2.4}h10.5`, roof, 2.6));
 }).join('') + p(`M${x - 3} ${top - 5}h${w + 6}v5.5h${-w - 6}z`, roof, 1.6);
-const capsule = (c = RED) => p('M0-7h9a7 7 0 0 1 0 14H0z', c) + p('M0-7h-9a7 7 0 0 0 0 14H0z', '#ffffff') + f('M-9-4.5h16v2.4h-16z', '#ffffff', 0.7);
-const pill = (x, y, r2, c = '#ffffff') => p(cd(x, y, r2), c, 1.8) + l(`M${x - r2 * 0.55} ${y}h${r2 * 1.1}`, INK, 1.4);
+// İksir şişesi
+const potion = (c = '#c45be8') => p('M-4.5-16h9v10l10 15q4 9-6 10h-17q-10-1-6-10l10-15z', '#eefbff') + f('M-7.6-.2h15.2l6 9.4q2.6 6.4-5 7.3h-17.2q-7.6-.9-5-7.3z', c) + f(cd(-4, 9, 2.4) + cd(4, 5, 1.7) + cd(3, 12.5, 1.5), '#ffffff', 0.75) + l('M-5.5 3l-4 6.5', '#ffffff', 1.8)
+  + p('M-6-18.5h12v4H-6z', '#eefbff', 1.6) + p('M-4-23.5h8v5.5h-8z', WOOD, 1.6);
 const paper = (body) => p('M11 5h32l10 10v44H11z', PAPER) + p('M43 5v10h10z', '#dfe5ea') + l('M17 14h17M17 20h24', '#9fb3c4', 2) + body;
 const cross = (x, y, k = 1) => p(cd(x, y, 11 * k), RED) + l(`M${x - 5 * k} ${y - 5 * k}l${10 * k} ${10 * k}M${x + 5 * k} ${y - 5 * k}l${-10 * k} ${10 * k}`, '#ffffff', 3.4 * k);
 const sign = (x, y, k = 1, c = BLUE) => p(`M${x - 7 * k} ${y - 7 * k}h${14 * k}v${14 * k}h${-14 * k}z`, c, 1.7) + l(`M${x - 3 * k} ${y - 4 * k}v${8 * k}M${x + 3 * k} ${y - 4 * k}v${8 * k}M${x - 3 * k} ${y}h${6 * k}`, '#ffffff', 2 * k);
@@ -111,7 +112,7 @@ const ICONS = {
   'stat-soldiers': at(32, 37, 1.2, head({ hat: HAT.kepi, antenna: false })),
   'stat-weapons': at(32, 36, 1.35, ammo()),
   'stat-mages': at(32, 38, 1.15, head({ hat: HAT.ayna, antenna: false })),
-  'stat-crystals': at(26, 24, 1.35, capsule(), -40) + at(42, 44, 1.2, capsule('#3f86d8'), 25) + pill(48, 17, 8) + pill(16, 49, 7, '#ffe45c'),
+  'stat-crystals': at(32, 36, 1.4, potion()),
   'stat-castle': l('M25 9V2', INK, 2) + p('M26 2l11 3-11 3z', RED, 1.3) + tower(14, 12, 36, 4, 12),
   'stat-fence': wire(4, 16, 8) + wall(4, 18, 4, 4, 14, 10),
   // Tuğla kartları
@@ -142,7 +143,7 @@ const ICONS = {
   'card-kristalbuyusu': ll('M46 4v52M38 58h16M46 8H26', '#8a94a0', 2.4) + p('M16 9h20q3 0 3 3v22q0 8-9 9v4h-8v-4q-9-1-9-9V12q0-3 3-3z', '#eaf7fb') + f('M14.4 22h23.200v12q0 6-8 7.400h-7q-8.200-1.400-8.200-7.400z', '#7fd3f0') + sign(26, 17, 0.5, RED) + l('M26 47q0 12-14 11', '#5fb6d6', 2.4),
   'card-toz': paper(l('M17 27h26M17 33h18', '#9fb3c4', 2) + `<g transform="rotate(-14 32 44)">${p('M16 38h32v12H16z', '#ffd9d2', 2.4)}${l('M21 44h22', RED, 3)}</g>`) + at(49, 50, 0.8, p('M-13-7h11l-3 6 4 8h-12zM3-7H13V7H4l-3-7z', BRICK)),
   'card-pas': at(30, 35, 1.18, ammo('#7b8560')) + cross(46, 46, 0.95),
-  'card-karanlik': p('M17 18h26q4 3 4 9v26q0 5-5 5H18q-5 0-5-5V27q0-6 4-9z', '#f0b45c') + f('M16 30q0-6 4-9h4q-4 4-4 10v22h-4z', '#ffffff', 0.4) + p('M15 7h30v11H15z', '#ffffff') + l('M20 8v9M25 8v9M30 8v9M35 8v9M40 8v9', '#b9c3cc', 1.4) + p('M13 32h34v15H13z', '#ffffff', 1.8) + cross(47, 47),
+  'card-karanlik': at(29, 36, 1.3, potion('#a9a3b5')) + cross(47, 46),
   'card-kahin': hero({ hat: HAT.ayna, wear: 'duktur', look: [1, 0] }, RED, 1, 27, 27) + arm('M38 51q9 0 11-6') + at(52, 38, 0.9, p('M-9-13H9v26H-9z', '#b9793f') + p('M-6-9H6V9H-6z', PAPER, 1.4) + l('M-3-4h6M-3 0h6M-3 4h4', '#9fb3c4', 1.5)),
   'card-ejderha': l('M10 14h44M14 14v8M50 14v8', '#2c323b', 3.2) + p('M4 11h18v4H4zM42 11h18v4H42z', '#9aa4b0', 1.4) + p('M22 10h20v11H22z', '#3b424d', 1.7) + l('M22 21l-4 10M42 21l4 10', '#2c323b', 2.4) + at(32, 43, 0.68, head({ brow: 1, antenna: false, wings: false })),
   'card-ankakusu': heart(11, 14, 0.72) + heart(54, 18, 0.72) + star(54, 46, 5, '#ffd23f') + hero({ hamamsu: true, hat: HAT.fiyonk, wear: 'hamamsu' }, '#ff85b3', 1, 31, 31),
