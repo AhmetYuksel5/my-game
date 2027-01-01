@@ -103,21 +103,58 @@ async function scene() {
     return g;
   }
 
-  function truck() {
+  // Düzgün bir binanın tepesine çıkılmış, sıvasız ve yamuk kaçak kat
+  function illegal() {
     const g = new THREE.Group();
-    const red = { rough: 0.35, metal: 0.1 };
-    box(g, '#2a2d32', [0, 13, 0], [150, 7, 34]);
-    box(g, '#2f76d0', [57, 36, 0], [34, 40, 46], red);
-    box(g, '#2f76d0', [76, 27, 0], [8, 22, 46], red);
-    box(g, '#a9d6ea', [74.4, 45, 0], [1.6, 17, 39], { rough: 0.1, map: false });
-    box(g, '#a9d6ea', [60, 45, 23.2], [19, 15, 1.4], { rough: 0.1, map: false });
-    box(g, '#dfe6ec', [80.6, 19, 0], [2.4, 7, 46], { rough: 0.3, metal: 0.5 });
-    for (const z of [-16, 16]) tube(g, '#fff3b0', [80.8, 28, z], 4, 1.6, { glow: 0.5, map: false }, [0, 0, Math.PI / 2]);
-    box(g, '#c98a3d', [-18, 20, 0], [106, 5, 50]);
-    for (const z of [-25, 25]) box(g, '#e0a04e', [-18, 27, z], [106, 11, 2.4]);
-    box(g, '#e0a04e', [-71, 27, 0], [2.4, 11, 50]);
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - (j === 2 ? 1 : 0); i++) { const b = brick(['#d8643a', '#e07448', '#c8552e'][(i + j) % 3]); b.scale.setScalar(0.78); b.position.set(-50 + i * 32.5 + (j === 2 ? 16 : 0), 33 + j * 19.6, 12); g.add(b); const c = b.clone(); c.position.z = -12; g.add(c); }
-    for (const x of [-52, -26, 54]) for (const z of [-20, 20]) { tube(g, '#22252a', [x, 12, z], 12, 9, { rough: 0.9 }, [Math.PI / 2, 0, 0]); tube(g, '#cfd7df', [x, 12, z + Math.sign(z) * 4.8], 5.4, 1, { rough: 0.3, metal: 0.6, map: false }, [Math.PI / 2, 0, 0]); }
+    const [W, H, D] = [84, 27, 64];
+    box(g, '#8f8a80', [0, -2, 0], [W + 26, 4, D + 26]);
+    for (let i = 0; i < 2; i++) {
+      const y = i * H;
+      box(g, '#eef3f7', [0, y + H / 2, 0], [W, H, D]);
+      box(g, '#4f86c0', [0, y + H - 1, 0], [W + 5, 3, D + 5]);
+      for (const x of [-27, 0, 27]) { box(g, '#ffffff', [x, y + 13, D / 2], [17, 17, 1.6]); box(g, '#7fbfe0', [x, y + 13, D / 2 + 0.6], [14, 14, 1.4], { rough: 0.12, map: false }); }
+      for (const z of [-15, 15]) box(g, '#7fbfe0', [W / 2 + 0.4, y + 13, z], [1.4, 14, 14], { rough: 0.12, map: false });
+    }
+    const top = new THREE.Group(); // kaçak kat
+    const [w, h, d] = [72, 34, 54];
+    for (let row = 0; row < 7; row++) {
+      for (let k = 0; k < 7; k++) {
+        const shift = row % 2 ? 5 : 0;
+        const x = -w / 2 + k * 10.6 + shift;
+        const door = (row < 5 && Math.abs(x - 14) < 9) || (row > 1 && row < 5 && Math.abs(x + 18) < 8);
+        if (x < w / 2 - 3 && !door && !(row === 6 && k > 4)) { const b = box(top, ['#cf5f38', '#dd7248', '#b9502d'][(row * 3 + k) % 3], [x + 5, row * 4.9 + 2.6, d / 2], [10, 4.3, 6]); b.rotation.z = (rnd() - 0.5) * 0.05; }
+        if (k < 5 && !(row === 6 && k > 2)) box(top, ['#cf5f38', '#dd7248', '#b9502d'][(row + k) % 3], [w / 2, row * 4.9 + 2.6, -d / 2 + k * 10.6 + shift + 4], [6, 4.3, 10]);
+      }
+    }
+    box(top, '#c9c2b4', [0, 1, 0], [w + 8, 3, d + 8]);
+    box(top, '#3a2018', [0, h / 2, -6], [w - 8, h - 4, d - 16]);
+    for (const [x, z] of [[-34, 26], [36, 26], [36, -26], [-34, -26]]) { box(top, '#b9b2a5', [x, h / 2 + 2, z], [7, h + 4, 7]); for (const q of [-2, 2]) tube(top, '#9a4a2a', [x + q, h + 13, z + q], 0.9, 20 + rnd() * 8, { rough: 0.6, metal: 0.5, map: false }); }
+    for (let k = 0; k < 9; k++) box(top, k % 2 ? '#8fb7c9' : '#a9cbd9', [-26 + k * 6.6, h + 6, 2], [6.6, 1.6, d + 18], { rough: 0.35, metal: 0.4 }, [0.1, 0, -0.07]); // oluklu sac
+    for (const x of [-6, 20]) { const t = tube(top, '#3b3f46', [x, h + 9.5, 14], 8, 5, { rough: 0.9 }); t.scale.set(1, 1, 1); } // sac uçmasın diye lastik
+    top.position.set(7, 2 * H + 1, 2);
+    top.rotation.set(0, 0.09, -0.045);
+    g.add(top);
+    for (const x of [-46, -34]) tube(g, '#c08a4a', [x, 44, D / 2 + 9], 1.3, 92, { map: false }, [-0.17, 0, 0]); // merdiven
+    for (let k = 0; k < 11; k++) tube(g, '#c08a4a', [-40, 6 + k * 7.6, D / 2 + 15.6 - k * 1.3], 1, 12, { map: false }, [0, 0, Math.PI / 2]);
+    return g;
+  }
+
+  function wheelbarrow() {
+    const g = new THREE.Group();
+    const tray = add(g, new THREE.CylinderGeometry(50, 30, 26, 4, 1), mat('#2f9a5a', { rough: 0.4, metal: 0.25 }), [0, 34, 0]);
+    tray.geometry.rotateY(Math.PI / 4);
+    tray.scale.set(1.15, 1, 0.8);
+    for (const z of [-19, 19]) {
+      tube(g, '#c98a3d', [-34, 26, z], 2.6, 112, {}, [0, 0, Math.PI / 2 - 0.16]);
+      tube(g, '#22252a', [-86, 35, z], 3.6, 15, { rough: 0.8 }, [0, 0, Math.PI / 2 - 0.16]);
+      tube(g, '#5b636d', [-26, 11, z], 2, 24, { metal: 0.5, map: false });
+      tube(g, '#5b636d', [34, 15, z * 0.5], 2, 34, { metal: 0.5, map: false }, [0, 0, 0.9]);
+    }
+    tube(g, '#22252a', [50, 13, 0], 14, 9, { rough: 0.9 }, [Math.PI / 2, 0, 0]);
+    tube(g, '#f2b632', [50, 13, 0], 8, 10, { rough: 0.4 }, [Math.PI / 2, 0, 0]);
+    const put = (x, y, z, ry, rz, c) => { const b = brick(c); b.scale.setScalar(0.72); b.position.set(x, y, z); b.rotation.set(0, ry, rz); g.add(b); };
+    [[-22, -11], [9, -11], [-22, 11], [9, 11]].forEach(([x, z], k) => put(x, 51, z, 0.05 * k, 0, ['#d8643a', '#c8552e', '#e07448', '#d8643a'][k]));
+    put(-13, 68.5, 2, 0.1, 0, '#c8552e'); put(17, 69, 4, -0.2, 0, '#e07448'); put(0, 86, 2, 0.35, 0.06, '#d8643a');
     return g;
   }
 
@@ -137,10 +174,80 @@ async function scene() {
     return g;
   }
 
-  function barrier() {
+  const plank = (g, y, n, w = 18, h = 20, z = 0) => { for (let i = 0; i < n; i++) box(g, i % 2 ? '#ffffff' : '#e2382b', [(i - (n - 1) / 2) * w, y, z], [w, h, 7], { rough: 0.5 }); };
+  const lamp = (g, x, y) => tube(g, '#ffb52e', [x, y, 0], 5.4, 9, { rough: 0.2, glow: 0.5, map: false });
+  const legs = (g, x, h) => { for (const t of [-0.3, 0.3]) box(g, '#4b525c', [x, h / 2, -t * h * 0.5], [5, h * 1.05, 4], { metal: 0.4, rough: 0.5 }, [t, 0, 0]); };
+  function stand(rows, n) { // ayaklı bariyer
     const g = new THREE.Group();
-    for (let i = 0; i < 7; i++) box(g, i % 2 ? '#ffffff' : '#e2382b', [-54 + i * 18, 0, 0], [18, 20, 7], { rough: 0.5 });
-    for (const x of [-46, 46]) tube(g, '#ffb52e', [x, 15, 0], 5.4, 9, { rough: 0.2, glow: 0.5, map: false });
+    for (let r = 0; r < rows; r++) plank(g, 26 + r * 28, n, 18, 18);
+    const x = (n - 2) * 9;
+    legs(g, -x, 24 + rows * 26); legs(g, x, 24 + rows * 26);
+    lamp(g, -x, 42 + (rows - 1) * 28); lamp(g, x, 42 + (rows - 1) * 28);
+    return g;
+  }
+  // Bahçe duvarı: taş ayaklı tuğla duvar, üstünde sarmaşık
+  function gardenWall(rows, cols, chunk = false) {
+    const g = new THREE.Group();
+    const W = cols * 21;
+    const H = rows * 10;
+    for (let r = 0; r < rows; r++) for (let k = 0; k <= cols; k++) {
+      const x = (k - cols / 2) * 21 + (r % 2 ? 0 : 10.5);
+      const edge = Math.abs(x) > W / 2 - 8;
+      if (Math.abs(x) > W / 2 || (chunk && edge && (r + k) % 2)) continue;
+      box(g, ['#c65a36', '#d56c44', '#b54e2e', '#cf6239'][(r * 3 + k * 2) % 4], [x, r * 10 + 5, 0], [edge && !chunk ? 12 : 20, 9, 16]);
+    }
+    box(g, '#ddd3c0', [0, H / 2, 0], [W - 14, H - 2, 13]); // harç
+    if (chunk) return g;
+    for (const x of [-W / 2, W / 2]) {
+      box(g, '#d8cdb8', [x, H / 2 + 3, 0], [17, H + 10, 24]);
+      box(g, '#c3b8a2', [x, H + 10, 0], [23, 5, 30]);
+      add(g, new THREE.SphereGeometry(8, 24, 16), mat('#e4dac7'), [x, H + 20, 0]);
+    }
+    box(g, '#cfc4ae', [0, H + 2, 0], [W - 16, 5, 23]);
+    box(g, '#9a937f', [0, -2, 0], [W + 34, 4, 40]);
+    const leaf = new THREE.SphereGeometry(1, 10, 8);
+    const greens = ['#4f8f3a', '#63a548', '#3f7a30'];
+    for (let n = 0; n < 130; n++) {
+      const t = rnd();
+      const x = -W / 2 + 12 + t * (W - 24);
+      const hang = (0.25 + 0.75 * Math.abs(Math.sin(t * 7.3))) * H * 0.62;
+      const y = H + 5 - rnd() * hang;
+      const o = add(g, leaf, mat(n % 11 === 0 ? '#ff7fa8' : greens[n % 3], { map: false }), [x, y, 9 + rnd() * 4]);
+      o.scale.set(3.6 + rnd() * 2, 2.6 + rnd() * 1.5, 1.8);
+      o.rotation.z = rnd() * 3;
+    }
+    return g;
+  }
+
+  // Yayan baskının elindekiler
+  function broom() {
+    const g = new THREE.Group();
+    tube(g, '#c98a3d', [0, 30, 0], 2.6, 130);
+    tube(g, '#d8402f', [0, 99, 0], 6, 9, { rough: 0.5 });
+    const head = add(g, new THREE.CylinderGeometry(20, 7, 40, 24), mat('#f0c04a'), [0, 122, 0]);
+    head.scale.z = 0.45;
+    for (let k = -3; k <= 3; k++) box(g, '#c9952e', [k * 4, 124, 7.5 - Math.abs(k)], [0.9, 32, 1.4], {}, [0.1, 0, -k * 0.06]);
+    return g;
+  }
+  function pan() {
+    const g = new THREE.Group();
+    tube(g, '#3a3f47', [0, 62, 0], 32, 7, { rough: 0.35, metal: 0.6, map: false }, [Math.PI / 2, 0, 0]);
+    tube(g, '#17191d', [0, 62, 1.8], 27, 5, { rough: 0.5, metal: 0.4, map: false }, [Math.PI / 2, 0, 0]);
+    box(g, '#22252a', [0, 8, 0], [8, 50, 5], { rough: 0.6 });
+    return g;
+  }
+  function pin() {
+    const g = new THREE.Group();
+    tube(g, '#e2b071', [0, 50, 0], 10, 78);
+    for (const y of [2, 98]) tube(g, '#b9783a', [0, y, 0], 4.5, 20);
+    return g;
+  }
+  function sack() {
+    const g = new THREE.Group();
+    const pts = [[0, -34], [26, -33], [36, -20], [37, -4], [30, 14], [15, 28], [7, 33], [9, 38], [15, 46]].map(([x, y]) => new THREE.Vector2(x, y));
+    const o = add(g, new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(40), 40), mat('#c79a5b'), [0, 0, 0]);
+    o.material.side = THREE.DoubleSide;
+    add(g, new THREE.TorusGeometry(8, 2, 10, 30), mat('#7a4f24'), [0, 33, 0], [Math.PI / 2, 0, 0]);
     return g;
   }
 
@@ -149,14 +256,21 @@ async function scene() {
   const shots = {
     tugla: [() => brick(), [0.62, 0.42]],
     tuglalar: [() => group(at(brick('#c8552e'), -23, 0, 0), at(brick('#d8643a'), 23, 0, 0), at(brick('#e07448'), 0, 26, 0, 0.16)), [0.5, 0.34]],
-    kacakkat: [() => tower(2), [0.5, 0.26]],
+    kacakkat: [() => illegal(), [0.42, 0.2]],
     kule: [() => tower(5), [0.5, 0.2]],
     gokdelen: [() => tower(10, { rebar: false }), [0.5, 0.16]],
     logo: [() => tower(4, { accent: '#e2473a', rebar: false }), [0.35, 0.1]],
     logoduz: [() => tower(4, { accent: '#e2473a', top: false }), [0.35, 0.1]],
-    kamyon: [() => truck(), [0.62, 0.24]],
+    elarabasi: [() => wheelbarrow(), [0.5, 0.26]],
+    alcakduvar: [() => gardenWall(4, 6), [0.42, 0.2]],
+    ciftbariyer: [() => stand(2, 7), [0.45, 0.16]],
+    yuksekduvar: [() => gardenWall(13, 6), [0.42, 0.12]],
+    duvarparcasi: [() => gardenWall(4, 5, true), [0.35, 0.14]],
+    supurge: [() => broom(), [0.3, 0.05]],
+    tava: [() => pan(), [0.4, 0.05]],
+    oklava: [() => pin(), [0.3, 0.05]],
+    cuval: [() => sack(), [0.3, 0.1]],
     sandik: [() => crate(), [0.5, 0.3]],
-    bariyer: [() => barrier(), [0.3, 0.14]],
   };
   const result = {};
   for (const [name, [make, [yaw, pitch]]] of Object.entries(shots)) {

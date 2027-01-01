@@ -7,15 +7,14 @@
 export const HAMAMCAN_QUIPS = {
   dev: {
     say: ['Yiğidim, buraları bi aydınlat hele!', 'Gülüm, buraları bi aydınlat hele!', 'Aslanım, buraları bir aydınlat hele!', 'Kurban olduğum, şuraları bi aydınlat hele!', 'İki gözüm, buraları aydınlat hele!', 'Kirvem, burayı aydınlat hele!'],
-    reply: ['Duktur yok mu duktur?!'],
+    reply: ['Doktor yok mu doktor?!'],
   },
   ankakusu: {
     say: ['Divalar yemek yapmaz.', 'Ben divayım, para vermem.', 'Ben divayım canım.', 'Ben divayım, yatarak giderim.', 'Divayım ben, diva!'],
     reply: [null, null, 'Ezik, sen diva değilsin!', null, null],
   },
-  barikat: { say: ['Divalar bariyer açmazmış!'] },
   kahin: { say: ['Taburcu edicez.'] },
-  lanet: { say: [null], reply: ['Duktur yok mu duktur?!'] },
+  lanet: { say: [null], reply: ['Doktor yok mu doktor?!'] },
 };
 
 // Hamamcan+ (hamamcan3d): yalnızca akımda gerçekten geçen replikler + karakter ses kişilikleri ve balon avatarları
@@ -25,7 +24,7 @@ export const HAMAMCAN_QUIPS = {
 export const HAMAMCAN_PLUS_QUIPS = {
   dev: {
     say: ['Yiğidim, buraları bi aydınlat hele!', 'Gülüm, buraları bi aydınlat hele!', 'Aslanım, buraları bir aydınlat hele!', 'Kurban olduğum, şuraları bi aydınlat hele!', 'İki gözüm, buraları aydınlat hele!', 'Kirvem, burayı aydınlat hele!'],
-    reply: ['Duktur yok mu duktur?!', 'Doktor yok mu?! Adam ölüyor!'],
+    reply: ['Doktor yok mu doktor?!', 'Doktor yok mu?! Adam ölüyor!'],
     voice: 'komutan', replyVoice: 'panik', avatar: 'card-dev', replyAvatar: 'card-kundakci',
   },
   ankakusu: {
@@ -33,19 +32,14 @@ export const HAMAMCAN_PLUS_QUIPS = {
     reply: [null, null, 'Ezik, sen diva değilsin!', null, null],
     voice: 'diva', replyVoice: 'muhittin', avatar: 'card-ankakusu', replyAvatar: 'card-okcu',
   },
-  barikat: {
-    say: ['Divalar bariyer açmazmış!'],
-    reply: ['Ezik, sen diva değilsin!'],
-    voice: 'diva', replyVoice: 'muhittin', cue: 'diva', avatar: 'card-ankakusu', replyAvatar: 'card-okcu',
-  },
   kahin: {
     say: ['Taburcu edicez.'],
-    reply: ['Duktur yok mu duktur?!'],
+    reply: ['Doktor yok mu doktor?!'],
     voice: 'duktur', replyVoice: 'panik', avatar: 'card-kahin', replyAvatar: 'card-kundakci',
   },
   lanet: {
     say: [null],
-    reply: ['Duktur yok mu duktur?!', 'Doktor yok mu?! Adam ölüyor!'],
+    reply: ['Doktor yok mu doktor?!', 'Doktor yok mu?! Adam ölüyor!'],
     replyVoice: 'panik', replyAvatar: 'card-kundakci',
   },
   akinci: {

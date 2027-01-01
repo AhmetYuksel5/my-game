@@ -128,6 +128,9 @@ export function createArt(theme) {
     },
   };
   const TOOLS = {
+    averel: () => (isRoach ? line('M11 0V-36', WOOD, 2) + shape('M7-36h8l4 12H3z', '#ffd23f') : ''), // süpürge
+    ortanca: () => (isRoach ? line('M10-14l5-10', '#22252a', 2.6) + ball(17, -30, 7, '#3a3f47') : ''), // tava
+    bucur: () => (isRoach ? line('M10-6l7-26', WOOD, 2.2) + line('M11.3-11l4.4-16', '#e2b071', 6) : ''), // oklava
     bow: () => (isRoach ? line('M5-20l7-5', hand, 2.6) + line('M12-22v-6M12-28l-4-6M12-28l4-6', WOOD, 2.2) : line('M9-30L4-19l5 11', '#ffffff', 0.8) + line('M9-31q12 12 0 24', WOOD, 2.6) + line('M1-19h8', hand, 2.6)),
     sword: () => line('M5-18l5 1', hand, 2.6) + shape('M9-18l9-15 3 1-8 16z', STEEL) + line('M8-20l6 5', GOLD, 2),
     hammer: () => `<g data-arm transform="translate(4 -19)">${line('M0 0l11-3', hand, 2.6)}${line('M9 2l4-13', WOOD, 2.6)}${shape('M7-18h13v8H7z', '#7d8894')}</g>`,
@@ -151,6 +154,7 @@ export function createArt(theme) {
     komutan: 0.39, hastane: 1.05, otobus: 1.22,
     scooter: 0.61, motor: 0.82, araba: 1.46,
     drone: 0.67, paramotor: 0.58, sapanli: 0.59, hamamsu: 0.33,
+    motor3: 0.72, averel: 0.56, ortanca: 0.64, bucur: 0.71, hirsiz: 0.62,
   };
   const cgi = (name, h, x = 0, y = 0) => {
     const iw = +(h * (CGI_RATIO[name] ?? 0.5)).toFixed(1);
@@ -167,7 +171,9 @@ export function createArt(theme) {
       return ring + cgi('usta', 62)
         + `<g data-arm transform="translate(10 -20)">${line('M0 0l7-11', WOOD, 2.4)}${shape('M2-16h11v6H2z', '#cfd7df')}</g>`;
     }
-    if (has('hood') && has('sack')) return ring + TOOLS.sack() + cgi('sivil', 60);
+    if (has('mask')) return ring + cgi('hirsiz', 64);
+    const walker = ['averel', 'ortanca', 'bucur'].find(has); // yayan baskının üçlüsü
+    if (walker) return ring + cgi(walker, 64, { averel: 7, ortanca: 9, bucur: 9 }[walker]);
     if (has('hood') && has('barrel')) return ring + cgi('sivil', 60) + keg(12, -16);
     if (has('hood') && has('bow')) return ring + cgi('sapanli', 64);
     if (has('hood')) return ring + cgi('deli', 62);
@@ -201,7 +207,7 @@ export function createArt(theme) {
 
   const rider = (color) => {
     if (kind === 'roach3d') {
-      return `<ellipse cx="0" cy="-1" rx="28" ry="5" fill="${color}" opacity=".62" stroke="#fff" stroke-width="1"/>` + cgi('motor', 76, 0, 2);
+      return `<ellipse cx="0" cy="-1" rx="28" ry="5" fill="${color}" opacity=".62" stroke="#fff" stroke-width="1"/>` + cgi('motor3', 96, 0, 2);
     }
     const steed = isRoach
       ? shape('M-26-12q0-9 9-9h16l4 7h6l5-15h-6v-4h11l3 22q-4 6-11 5h-28q-8 1-9-6z', '#e2473a') + shape('M-34-34h17v14h-17z', '#ffd23f') + ball(-18, -7, 7, '#4a4f57') + ball(17, -7, 7, '#4a4f57') + dot(-18, -7, 2.6, '#dfe6ee') + dot(17, -7, 2.6, '#dfe6ee')
@@ -367,22 +373,16 @@ export function createArt(theme) {
   };
   CASTLES.roach = (t) => tower(t, { ink: '#5b5f66', ledge: '#b9b3a6', pane: '#a9d3e6', warm: '#ffd95a' });
   CASTLES.roach3d = (t) => tower(t, { ink: '#58606d', ledge: '#c2bcb0', pane: '#9ed4ec', warm: '#ffe588' });
+  const gardenWall = () => {
+    let marks = '';
+    for (let y = 12; y < 240; y += 10) marks += `M0 ${y}h18v1.5H0zM${(y - 2) % 20 ? 5 : 12} ${y}h1.5v10h-1.5z`;
+    const leaves = [[-1, 4], [6, 7], [14, 5], [20, 9], [1, 13], [17, 17], [-1, 22], [19, 26]].map(([x, y], i) => dot(x, y, 4.2 - i * 0.2, i % 2 ? '#4f8f3a' : '#6bab4c')).join('');
+    return shape('M0 0h18v240H0z', '#c9583a') + flat(marks, '#f0c4ad') + shape('M-4-6h26v9H-4z', '#dcd1bc') + dot(9, -10, 5, '#e8dfcd') + leaves + dot(5, 12, 1.9, '#ff7fa8') + dot(18, 12, 1.9, '#ff7fa8') + dot(0, 18, 1.7, '#ff7fa8');
+  };
   const FENCES = {
-    // Tuğla duvar, üstünde dikenli tel
-    roach: () => {
-      let marks = '';
-      for (let y = 10; y < 240; y += 10) marks += `M0 ${y}h18v1.5H0zM${y % 20 ? 5 : 12} ${y}h1.5v10h-1.5z`;
-      return line('M-3-9q3-7 6 0t6 0 6 0 6 0', '#8a94a0', 1.2) + shape('M0 0h18v240H0z', '#c9583a') + flat(marks, '#f0c4ad') + shape('M-3-4h24v7H-3z', '#cfcabf');
-    },
-    // Beton bariyer: kırmızı-beyaz şeritler ve metal dikenli tel
-    roach3d: () => {
-      let seams = '';
-      for (let y = 16; y < 240; y += 16) seams += `M0 ${y}h18v1.8H0z`;
-      return line('M-4-11q4-8 8 0t8 0 8 0', '#8a94a0', 1.6)
-        + shape('M0 0h18v240H0z', '#9298a1') + flat(seams, '#69707a')
-        + shape('M-4-6h26v11H-4z', '#f7f7f7')
-        + flat('M-3-6h6v11h-6zM9-6h6v11H9z', '#d9342b');
-    },
+    // Bahçe duvarı: tuğla, taş harpuşta ve sarmaşık
+    roach: () => gardenWall(),
+    roach3d: () => gardenWall(),
     knight: () => {
       let marks = '';
       for (let y = 8; y < 240; y += 12) marks += `M0 ${y}h18v1.8H0zM${y % 24 === 8 ? 5 : 12} ${y}h1.8v12h-1.8z`;

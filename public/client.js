@@ -240,6 +240,7 @@ function cardEl(key, tag = 'div') {
   cost.className = 'cost';
   cost.append(iconEl('stat', res), String(amount));
   el.prepend(cost);
+  if (tag === 'button') el.setAttribute('aria-label', `${words.cards?.[key] ?? card.name}: ${describe(card, words.stats)}. Bedeli ${amount}`);
   return el;
 }
 
@@ -705,6 +706,12 @@ function applyVolume() {
   }
 }
 $('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
+function applyTitles() {
+  $('titles-toggle').checked = settings.titles;
+  document.body.classList.toggle('no-titles', !settings.titles);
+}
+$('titles-toggle').onchange = () => { saveSetting('titles', $('titles-toggle').checked); applyTitles(); };
+applyTitles();
 $('anim-toggle').onchange = () => {
   saveSetting('anim', $('anim-toggle').checked);
   if (!settings.anim && effect) {

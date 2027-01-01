@@ -77,7 +77,7 @@ export function describe(card, stats = {}) {
   return card.effects
     .map((e) => {
       if (e.attack) return `Saldırı ${e.attack}`;
-      if (e.steal) return `${e.steal}'er kaynak çal\nRakip −${e.steal}, sen +${e.steal}`;
+      if (e.steal) return `${e.steal}'er kaynak çal`;
       return `${e.who === 'enemy' ? 'Rakip ' : ''}${stats[e.stat] ?? STATS[e.stat].name} ${signed(e.delta)}`;
     })
     .join('\n');

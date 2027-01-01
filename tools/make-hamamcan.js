@@ -105,6 +105,8 @@ const redo = (x, y, r) => ll(`M${x - r} ${y - 3}a${r} ${r} 0 0 1 ${r * 1.75} ${-
 
 const hero = (opts, towel, s = 1, x = 32, y = 26) => at(x, y + 3, s * 0.86, bust(towel, opts.wear) + head(opts));
 
+// Hırsızın beresi ve göz maskesi
+const MASKE = p('M-13-14q-1-14 13-14t13 14z', '#2c2440') + p('M-15-16q15-5 30 0v4q-15-5-30 0z', RED, 1.6) + p(cd(0, -28.5, 2.8), RED, 1.4) + `<path fill-rule="evenodd" d="M-19.5-11q19.5-5 39 0l1 8q-9 7-16 2.5-4.5-3-9 0-7 4.5-16-2.5z${cd(-9.6, -7, 6.6)}${cd(9.6, -7, 6.6)}" fill="#1d1b26"/>`;
 const ICONS = {
   // Kaynaklar
   'stat-builders': at(27, 40, 1.12, head({ hat: HAT.baret, antenna: false, wings: false })) + at(53, 44, 1, ll('M0 14V-4', WOOD, 3) + p('M-8-12h15v8H-8z', '#7d8894')),
@@ -116,11 +118,11 @@ const ICONS = {
   'stat-castle': l('M25 9V2', INK, 2) + p('M26 2l11 3-11 3z', RED, 1.3) + tower(14, 12, 36, 4, 12),
   'stat-fence': wire(4, 16, 8) + wall(4, 18, 4, 4, 14, 10),
   // Tuğla kartları
-  'card-siper': [[17, 48], [46, 48], [32, 33], [32, 50]].map(([x, y]) => at(x, y, 1, p('M-13-6q13-5 26 0 5 6 0 12-13 4-26 0-5-6 0-12z', '#cdb27a') + l('M-9-2q8-2 14 0', '#8f7440', 1.4) + p('M12-5l5-3v5z', '#cdb27a', 1.5))).join(''),
+  'card-siper': wall(5, 36, 4, 3, 13.5, 7) + p('M3 31h58v6H3z', CONCRETE),
   'card-temel': p('M12 28h32l-5 30H17z', '#7d8894') + p('M9 24h38v7H9z', '#96a1ad') + p('M12 24q6-11 16-7 8-6 15 7z', CONCRETE) + l('M12 28Q28-6 44 28', INK, 1.8) + at(48, 22, 1, ll('M4 12L12 26', WOOD, 3) + p('M-10-6l14 6 2 12q-12-4-16-18z', '#dfe6ee')),
-  'card-barikat': p('M8 30h9v28H8z', '#ff9ec4') + p('M5 22h15v11H5z', '#5a6672') + f(cd(12.5, 27, 2.6), '#ff5f9a') + p('M18 24h43v8H18z', '#ffffff') + f('M22 25h7v6h-7zM36 25h7v6h-7zM50 25h7v6h-7z', '#ff6fa3') + p('M53 32h5v26h-5z', '#8a94a0') + heart(38, 46, 0.9),
+  'card-barikat': ll('M14 14l-6 44M14 14l6 44M50 14l-6 44M50 14l6 44', '#5b636d', 3) + [22, 37].map((y) => p(`M4 ${y}h56v10H4z`, '#ffffff') + f([6, 22, 38, 54].map((x) => `M${x} ${y + 1}h${x > 50 ? 5 : 8}l-3 8h-${x > 50 ? 4 : 8}z`).join(''), RED)).join('') + p(cd(14, 13, 4.5) + cd(50, 13, 4.5), '#ffb52e'),
   'card-devsirme': wall(3, 24, 3, 5, 11, 7) + p('M17 37h18v12H17z', '#4a2013', 1.5) + at(47, 27, 0.66, head({ look: [-3, 1] })) + ll('M50 41q-2 7-9 5', LIMB, 2.8) + at(31, 43, 0.72, brick('#e0784e')) + l('M40 33l4-3M39 54l5 2', INK, 1.8),
-  'card-burc': p('M8 50h48v8H8z', CONCRETE) + p('M12 30h7v20h-7zM29 30h7v20h-7zM46 30h7v20h-7z', '#b9b3a6') + p('M6 23h52v8H6z', CONCRETE) + l('M12 23V8M18 23V12M30 23V7M36 23V11M48 23V8M53 23V12', '#8f4a2a', 2.2) + p('M20 36h8v7h-8z', RED, 1.5) + p('M37 36h8v9h-8z', BLUE, 1.5) + l('M19 36h27', INK, 1.4),
+  'card-burc': tower(13, 32, 38, 2, 14) + `<g transform="rotate(-4 32 28)">${wall(13, 14, 3, 3, 11, 5)}${p('M20 18h7v8h-7zM34 18h7v11h-7z', '#3a2018', 1.5)}${p('M8 9l44-3v5L8 14z', '#cfd7df')}</g>` + l('M15 6V2M20 6V1M44 4V1M48 4V2', '#8f4a2a', 2),
   'card-cirak': hero({ hat: HAT.baret }, '#ffb02e', 1.05, 28, 28) + arm('M38 52q10-2 11-9') + at(52, 32, 0.9, ll('M0 12V2', WOOD, 3) + p('M-8-12q8-6 16 0L4 3h-8z', '#dfe6ee')),
   'card-mancinik': ll('M14 50l14-22 14 22M8 50h44', WOOD, 4.4) + ll('M46 34L18 18', WOOD, 3.4) + p('M6 14h22q-2 9-11 9T6 14z', '#7d8894') + at(17, 10, 0.72, brick()) + p(cd(17, 52, 7), WOOD) + p(cd(43, 52, 7), WOOD) + f(cd(17, 52, 2.2) + cd(43, 52, 2.2), INK) + l('M34 12q8-3 13 2', INK, 1.8) + at(52, 22, 0.56, brick('#d9704c'), 28),
   'card-tassur': wire(3, 13, 8) + wall(3, 15, 4, 4, 14.5, 11),
@@ -128,17 +130,17 @@ const ICONS = {
   'card-saray': l('M32 7V1', INK, 2) + p('M33 1l9 2.5-9 2.5z', RED, 1.2) + tower(20, 11, 24, 7, 7.2) + p(cd(9, 52, 5), '#6fae4e', 1.5) + p(cd(55, 52, 5), '#6fae4e', 1.5) + l('M9 57v4M55 57v4', '#7a5230', 2.4),
   // Cephane kartları
   'card-okcu': hero({ look: [2, -1] }, BLUE, 1, 22, 28) + arm('M33 50q11-4 14-14') + at(49, 26, 0.95, slingshot(), 12),
-  'card-mizrakci': hero({ brow: 1, mouth: 'angry' }, '#6cc04a', 1, 25, 27) + at(53, 26, 0.95, `<g transform="translate(0 14) scale(1 -1)">${supurge(26)}</g>`) + arm('M36 51q9 0 15-8'),
+  'card-mizrakci': `<g transform="translate(17 40) scale(.68 1.1)"><g id="kafa">${head({ look: [1, 1], fine: false })}</g></g><use href="#kafa" transform="translate(38 47) scale(.64)"/><use href="#kafa" transform="translate(54 54) scale(.42)"/>` + at(35, 12, 0.72, supurge(26)) + ll('M49 45l3-9', '#3a3f47', 2) + p(cd(54, 30, 6.5), '#4a5059'),
   'card-akinci': p(cd(16, 51, 8), '#4a4f57') + p(cd(50, 51, 8), '#4a4f57') + f(cd(16, 51, 3) + cd(50, 51, 3), '#dfe6ee') + p('M10 44q0-9 9-9h16l4 9h6l4-16h-5v-4h9l3 21q-3 5-9 2H18q-7 1-8-3z', RED) + p('M3 20h17v15H3z', '#ffd23f') + sign(11.5, 27.5, 0.6, RED) + at(31, 20, 0.62, head({ hat: HAT.kask, look: [2, 0] })) + ll('M36 34q5 1 8-4', LIMB, 2),
   'card-boluk': `<g id="yan">${at(13, 35, 0.64, bust('#4b5631', 'asker') + head({ hat: HAT.kepi, antenna: false, fine: false }))}</g><use href="#yan" x="38"/>` + at(32, 34, 0.84, bust('#4b5631', 'asker') + head({ hat: HAT.kepi, brow: 1, mouth: 'shout', antenna: false, fine: false })),
   'card-acemi': hero({ hat: HAT.kepi, wear: 'asker', look: [-1, 1] }, '#4b5631', 1.05, 30, 27) + arm('M43 54q12-8 5-24'),
   'card-hucum': hero({ hat: HAT.kepi, wear: 'asker', mouth: 'shout', look: [2, 0] }, '#4b5631', 0.95, 22, 29) + p('M34 32l22-13v28L34 40z', '#ffd23f') + p('M34 31h-5v10h5z', RED) + l('M59 25l4-3M60 33h4M59 41l4 3', INK, 2.2),
   'card-kundakci': hero({ wear: 'gomlek', mouth: 'shout', look: [0, -1] }, RED, 1.02, 32, 30),
-  'card-yagmaci': hero({ look: [3, 1], hat: p('M-13-17q13-4 26 0l1 5q-14-4-28 0z', '#2c2440') }, '#2c2440', 0.95, 24, 26) + p('M38 30q-8 27 9 28t14-15q-3-10-13-13z', '#c79a5b') + ll('M40 30l10-2', '#8a5a2a', 2) + at(50, 45, 0.85, ekmek),
+  'card-yagmaci': hero({ look: [3, 1], hat: MASKE }, '#2c2440', 0.95, 24, 26) + p('M38 30q-8 27 9 28t14-15q-3-10-13-13z', '#c79a5b') + ll('M40 30l10-2', '#8a5a2a', 2) + at(50, 45, 0.85, ekmek),
   'card-lagimci': p('M8 19Q32 2 56 19q-12-4-24-4T8 19z', RED) + f('M22 10q10-4 20 0l-2 6q-8-2-16 0z', '#ffd23f') + l('M14 18l11 22M26 15l3 24M50 18L39 40M38 15l-3 24', '#6b7280', 1.4) + p(cd(22, 44, 11), '#cfd8e3', 1.6) + l('M14 44h16M22 36v16', '#5a6672', 1.5) + at(36, 44, 0.62, head({ hat: HAT.kask, antenna: false, wings: false })),
   'card-dev': star(50, 14, 13, '#fff3b0') + star(50, 14, 8, '#ff8a1f') + hero({ hat: HAT.kepi, wear: 'asker', look: [2, -1] }, '#4b5631', 0.92, 23, 32) + at(43, 29, 0.95, p('M-22-5h34v10h-34z', '#5c6b34') + p('M12-7h5V7h-5z', '#4b5631') + l('M-14-5v10M4-5v10', INK, 1.4), -38) + arm('M33 54q9-3 9-17'),
   // İlaç kartları
-  'card-tasbuyusu': p('M3 40h40v7H3z', '#d99a48') + at(13, 32, 0.72, brick()) + at(32, 32, 0.72, brick('#d9704c')) + at(22, 20, 0.72, brick()) + p('M43 24h11l7 10v13H43z', BLUE) + p('M47 27h6l4 7H47z', '#bfe3f2', 1.4) + p(cd(14, 50, 6), '#2f343b') + p(cd(50, 50, 6), '#2f343b') + f(cd(14, 50, 2.4) + cd(50, 50, 2.4), '#cfd7df'),
+  'card-tasbuyusu': at(22, 27, 0.68, brick()) + at(40, 27, 0.68, brick('#d9704c')) + at(31, 15, 0.68, brick()) + ll('M4 31l12 4', WOOD, 3) + p('M12 33h40l-8 15H21z', '#3f9a5a') + ll('M22 48l-3 10', '#5b636d', 2.4) + p(cd(46, 52, 7), '#2f343b') + f(cd(46, 52, 3), '#ffd23f'),
   'card-demirbuyusu': at(32, 43, 1.12, ammo()) + at(32, 20, 0.84, ammo('#76884a')) + p('M8 57q-3-5 0-9 3 4 0 9zM55 57q-3-5 0-9 3 4 0 9z', '#ffd23f', 1.4),
   'card-kristalbuyusu': ll('M46 4v52M38 58h16M46 8H26', '#8a94a0', 2.4) + p('M16 9h20q3 0 3 3v22q0 8-9 9v4h-8v-4q-9-1-9-9V12q0-3 3-3z', '#eaf7fb') + f('M14.4 22h23.200v12q0 6-8 7.400h-7q-8.200-1.400-8.200-7.400z', '#7fd3f0') + sign(26, 17, 0.5, RED) + l('M26 47q0 12-14 11', '#5fb6d6', 2.4),
   'card-toz': paper(l('M17 27h26M17 33h18', '#9fb3c4', 2) + `<g transform="rotate(-14 32 44)">${p('M16 38h32v12H16z', '#ffd9d2', 2.4)}${l('M21 44h22', RED, 3)}</g>`) + at(49, 50, 0.8, p('M-13-7h11l-3 6 4 8h-12zM3-7H13V7H4l-3-7z', BRICK)),
