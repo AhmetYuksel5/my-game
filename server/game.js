@@ -9,37 +9,39 @@ const START = {
 
 export class RuleError extends Error {}
 
-const POOL = Object.entries(CARDS).map(([key, card]) => [key, card.weight]);
-const TOTAL_WEIGHT = POOL.reduce((sum, [, weight]) => sum + weight, 0);
+const REST = 6; // elden çıkan kart, oyuncunun sonraki bu kadar çekişinde geri gelmez
 
-// Kartlar sabit desteden değil, ağırlıklarına göre her seferinde rastgele çekilir
-export function pickCard(rng = Math.random) {
-  let r = rng() * TOTAL_WEIGHT;
-  for (const [key, weight] of POOL) {
+// Kartlar ağırlıklarına göre rastgele çekilir; `skip` içindekiler o sefer gelmez
+export function pickCard(rng = Math.random, skip = new Set()) {
+  const pool = Object.entries(CARDS).filter(([key]) => !skip.has(key));
+  let r = rng() * pool.reduce((sum, [, card]) => sum + card.weight, 0);
+  for (const [key, { weight }] of pool) {
     r -= weight;
     if (r < 0) return key;
   }
-  return POOL[POOL.length - 1][0];
+  return pool[pool.length - 1][0];
 }
 
 export function createGame({ starter = 0, rng = Math.random } = {}) {
   const game = {
     rng,
     nextId: 0,
-    players: [0, 1].map(() => ({ stats: { ...START }, hand: [] })),
+    players: [0, 1].map(() => ({ stats: { ...START }, hand: [], used: [] })),
     turn: starter,
     winner: null,
     last: null,
     moves: 0,
   };
   for (const p of game.players) {
-    while (p.hand.length < HAND_SIZE) p.hand.push(draw(game));
+    while (p.hand.length < HAND_SIZE) p.hand.push(draw(game, p));
   }
   return game;
 }
 
-function draw(game) {
-  return { id: ++game.nextId, key: pickCard(game.rng) };
+// Kartlar elde dolaşsın: elde olan ve yeni elden çıkan kart gelmez
+function draw(game, player) {
+  const skip = new Set([...player.hand.map((c) => c.key), ...player.used]);
+  return { id: ++game.nextId, key: pickCard(game.rng, skip) };
 }
 
 function change(stats, stat, delta) {
@@ -93,7 +95,8 @@ export function act(game, seat, action, cardId) {
     throw new RuleError('Geçersiz hamle.');
   }
 
-  player.hand[slot] = draw(game);
+  player.used = [...player.used, card.key].slice(-REST);
+  player.hand[slot] = draw(game, player);
   game.last = { key: card.key, seat, action };
   game.moves++;
 

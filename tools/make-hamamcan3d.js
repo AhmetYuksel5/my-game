@@ -87,7 +87,19 @@ const arm = (d) => ll(d, LIMB, 2.6);
 const ammo = (c = '#637538') => p('M-16-10h32v22h-32z', c) + p('M-18-13h36v6h-36z', '#4a5929') + f('M-14 0h28v4h-28z', '#ffd23f') + p('M-5-4h10v10h-10z', 'url(#gG)', 1.4) + l('M-5-13q0-5 5-5t5 5', INK, 2.1);
 const slingshot = () => ll('M0 14V2M0 2l-9-13M0 2l9-13', WOOD, 3.2) + l('M-9-11l9 13 9-13', '#e8b46a', 1.8) + p(cd(0, 2, 4.2), 'url(#gM)', 1.5);
 const heart = (x, y, s = 1, c = '#ff6fa3') => at(x, y, s, p('M0 7C-10 0-12-9-6-10c3-.6 5 1 6 3 1-2 3-3.6 6-3 6 1 4 10-6 17z', c, 1.6));
-const brick = (c = BRICK) => p('M-13-7h26v14h-26z', c) + f('M-13-7h26v3.5h-26z', '#ffffff', 0.25) + p(cd(-6, 1.5, 2) + cd(0, 1.5, 2) + cd(6, 1.5, 2), '#85321c', 1.1);
+// Delikli tuğla: önü altı gözlü, üstü ve yanı görünür
+const brick = (c = BRICK) => p('M-14-4l6-6h21l-5 6z', c) + f('M-14-4l6-6h21l-5 6z', '#ffffff', 0.35) + p('M8-4l5-6v12l-5 7z', c) + f('M8-4l5-6v12l-5 7z', '#3a1206', 0.28) + p('M-14-4H8V9h-22z', c)
+  + f([-12, -5, 2].flatMap((x) => [-2, 3.8].map((y) => `M${x} ${y}h4.4v3.4h-4.4z`)).join(''), '#5d2110');
+// Kule: her katı ayrı renkte, balkonlu apartman
+const FLOORS = ['#f6e6c8', '#f0bda4', '#bfdde6', '#f5d88c', '#cfe3bd'];
+const tower = (x, top, w, n, h, roof = BLUE) => Array.from({ length: n }, (_, i) => {
+  const y = top + i * h;
+  const last = i === n - 1;
+  return p(`M${x} ${y}h${w}v${h}h${-w}z`, FLOORS[(n - 1 - i) % 5], 1.5)
+    + (last ? p(`M${x + w / 2 - 3} ${y + 2.5}h6v${h - 2.5}h-6z`, '#6b4a33', 1.3)
+      : f([0.14, 0.43, 0.72].map((k) => `M${(x + w * k).toFixed(1)} ${y + 2.6}h${(w * 0.16).toFixed(1)}v${h - 5.6}h${(-w * 0.16).toFixed(1)}z`).join(''), i % 2 ? '#3f86ab' : '#4d6b86')
+        + l(`M${i % 2 ? x - 2.5 : x + w - 8} ${y + h - 2.4}h10.5`, roof, 2.6));
+}).join('') + p(`M${x - 3} ${top - 5}h${w + 6}v5.5h${-w - 6}z`, roof, 1.6);
 const capsule = (c = RED) => p('M0-7h9a7 7 0 0 1 0 14H0z', c) + p('M0-7h-9a7 7 0 0 0 0 14H0z', '#ffffff') + f('M-9-4.5h16v2.4h-16z', '#ffffff', 0.7);
 const pill = (x, y, r2, c = '#ffffff') => p(cd(x, y, r2), c, 1.6) + l(`M${x - r2 * 0.55} ${y}h${r2 * 1.1}`, INK, 1.4);
 const paper = (body) => p('M11 5h32l10 10v44H11z', PAPER) + p('M43 5v10h10z', '#dfe5ea') + l('M17 14h17M17 20h24', '#9fb3c4', 2) + body;
@@ -106,24 +118,24 @@ const hero = (opts, towel, s = 1, x = 32, y = 26) => at(x, y + 3, s * 0.86, bust
 const ICONS = {
   // Kaynaklar
   'stat-builders': at(27, 40, 1.12, head({ hat: HAT.baret, antenna: false, wings: false })) + at(53, 44, 1, ll('M0 14V-4', WOOD, 3) + p('M-8-12h15v8H-8z', 'url(#gM)')),
-  'stat-bricks': at(20, 48, 1.1, brick()) + at(46, 48, 1.1, brick('#d9704c')) + at(33, 31, 1.1, brick('#b84a30')) + at(33, 14, 1.1, brick()),
+  'stat-bricks': at(18, 50, 1.02, brick()) + at(47, 50, 1.02, brick('#d9704c')) + at(32, 26, 1.1, brick()),
   'stat-soldiers': at(32, 37, 1.2, head({ hat: HAT.kepi, antenna: false })),
   'stat-weapons': at(32, 36, 1.35, ammo()),
   'stat-mages': at(32, 38, 1.15, head({ hat: HAT.ayna, antenna: false })),
   'stat-crystals': at(26, 24, 1.35, capsule(), -40) + at(42, 44, 1.2, capsule('#3f86d8'), 25) + pill(48, 17, 8) + pill(16, 49, 7, '#ffe45c'),
-  'stat-castle': p('M10 20h44v38H10z', '#f8f5ee') + p('M7 15h50v7H7z', BLUE) + sign(32, 9, 1.05, RED) + windows(15, 27, 2, 3, 9, 10) + windows(39, 27, 2, 3, 9, 10) + p('M28 46h8v12h-8z', '#5a6672', 1.5),
+  'stat-castle': l('M25 9V2', INK, 2) + p('M26 2l11 3-11 3z', RED, 1.3) + tower(14, 12, 36, 4, 12),
   'stat-fence': wire(4, 16, 8) + wall(4, 18, 4, 4, 14, 10),
   // Tuğla kartları
   'card-siper': [[17, 48], [46, 48], [32, 33], [32, 50]].map(([x, y]) => at(x, y, 1, p('M-13-6q13-5 26 0 5 6 0 12-13 4-26 0-5-6 0-12z', '#cdb27a') + l('M-9-2q8-2 14 0', '#8f7440', 1.4) + p('M12-5l5-3v5z', '#cdb27a', 1.4))).join(''),
   'card-temel': p('M12 28h32l-5 30H17z', '#7d8894') + p('M9 24h38v7H9z', '#96a1ad') + p('M12 24q6-11 16-7 8-6 15 7z', CONCRETE) + l('M12 28Q28-6 44 28', INK, 1.7) + at(48, 22, 1, ll('M4 12L12 26', WOOD, 3) + p('M-10-6l14 6 2 12q-12-4-16-18z', 'url(#gM)')),
   'card-barikat': p('M8 30h9v28H8z', '#ff9ec4') + p('M5 22h15v11H5z', '#5a6672') + f(cd(12.5, 27, 2.6), '#ff5f9a') + p('M18 24h43v8H18z', '#ffffff') + f('M22 25h7v6h-7zM36 25h7v6h-7zM50 25h7v6h-7z', '#ff6fa3') + p('M53 32h5v26h-5z', 'url(#gM)') + heart(38, 46, 0.9),
-  'card-devsirme': redo(32, 32, 23) + at(32, 32, 0.95, brick()),
+  'card-devsirme': wall(3, 24, 3, 5, 11, 7) + p('M17 37h18v12H17z', '#4a2013', 1.5) + at(47, 27, 0.66, head({ look: [-3, 1] })) + ll('M50 41q-2 7-9 5', LIMB, 2.8) + at(31, 43, 0.72, brick('#e0784e')) + l('M40 33l4-3M39 54l5 2', INK, 1.8),
   'card-burc': p('M8 50h48v8H8z', CONCRETE) + p('M12 30h7v20h-7zM29 30h7v20h-7zM46 30h7v20h-7z', '#b9b3a6') + p('M6 23h52v8H6z', CONCRETE) + l('M12 23V8M18 23V12M30 23V7M36 23V11M48 23V8M53 23V12', '#8f4a2a', 2.2) + p('M20 36h8v7h-8z', RED, 1.4) + p('M37 36h8v9h-8z', BLUE, 1.4) + l('M19 36h27', INK, 1.3),
   'card-cirak': hero({ hat: HAT.baret }, '#ffb02e', 1.05, 28, 28) + arm('M38 52q10-2 11-9') + at(52, 32, 0.9, ll('M0 12V2', WOOD, 3) + p('M-8-12q8-6 16 0L4 3h-8z', 'url(#gM)')),
   'card-mancinik': ll('M14 50l14-22 14 22M8 50h44', WOOD, 4.4) + ll('M46 34L18 18', WOOD, 3.4) + p('M6 14h22q-2 9-11 9T6 14z', 'url(#gM)') + at(17, 10, 0.72, brick()) + p(cd(17, 52, 7), WOOD) + p(cd(43, 52, 7), WOOD) + f(cd(17, 52, 2.2) + cd(43, 52, 2.2), INK) + l('M34 12q8-3 13 2', INK, 1.7) + at(52, 22, 0.56, brick('#d9704c'), 28),
   'card-tassur': wire(3, 13, 8) + wall(3, 15, 4, 4, 14.5, 11),
-  'card-ickale': p('M14 14h36v44H14z', '#f8f5ee') + p('M11 9h42v7H11z', RED) + windows(19, 21, 3, 3, 10.5, 11) + p('M28 50h9v8h-9z', '#5a6672', 1.4) + l('M20 9V3M26 9V4', '#8f4a2a', 2) + p(cd(45, 4, 4), 'url(#gM)', 1.5),
-  'card-saray': p('M2 30h18v28H2zM44 30h18v28H44z', '#eef3f6') + p('M2 26h18v6H2zM44 26h18v6H44z', BLUE) + p('M17 14h30v44H17z', '#ffffff') + p('M15 10h34v7H15z', RED) + sign(32, 6, 0.75) + windows(22, 21, 3, 3, 8, 9) + windows(5, 36, 2, 2, 7.5, 10) + windows(47, 36, 2, 2, 7.5, 10) + p('M27 48h10v10H27z', '#5a6672', 1.5),
+  'card-ickale': l('M22 8V2M28 8V3M42 8V2', '#8f4a2a', 2.2) + tower(13, 12, 38, 5, 9.8, RED),
+  'card-saray': l('M32 7V1', INK, 2) + p('M33 1l9 2.5-9 2.5z', RED, 1.2) + tower(20, 11, 24, 7, 7.2) + p(cd(9, 52, 5), '#6fae4e', 1.5) + p(cd(55, 52, 5), '#6fae4e', 1.5) + l('M9 57v4M55 57v4', '#7a5230', 2.4),
   // Cephane kartları
   'card-okcu': hero({ look: [2, -1] }, BLUE, 1, 22, 28) + arm('M33 50q11-4 14-14') + at(49, 26, 0.95, slingshot(), 12),
   'card-mizrakci': hero({ brow: 1, mouth: 'angry' }, '#5c8c42', 1, 25, 27) + at(53, 26, 0.95, `<g transform="translate(0 14) scale(1 -1)">${supurge(26)}</g>`) + arm('M36 51q9 0 15-8'),
@@ -136,8 +148,8 @@ const ICONS = {
   'card-lagimci': p('M8 19Q32 2 56 19q-12-4-24-4T8 19z', RED) + f('M22 10q10-4 20 0l-2 6q-8-2-16 0z', 'url(#gG)') + l('M14 18l11 22M26 15l3 24M50 18L39 40M38 15l-3 24', '#6b7280', 1.4) + p(cd(22, 44, 11), 'url(#gM)', 1.5) + l('M14 44h16M22 36v16', '#5a6672', 1.5) + at(36, 44, 0.62, head({ hat: HAT.kask, antenna: false, wings: false })),
   'card-dev': star(50, 14, 13, '#fff3b0') + star(50, 14, 8, '#ff8a1f') + hero({ hat: HAT.kepi, wear: 'asker', look: [2, -1] }, '#3b4227', 0.92, 23, 32) + at(43, 29, 0.95, p('M-22-5h34v10h-34z', '#556330') + p('M12-7h5V7h-5z', '#3e4923') + l('M-14-5v10M4-5v10', INK, 1.3), -38) + arm('M33 54q9-3 9-17'),
   // İlaç kartları
-  'card-tasbuyusu': paper(at(32, 40, 1.15, brick()) + l('M36 54h11', INK, 1.7)),
-  'card-demirbuyusu': paper(at(32, 41, 0.85, ammo()) + l('M36 54h11', INK, 1.7)),
+  'card-tasbuyusu': p('M3 40h40v7H3z', '#d99a48') + at(13, 32, 0.72, brick()) + at(32, 32, 0.72, brick('#d9704c')) + at(22, 20, 0.72, brick()) + p('M43 24h11l7 10v13H43z', BLUE) + p('M47 27h6l4 7H47z', '#bfe3f2', 1.4) + p(cd(14, 50, 6), '#2f343b') + p(cd(50, 50, 6), '#2f343b') + f(cd(14, 50, 2.4) + cd(50, 50, 2.4), 'url(#gM)'),
+  'card-demirbuyusu': at(32, 43, 1.12, ammo()) + at(32, 20, 0.84, ammo('#76884a')) + p('M8 57q-3-5 0-9 3 4 0 9zM55 57q-3-5 0-9 3 4 0 9z', '#ffd23f', 1.4),
   'card-kristalbuyusu': ll('M46 4v52M38 58h16M46 8H26', '#8a94a0', 2.4) + p('M16 9h20q3 0 3 3v22q0 8-9 9v4h-8v-4q-9-1-9-9V12q0-3 3-3z', '#eaf7fb') + f('M14.4 22h23.2v12q0 6-8 7.4h-7q-8.2-1.4-8.2-7.4z', '#72d4f0') + sign(26, 17, 0.5, RED) + l('M26 47q0 12-14 11', '#5fb6d6', 2.4),
   'card-toz': paper(l('M17 27h26M17 33h18', '#9fb3c4', 2) + `<g transform="rotate(-14 32 44)">${p('M16 38h32v12H16z', '#ffd9d2', 2.2)}${l('M21 44h22', RED, 3)}</g>`) + at(49, 50, 0.8, p('M-13-7h11l-3 6 4 8h-12zM3-7H13V7H4l-3-7z', BRICK)),
   'card-pas': at(30, 35, 1.18, ammo('#7b8560')) + cross(46, 46, 0.95),

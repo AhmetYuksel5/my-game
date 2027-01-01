@@ -85,6 +85,21 @@ test('kartlar ağırlıklarına göre rastgele çekilir', () => {
   }
 });
 
+test('elden çıkan kart hemen geri gelmez', () => {
+  for (let i = 0; i < 50; i++) {
+    const game = createGame();
+    const gone = [[], []];
+    for (let n = 0; n < 40; n++) {
+      const seat = game.turn;
+      const { key, id } = game.players[seat].hand[n % HAND_SIZE];
+      act(game, seat, 'discard', id);
+      gone[seat].push(key);
+      const fresh = game.players[seat].hand[n % HAND_SIZE].key;
+      assert.ok(!gone[seat].slice(-6).includes(fresh), fresh);
+    }
+  }
+});
+
 test('rastgele oynanan oyunlar biter ve ellerde her zaman geçerli benzersiz kartlar olur', () => {
   for (let i = 0; i < 200; i++) {
     const game = createGame({ starter: i % 2 });
@@ -96,6 +111,7 @@ test('rastgele oynanan oyunlar biter ve ellerde her zaman geçerli benzersiz kar
       assert.equal(new Set(hands.map((c) => c.id)).size, HAND_SIZE * 2);
       assert.ok(hands.every((c) => c.key in CARDS));
       assert.ok(game.players.every((q) => q.hand.length === HAND_SIZE));
+      assert.ok(game.players.every((q) => new Set(q.hand.map((c) => c.key)).size === HAND_SIZE), 'elde aynı karttan iki tane var');
       assert.ok(game.moves < 5000, 'oyun bitmiyor');
     }
   }

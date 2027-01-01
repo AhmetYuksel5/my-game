@@ -342,40 +342,31 @@ export function createArt(theme) {
       };
     },
   };
-  // Hastane: düz çatılar, parmaklıklı pencereler, çatıda çanak, su deposu ve yarım kalmış kat filizleri
-  CASTLES.roach = (t) => {
-    const barred = (x, y, w, lit) => shape(`M${x} ${y}h${w}v15h-${w}z`, lit ? '#ffd95a' : '#a9d3e6') + flat(`M${x + w / 2 - 0.6} ${y}h1.2v15h-1.2zM${x} ${y + 7}h${w}v1.2h-${w}z`, '#5b5f66');
-    let floor = 0;
-    const wing = (x) => shape(`M${x} 2h28v238H${x}z`, t.wall) + shade(`M${x + 20} 4h8v236h-8z`) + rows((y) => barred(x + 8, y + 2, 12, floor++ % 3 !== 1)) + shape(`M${x - 3}-4h34v9H${x - 3}z`, t.main);
+  // Kule: üst üste kaçak kat çıkılmış apartman. Her kat ayrı renkte; çatıda filizler, su deposu, çanak ve takım bayrağı
+  const FLOOR_COLORS = ['#f4e4c6', '#eebda6', '#c3dde4', '#f3d68f', '#d0e2bf'];
+  const STEP = 24;
+  const tower = (t, { ink, ledge, pane, warm }) => {
+    let out = '';
+    for (let i = 0; i < 10; i++) {
+      const y = 6 + i * STEP;
+      const left = i % 2 === 0;
+      const window = (x, lit) => shape(`M${x} ${y + 5}h13v13h-13z`, lit ? warm : pane) + flat(`M${x + 5.9} ${y + 5}h1.2v13h-1.2z`, ink);
+      out += shape(`M20 ${y}h80v${STEP}H20z`, FLOOR_COLORS[i % FLOOR_COLORS.length]) + shade(`M88 ${y}h12v${STEP}H88z`)
+        + [28, 53.5, 78].map((x, k) => window(x, (i * 3 + k) % 4 === 1)).join('')
+        // Balkon ve çamaşır ipi, öbür yanda klima
+        + shape(left ? `M10 ${y + 12}h27v9H10z` : `M83 ${y + 12}h27v9H83z`, t.main)
+        + flat(left ? `M13 ${y + 14}h4v5h-4zM20 ${y + 14}h4v5h-4zM27 ${y + 14}h4v5h-4z` : `M87 ${y + 14}h4v5h-4zM94 ${y + 14}h4v5h-4zM101 ${y + 14}h4v5h-4z`, '#ffffff', ' opacity=".75"')
+        + (i % 3 === 1 ? shape(left ? `M100 ${y + 6}h8v9h-8z` : `M12 ${y + 6}h8v9h-8z`, '#e6ebef') : '')
+        + shape(`M16 ${y + STEP - 3}h88v4H16z`, ledge);
+    }
     return {
-      back: line('M6-4v-13M11-4v-9M17-4v-14M22-4v-10', '#a5552f', 1.6) + line('M106-4v-8', '#8a94a0', 1.8) + shape('M95-24q3 14 18 13-2-14-18-13z', '#eef2f5') // filizler, çanak
-        + line('M50 6v-16M70 6v-16', '#8a94a0', 2) + shape('M45-40h30v30H45z', t.main) + flat('M52-34h4v7h8v-7h4v18h-4v-7h-8v7h-4z', '#ffffff'),
-      front: shape('M22 240V8h76v232z', t.dark) + rows((y) => barred(33, y, 12, floor++ % 2) + barred(54, y, 12, floor++ % 3) + barred(75, y, 12, floor++ % 2) + flat(`M22 ${y + 21}h76v4H22z`, t.main)) + shape('M20 4h80v9H20z', '#b9b3a6') + wing(0) + wing(92),
+      back: line('M26 4v-20M34 4v-15M88 4v-19M95 4v-13', '#a5552f', 2) + line('M60 4v-50', ink, 2.4) + shape('M61-46q12-6 20 0t18 0v19q-10 6-18 0t-20 0z', t.main)
+        + shape('M30-22h20v22H30z', '#dfe6ee') + flat('M30-14h20v2H30z', '#9aa8b5'),
+      front: out + shape('M13-3h94v11H13z', t.main) + flat('M13-3h94v3H13z', '#ffffff', ' opacity=".3"'),
     };
   };
-  // Hastane+ (Hamamcan+): gündüz hastanesi, belirgin H tabelası, kırmızı-mavi acil siren, klima ünitesi
-  CASTLES.roach3d = (t) => {
-    const pane = (x, y, w, warm) => shape(`M${x} ${y}h${w}v16h-${w}z`, warm ? '#ffe588' : '#9ed4ec')
-      + flat(`M${x + 1.5} ${y + 1.5}h${w - 3}v5h-${w - 3}z`, '#ffffff', ' opacity=".42"')
-      + flat(`M${x + w / 2 - 0.6} ${y}h1.2v16h-1.2zM${x} ${y + 7.5}h${w}v1.2h-${w}z`, '#58606d');
-    let floor = 0;
-    const wing = (x) => shape(`M${x} 2h28v238H${x}z`, t.wall) + shade(`M${x + 19} 4h9v236h-9z`)
-      + rows((y) => pane(x + 7, y + 2, 14, floor++ % 3 === 0))
-      + shape(`M${x - 4}-5h36v10H${x - 4}z`, t.main);
-    return {
-      back: line('M6-5v-15M11-5v-11M17-5v-16M22-5v-12', '#a5552f', 1.8)
-        + line('M106-5v-9', '#8a94a0', 1.8) + shape('M95-26q3 14 18 13-2-14-18-13z', '#eef2f5')
-        + dot(31, -8, 4.2, '#e83b3b') + dot(89, -8, 4.2, '#2d8ef0')
-        + line('M50 6v-18M70 6v-18', '#7d8794', 2.2)
-        + shape('M43-44h34v34H43z', '#ffffff') + shape('M45-42h30v30H45z', t.main)
-        + flat('M52-36h4.2v7.5h7.6v-7.5h4.2v19h-4.2v-7.5h-7.6v7.5h-4.2z', '#ffffff'),
-      front: shape('M22 240V8h76v232z', t.dark)
-        + rows((y) => pane(32, y, 13, floor++ % 2 === 0) + pane(53, y, 14, floor++ % 3 === 1) + pane(75, y, 13, floor++ % 2 === 1)
-          + flat(`M22 ${y + 21}h76v4.5H22z`, t.main))
-        + shape('M19 3h82v10H19z', '#c2bcb0') + shape('M-10 38h10v14h-10z', '#dfe5ec') + dot(-5, 45, 3.6, '#58606d')
-        + wing(0) + wing(92),
-    };
-  };
+  CASTLES.roach = (t) => tower(t, { ink: '#5b5f66', ledge: '#b9b3a6', pane: '#a9d3e6', warm: '#ffd95a' });
+  CASTLES.roach3d = (t) => tower(t, { ink: '#58606d', ledge: '#c2bcb0', pane: '#9ed4ec', warm: '#ffe588' });
   const FENCES = {
     // Tuğla duvar, üstünde dikenli tel
     roach: () => {

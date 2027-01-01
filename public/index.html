@@ -4,44 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hamamcan Tower</title>
-  <link rel="icon" href="logo.svg">
+  <link rel="icon" href="logo.webp">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
   <main id="lobby" hidden>
-    <img class="logo" src="logo.svg" alt="" width="104" height="104">
+    <img class="logo" src="logo.webp" alt="">
     <h1>Hamamcan Tower</h1>
-    <p>Kaleni 100'e çıkar ya da rakibinkini yık.</p>
     <p id="no-server" hidden>Oyun sunucusu henüz bağlanmadı. Çok yakında!</p>
     <form id="lobby-form">
-      <label>Adın <input id="name" maxlength="16" autocomplete="nickname" required></label>
-      <div class="segments" role="group" aria-label="Görünüm">
-        <button type="button" data-view="2d">2B Klasik</button>
-        <button type="button" data-view="3d">3B</button>
+      <input id="name" maxlength="16" autocomplete="nickname" placeholder="Adın (isteğe bağlı)" aria-label="Adın, isteğe bağlı">
+      <div class="modes">
+        <button type="button" id="solo">Bilgisayara karşı oyna</button>
+        <button type="button" id="online" aria-expanded="false" aria-controls="online-box">Online oyna<span id="room-count" hidden></span></button>
       </div>
-      <div class="themes" role="group" aria-label="Tema"></div>
-      <button type="button" id="solo">Bilgisayara karşı oyna</button>
-      <button type="button" id="create">Arkadaşınla oyna: oda kur</button>
-      <section id="rooms" hidden aria-labelledby="rooms-title">
-        <h2 id="rooms-title">Bekleyen karşılaşmalar</h2>
-        <p id="no-rooms">Şu an bekleyen karşılaşma yok.</p>
-        <ul id="room-list"></ul>
+      <section id="online-box" hidden>
+        <div id="rooms">
+          <h2 id="rooms-title" hidden>Açık odalar</h2>
+          <p id="no-rooms">Bekleyen online oyun yok.</p>
+          <ul id="room-list"></ul>
+        </div>
+        <button type="button" id="create"><span aria-hidden="true">+</span> Karşılaşma oluştur</button>
       </section>
-      <div class="join">
-        <label>Oda kodu <input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
-        <button type="submit">Odaya katıl</button>
-      </div>
+      <div class="themes" role="group" aria-label="Tema"></div>
     </form>
   </main>
 
   <main id="waiting" hidden>
-    <h1>Odalar</h1>
-    <p id="waiting-text"></p>
-    <div class="code-bar">
-      <span id="room-code"></span>
-      <button type="button" id="share">Davet linkini paylaş</button>
-    </div>
+    <h1>Rakip bekleniyor…</h1>
+    <p>Karşılaşman listede görünüyor. Arkadaşına link de gönderebilirsin.</p>
+    <button type="button" id="share">Davet linkini paylaş</button>
     <button class="quiet" data-leave>Vazgeç</button>
   </main>
 
@@ -72,6 +65,7 @@
       </div>
     </section>
     <section id="hand" aria-label="Elindeki kartlar"></section>
+    <div id="floats" aria-hidden="true"></div>
   </main>
 
   <dialog id="menu">
