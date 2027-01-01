@@ -31,7 +31,8 @@ def save(im, path, longest):
     print(path.name, im.size, path.stat().st_size // 1024, 'KB')
 
 
-for name in ['kule', 'kacakkat', 'gokdelen', 'tuglalar', 'elarabasi', 'sandik', 'alcakduvar', 'ciftbariyer', 'yuksekduvar']:
+for name in ['kule', 'kacakkat', 'gokdelen', 'tuglalar', 'elarabasi', 'sandik', 'silah', 'alcakduvar', 'ortaduvar', 'yuksekduvar',
+             'kiriktugla', 'kiriksilah', 'kirikiksir', 'harc', 'yangin', 'buyuyenkule']:
     save(load(name), art / f'{name}.webp', 330)
 
 # Duvardan Çal: duvarın bir parçasını koltuğuna sıkıştırıp götüren böcek

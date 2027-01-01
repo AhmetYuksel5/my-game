@@ -284,15 +284,15 @@ export const ANIMATIONS = {
     return 1650;
   },
 
-  // Hamamsu sahneye çıkar: kalenin önünde neşeyle süzülür, pembe-altın ışıltılar yükselir
-  hamamsu(s) {
-    const x = HOME + 62;
-    const el = s.add('person', { color: '#ff6fa3', gear: ['hamamsu'] });
-    s.walk(el, 0, 1050, 330, x, { scale: 1.55, hop: 5 });
-    s.at(1080, 1220, (p) => s.put(el, x, GROUND - Math.abs(Math.sin(p * Math.PI * 3)) * 5, { rot: Math.sin(p * 12) * 5, scale: 1.55 }));
-    s.fade(el, 2300, 250);
-    for (const [t, dx, dy] of [[280, 165, 70], [640, 115, 95], [1020, 65, 75], [1320, 30, 65]]) s.burst(HOME + dx, GROUND - dy, t, ['#ff85b3', '#ffd23f', '#ffffff'], 9, 30, 320);
-    swirl(s, HOME, GROUND - 25, 900, 1400, ['#ff85b3', '#ffd23f', '#ffffff'], 86);
+  // Doktor kulenin dibine iksir döker, ışıltılar kat kat yükselir
+  iksir(s) {
+    wizard(s);
+    s.shot('orb', 350, 450, HOME + 60, GROUND - 56, HOME, GROUND - 12, 30, false, { color: '#c45be8' });
+    for (let i = 0; i < 7; i++) {
+      const y = GROUND - 10 - (GROUND - s.meTop + 20) * (i / 6);
+      s.burst(HOME - 30 + (i % 3) * 30, y, 780 + i * 95, ['#c45be8', '#e6a8ff', '#ffe27a'], 9, 34, 520);
+    }
+    swirl(s, HOME, s.meTop - 10, 1150, 900, ['#c45be8', '#fff', '#ffe27a'], 70);
     return 1200;
   },
 

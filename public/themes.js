@@ -8,7 +8,7 @@
 //   solid : 3B çizim dili (view3d.js)  geo smooth | low | voxel, shine parlak metal
 //   me/foe: takım renkleri { main, wall, dark }
 //   land  : gökyüzü, tepe, çimen, ağaç
-//   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları, konuşma balonları (quips); kurallar değişmez
+//   words : (isteğe bağlı) kaynak ve kartların bu temadaki adları, kartta yazan etki (texts), konuşma balonları (quips); kurallar değişmez
 //   sounds: (isteğe bağlı) temaya özel sesler (sound.js, cuesFor)
 //   anims : (isteğe bağlı) kartın bu temadaki animasyonu
 //   css   : style.css değişkenleri; yazılmayanlar varsayılan değerini korur
@@ -29,14 +29,15 @@ export const THEMES = {
     land: { sky: ['#a9dcee', '#fff3d6'], hill: '#c9d39a', grass: '#93b065', tree: '#4f7d46', tree2: '#6a9a58', trunk: '#5f8a5a', path: '#b9b6ad' },
     css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
     // Bu temada bazı kartların animasyonu farklıdır
-    anims: { mizrakci: 'waddle', lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'hamamsu' },
+    anims: { mizrakci: 'waddle', lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'iksir' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
       stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
+      texts: { burc: 'Kaçak kat +5' },
       cards: {
-        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Trafik Bariyeri', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
-        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Sabotaj', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
-        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Silah Bitti', karanlik: 'İksir Bitti', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
+        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'Serum', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -46,21 +47,22 @@ export const THEMES = {
     land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
     css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
-      'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
-      'card-siper': 'alcakduvar', 'card-barikat': 'ciftbariyer', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
+      'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-weapons': 'silah', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
+      'card-siper': 'alcakduvar', 'card-barikat': 'ortaduvar', 'card-temel': 'harc', 'card-toz': 'kiriktugla', 'card-pas': 'kiriksilah', 'card-karanlik': 'kirikiksir', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
       'card-tasbuyusu': 'elarabasi', 'card-demirbuyusu': 'sandik',
       'card-okcu': 'sapanli', 'card-mizrakci': 'yayan', 'card-akinci': 'scooter', 'card-boluk': 'motor3', 'card-acemi': 'asker_yakin',
-      'card-hucum': 'araba', 'card-kundakci': 'deli', 'card-yagmaci': 'hirsiz', 'card-lagimci': 'paramotor', 'card-dev': 'otobus',
-      'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'hamamsu',
+      'card-hucum': 'araba', 'card-kundakci': 'yangin', 'card-yagmaci': 'hirsiz', 'card-lagimci': 'paramotor', 'card-dev': 'otobus',
+      'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'buyuyenkule',
     },
-    anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'hamamsu' },
+    anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'iksir' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
       stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
+      texts: { burc: 'Kaçak kat +5' },
       cards: {
-        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Trafik Bariyeri', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
-        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Saldırısı', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Sabotaj', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
-        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Silah Bitti', karanlik: 'İksir Bitti', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Saldırısı', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
+        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -103,7 +105,7 @@ export const THEMES = {
     name: 'Altın', kind: 'knight', style: { line: 1.4, ink: '#2a1708', shade: 0.12, overlay: 'sheen' }, solid: { geo: 'smooth', shine: 120 },
     me: { main: '#2c5fc4', wall: '#cfd6e0', dark: '#97a2b3' }, foe: { main: '#c42b2b', wall: '#e6b44a', dark: '#b07a24' },
     land: { sky: ['#2c1c3f', '#c98a4b'], hill: '#5b4a4e', grass: '#5f6b34', tree: '#33502f', tree2: '#46663a', trunk: '#5b3a1e', path: '#c79a4a' },
-    css: { ink: '#fbe9c0', paper: '#3a2430', surface: '#51343f', bricks: '#94361f', weapons: '#2f6b3c', crystals: '#3a4fa8', stone: '#5e4a45', mine: '#2a55ac', theirs: '#a82626', name1: '#a9c8ff', name2: '#ffb3a6', poor: '#4a4248', veil: '#4a4248a0', segment: '#26161f', edge: '#a9803a', hi: '#ffcf4a', radius: '10px', font: 'Georgia, "Noto Serif", serif' },
+    css: { ink: '#fbe9c0', paper: '#3a2430', surface: '#51343f', bricks: '#94361f', weapons: '#2f6b3c', crystals: '#3a4fa8', stone: '#5e4a45', mine: '#2a55ac', theirs: '#a82626', name1: '#a9c8ff', name2: '#ffb3a6', poor: '#4a4248', segment: '#26161f', edge: '#a9803a', hi: '#ffcf4a', radius: '10px', font: 'Georgia, "Noto Serif", serif' },
   },
   pastel: {
     name: 'Pastel boya', kind: 'knight', style: { line: 1.9, ink: '#3b3450', shade: 0, overlay: 'scribble', smile: true }, solid: { geo: 'smooth' },
@@ -116,7 +118,7 @@ export const THEMES = {
 const DEFAULTS = {
   ink: '#24304a', paper: '#fff8e8', surface: '#ffffff', edge: '#b9b39f', segment: '#e6dcc4',
   mine: '#2563a8', theirs: '#b83a3a', name1: '', name2: '', bricks: '#a8452f', weapons: '#39743c', crystals: '#4a4fa8', stone: '#56606e',
-  poor: '#62656b', veil: '#62656b9c', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
+  poor: '#dedcd7', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
 
 // Kartın temadaki hali: aynı kural, gerekirse başka animasyon

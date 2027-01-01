@@ -38,7 +38,7 @@ const CUES = {
     [0, 'yuruyus', 0.7], [450, 'gicirti', 0.4, 1.5, 300], [950, 'roket'], [1650, 'patlama'], [1650, 'hasar'],
     [1860, 'patlama', 0.7, 1.1], [2060, 'patlama', 0.6, 0.9], [1800, 'alev', 0.8],
   ],
-  hamamsu: () => [
+  iksir: () => [
     [0, 'yuruyus', 0.6], [350, 'buyu-isilti', 0.55], [1200, 'buyu-isilti', 0.85], [1200, 'tas-koy', 0.55],
   ],
   archers: () => volley('yay', 1),
@@ -136,7 +136,7 @@ const CUES = {
 export const IMPACT = {
   archers: 1400, spears: 1400, squad: 1300, charge: 1300, cavalry: 900, catapult: 1330, sapper: 1450, arson: 1350,
   thief: 1200, giant: 1780, dragon: 1350, build: 1300, wall: 1200, recruit: 1150, conjure: 1300, hex: 1100,
-  phoenix: 1200, curse: 1300, rocket: 1650, hamamsu: 1200, waddle: 1250, scooter: 900, paramotor: 1350, drone: 1350, car: 1350, bus: 1500,
+  phoenix: 1200, curse: 1300, rocket: 1650, iksir: 1200, waddle: 1250, scooter: 900, paramotor: 1350, drone: 1350, car: 1350, bus: 1500,
 };
 
 // sounds: temanın ses tercihi (themes.js). swap bir sesin yerine başkasını koyar, cards karta ses ekler

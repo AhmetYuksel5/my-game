@@ -63,7 +63,7 @@ export const CARDS = {
   ejderha: { name: 'Ejderha', icon: '🐉', cost: ['crystals', 21], weight: 1, anim: 'dragon', effects: [{ attack: 25 }] },
   ankakusu: { name: 'Anka Kuşu', icon: '🦅', cost: ['crystals', 22], weight: 2, anim: 'phoenix', effects: [self('castle', 22)] },
   lanet: {
-    name: 'Büyük Lanet', icon: '💀', cost: ['crystals', 45], weight: 1, anim: 'curse',
+    name: 'Büyük Lanet', icon: '💀', cost: ['crystals', 30], weight: 1, anim: 'curse',
     text: 'Her şeyin +1\nRakibin −1',
     effects: Object.keys(STATS).flatMap((s) => [self(s, 1), enemy(s, -1)]),
   },

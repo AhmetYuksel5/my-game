@@ -139,9 +139,6 @@ export function createArt(theme) {
       : line('M12 0v-37', WOOD, 2.4) + ball(12, -41, 4.5, '#ffe27a')),
     // Omuzda roketatar
     launcher: () => shape('M-17-25h32v7h-32z', '#5c6b34') + shape('M15-27h4v11h-4z', '#4b5631') + line('M4-18v6', '#4b5631', 2.4),
-    // Hamamsu: pembe fiyonk ve pembe hırka
-    hamamsu: () => shape('M-2-42l-7-5q-3 5 0 9l7-3zM2-42l7-5q3 5 0 9l-7-3z', '#ff85b3') + ball(0, -41.5, 2.4, '#ff5f9a')
-      + shape('M-7.5-20h15l2 14h-19z', '#ff9ec4'),
     sack: () => shape('M-6-12q-17 0-14-14 4-8 10-5 9 4 4 19z', '#b98a52') + dot(-13, -22, 2.6, GOLD),
     barrel: () => keg(9, -17),
   };
@@ -153,7 +150,7 @@ export function createArt(theme) {
     serum: 0.45, deli: 0.37, usta: 0.55, kurye: 0.44,
     komutan: 0.39, hastane: 1.05, otobus: 1.22,
     scooter: 0.61, motor: 0.82, araba: 1.46,
-    drone: 0.67, paramotor: 0.58, sapanli: 0.59, hamamsu: 0.33,
+    drone: 0.67, paramotor: 0.58, sapanli: 0.59,
     motor3: 0.72, averel: 0.56, ortanca: 0.64, bucur: 0.71, hirsiz: 0.62,
   };
   const cgi = (name, h, x = 0, y = 0) => {
@@ -166,7 +163,6 @@ export function createArt(theme) {
     if (has('launcher')) return ring + cgi('roket', 66);
     if (has('helmet')) return ring + cgi(has('sword') ? 'asker' : 'asker_selam', 62);
     if (has('wizard')) return ring + cgi('serum', 66);
-    if (has('hamamsu')) return ring + cgi('hamamsu', 68);
     if (has('hardHat')) {
       return ring + cgi('usta', 62)
         + `<g data-arm transform="translate(10 -20)">${line('M0 0l7-11', WOOD, 2.4)}${shape('M2-16h11v6H2z', '#cfd7df')}</g>`;
