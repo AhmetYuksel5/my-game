@@ -559,7 +559,7 @@ const TREES = {
   // Hastane bahçesi: çam, sokak lambası, çöp konteyneri (Hamamcan+'ta ayrıca CGI belediye otobüsü!)
   roach: (land, i) => (i % 5 === 1 ? [m('box', land.trunk, [0, 16], [44, 26, 26]), m('box', land.tree, [0, 31], [48, 5, 30]), ...[-15, 15].map((x) => m('ball', '#4a4f57', [x, 3, 12], 4))]
     : i % 5 === 3 ? [m('tube', '#6b7280', [0, 38], [1.8, 76, 1.8]), m('box', '#6b7280', [8, 76], [18, 2.4, 2.4]), m('box', '#ffe45c', [16, 73], [12, 4, 7], { glow: true })] : TREES.knight(land)),
-  roach3d: (land, i) => (i % 6 === 4 ? [cgiPlane('otobus', 68)] : TREES.roach(land, i)),
+  roach3d: (land, i) => TREES.roach(land, i),
   knight: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 9], [4, 20, 4]), m('cone', tree, [0, 36], [20, 42, 20]), m('cone', tree2, [0, 56], [14, 32, 14])],
   ottoman: ({ trunk, tree }) => [m('tube', trunk, [0, 6], [3, 14, 3]), m('ball', tree, [0, 50], [10, 42, 10])],
   ant: ({ trunk, tree, tree2 }) => [m('tube', trunk, [0, 16], [6, 34, 6]), m('dome', tree, [0, 30], [25, 26, 25]), ...[[-9, 48, 18], [10, 44, 19], [1, 54, 8], [17, 38, 12]].map(([x, y, z]) => m('ball', tree2, [x, y, z], 4, { line: false }))],
@@ -576,10 +576,10 @@ function buildLand(scene) {
     grid.position.y = 0.6;
     scene.add(grid);
   }
-  const path = m('box', land.path, [0, 0.2, FRONT], [theme.kind === 'roach3d' ? 1400 : 420, 1, theme.kind === 'roach3d' ? 58 : 44], { line: !!solid.neon });
+  const path = m('box', land.path, [0, 0.2, FRONT], [isRoach() ? 1400 : 420, 1, isRoach() ? 58 : 44], { line: !!solid.neon });
   path.castShadow = false;
   scene.add(path);
-  if (theme.kind === 'roach3d') {
+  if (isRoach()) {
     for (let x = -540; x <= 540; x += 64) {
       const dash = m('box', '#f2c230', [x, 0.9, FRONT], [32, 0.6, 3.6], { glow: true });
       dash.castShadow = false;

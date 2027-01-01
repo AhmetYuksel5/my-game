@@ -260,30 +260,6 @@ export const ANIMATIONS = {
     return 1780;
   },
 
-  // "Buraları bi aydınlat hele": roket gider, ortalık bembeyaz aydınlanır
-  rocket(s) {
-    const x = 235;
-    const top = s.foeTop + 45;
-    const el = s.add('person', { color: s.tint, gear: ['helmet', 'launcher'] });
-    s.walk(el, 0, 500, HOME + 40, x, { scale: 1.5 });
-    s.at(950, 260, (p) => s.put(el, x - 14 * Math.sin(p * Math.PI), GROUND, { scale: 1.5 }));
-    s.burst(x - 30, GROUND - 32, 950, ['#ffffff', '#c9ced6', '#8a94a0'], 16, 46, 650);
-    s.shot('rocket', 950, 700, x + 26, GROUND - 32, TARGET - 25, top, 38);
-    for (let i = 1; i < 14; i++) s.burst(x + 26 + (TARGET - x - 60) * i / 14, GROUND - 32 + (top - GROUND + 32) * i / 14 - 152 * (i / 14) * (1 - i / 14), 950 + i * 50, ['#ffffff', '#d5d9de'], 2, 9, 600);
-    const flash = s.add('flash');
-    s.at(1650, 650, (p) => s.put(flash, 300, 150, { opacity: 0.95 * (1 - p) }));
-    for (const [t, dx, dy, size] of [[1650, -10, 0, 2.6], [1860, 28, 30, 1.7], [2060, -32, 45, 1.8]]) {
-      const ball = s.add('blast');
-      s.at(t, 480, (p) => s.put(ball, TARGET + dx, top + dy, { scale: size * (0.25 + p * 0.75), opacity: 1 - p * p }));
-      s.burst(TARGET + dx, top + dy, t, ['#ff7a1a', '#ffe05a', '#5b5f66', '#c9583a'], 18, 100, 850);
-      s.shake(t, 12, 420);
-    }
-    s.flames(1800, 1200, [[TARGET - 34, s.foeTop + 50, 1.6], [TARGET, s.foeTop + 30, 2.1], [TARGET + 32, s.foeTop + 52, 1.6]]);
-    s.dropGuard(1680);
-    s.fade(el, 2700);
-    return 1650;
-  },
-
   // Doktor kulenin dibine iksir döker, ışıltılar kat kat yükselir
   iksir(s) {
     wizard(s);

@@ -10,42 +10,72 @@ body {
 }
 /* Oyunda çimeni sahne çizer */
 .playing { background: linear-gradient(var(--sky1), var(--sky2) 70%); }
-button, input { font: inherit; border-radius: 10px; padding: 10px 16px; }
-button { border: 0; background: var(--mine); color: #fff; font-weight: 700; cursor: pointer; }
-button.quiet { background: var(--surface); color: var(--ink); }
+body:not(.playing) { display: flow-root; }
+button, input { font: inherit; line-height: 1.25; border-radius: 10px; padding: 10px 16px; }
+button { border: 2px solid transparent; background: var(--mine); color: #fff; font-weight: 700; cursor: pointer; }
+button.quiet { background: var(--surface); color: var(--ink); border-color: var(--edge); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid #f4b400; outline-offset: 2px; }
-input { width: 100%; border: 2px solid var(--edge); background: var(--surface); color: var(--ink); }
+input { width: 100%; font-weight: 400; border: 2px solid var(--edge); background: var(--surface); color: var(--ink); }
 
 #waiting {
-  width: min(400px, calc(100% - 32px)); margin: 0 auto 8vh; position: relative; top: 8vh; background: var(--paper); border-radius: 18px; padding: 24px; text-align: center;
+  width: min(400px, calc(100% - 32px)); margin: clamp(20px, 8vh, 64px) auto; background: var(--paper); border-radius: 18px; padding: 24px; text-align: center;
+  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); box-shadow: 0 10px 28px #0002;
 }
-#lobby { width: min(440px, 100%); min-height: 100dvh; margin: auto; padding: 24px 20px; display: grid; align-content: center; gap: 24px; text-align: center; }
-#lobby h1 { font-size: 2.1rem; letter-spacing: -.02em; }
-#settings { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 10px; line-height: 0; border-radius: 99px; }
+#lobby { width: min(440px, 100%); min-height: 100dvh; margin: auto; padding: 20px; display: grid; align-content: center; gap: 18px; text-align: center; }
+#lobby h1 { font-size: 2rem; letter-spacing: -.02em; }
+#settings { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 9px; line-height: 0; border-radius: 99px; }
 h1 { margin: 0; font-size: 1.8rem; }
-.logo { display: block; height: clamp(120px, 32vh, 270px); margin: 0 auto 6px; }
-.start { display: grid; gap: 18px; }
+.logo { display: block; height: clamp(110px, 28vh, 240px); margin: 0 auto 4px; }
+.start { display: grid; gap: 14px; }
 .start p { margin: 0; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.modes button { padding: 16px 8px; font-size: 1.15rem; line-height: 1.2; position: relative; border-radius: 16px; }
+.modes button { padding: 15px 8px; font-size: 1.15rem; line-height: 1.2; position: relative; border-radius: 16px; }
 #online { background: var(--theirs); }
 #room-count { position: absolute; top: -8px; right: -6px; min-width: 24px; padding: 0 7px; border-radius: 99px; background: var(--hi); color: #222; line-height: 24px; font-size: .85rem; }
-#online-box { display: grid; gap: 10px; padding: 14px; background: var(--paper); border-radius: 16px; }
+#online-box { display: grid; gap: 10px; padding: 14px; background: var(--paper); border-radius: 16px; border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); }
 #no-rooms { font-size: .85rem; opacity: .8; }
 #create { padding: 8px 14px; justify-self: center; display: flex; align-items: center; gap: 8px; }
 #create span { font-size: 1.5rem; line-height: 1; }
+.hamamcan-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+  padding: 9px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1.5px solid var(--edge);
+  cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.hamamcan-switch:has(.toggle:checked) {
+  border-color: var(--mine);
+  background: color-mix(in srgb, var(--mine) 12%, var(--surface));
+}
+.switch-text { display: grid; gap: 1px; min-width: 0; }
+.switch-text strong { font-size: .92rem; line-height: 1.2; }
+.switch-text small { font-size: .74rem; line-height: 1.2; opacity: .82; font-weight: 400; }
+input.toggle {
+  appearance: none; -webkit-appearance: none;
+  flex: none; width: 44px; height: 24px; padding: 0; margin: 0;
+  border-radius: 99px; border: 2px solid var(--edge);
+  background: var(--segment); position: relative; cursor: pointer;
+  transition: background-color .18s, border-color .18s;
+}
+input.toggle::after {
+  content: ''; position: absolute; left: 2px; top: 50%; translate: 0 -50%;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px #0004;
+  transition: transform .18s;
+}
+input.toggle:checked { background: var(--mine); border-color: var(--mine); }
+input.toggle:checked::after { transform: translateX(20px); }
 .check { display: flex; align-items: center; gap: 8px; }
-.check input { width: 20px; height: 20px; margin: 0; }
+.check input:not(.toggle) { width: 20px; height: 20px; margin: 0; }
 #waiting p { margin: 10px 0 16px; }
 #waiting #rooms { margin: 20px 0; }
 #rooms h2 { margin: 0 0 8px; font-size: 1.05rem; }
 #rooms p { margin: 0; }
-#room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
-#room-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: var(--radius); padding: 6px 6px 6px 12px; }
+#room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 230px; overflow-y: auto; overflow-x: hidden; }
+#room-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; background: var(--surface); border-radius: var(--radius); padding: 6px 6px 6px 12px; }
 #room-list li.own-room { border: 2px solid var(--mine); padding: 8px 12px; }
-.waiting-badge { font-style: normal; font-size: .82rem; font-weight: 700; color: var(--mine); white-space: nowrap; }
-#room-list span { overflow-wrap: anywhere; text-align: left; font-weight: 700; }
+.waiting-badge { font-style: normal; font-size: .82rem; font-weight: 700; color: var(--mine); white-space: nowrap; flex: none; }
+#room-list span { min-width: 0; flex: 1; overflow-wrap: anywhere; text-align: left; font-weight: 700; }
 #game {
   height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px;
   max-width: 1200px; margin: auto;
@@ -102,7 +132,7 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 #scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rise { transition: transform .8s ease-out; }
 #last { z-index: 2; position: absolute; left: 50%; top: 0; translate: -50% 0; text-align: center; font-size: .8rem; font-weight: 700; }
-#last .card { width: 92px; height: 118px; margin: auto; }
+#last .card { width: 102px; height: 124px; margin: auto; }
 #last .card.discarded { filter: grayscale(1); opacity: .7; }
 #last .who { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 99px; color: #fff; background: var(--theirs); }
 #last .mine .who { background: var(--mine); }
@@ -115,21 +145,21 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
   justify-content: space-between; position: relative; font-weight: 600; text-align: center; overflow: hidden;
 }
 .card.bricks { --c: var(--bricks); } .card.weapons { --c: var(--weapons); } .card.crystals { --c: var(--crystals); }
-.card .cost { align-self: stretch; display: flex; justify-content: space-between; align-items: center; position: relative; color: color-mix(in srgb, var(--c), var(--ink) 25%); padding: 0 2px 5px; font-size: .84rem; line-height: 1.25; font-weight: 800; font-variant-numeric: tabular-nums; }
+.card .cost { flex: none; align-self: stretch; display: flex; justify-content: space-between; align-items: center; position: relative; color: color-mix(in srgb, var(--c), var(--ink) 25%); padding: 0 2px 5px; font-size: .84rem; line-height: 1.25; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* İnce çubuk: kaynağın ne kadarı birikti */
 .card .cost::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--fill, 100%), color-mix(in srgb, var(--ink) 16%, transparent) var(--fill, 100%)); }
 /* Tek satır yazı: --w yazının genişliği (em), --room kutunun genişliği; sığmayan yazı küçülür, kesilmez */
 .fit { white-space: pre; font-size: min(var(--max, .8rem), calc(var(--room, 100cqw) / var(--w, 1))); }
 .card, .themes button { container-type: inline-size; }
-.card .title { --max: .8rem; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; margin: 1px -2px; }
+.card .title { flex: none; --max: .8rem; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; margin: 1px -2px; }
 .card .art { font-size: clamp(22px, 6vh, 44px); line-height: 1; flex: 1 1 0; min-height: 0; display: grid; place-items: center; }
 /* Bütün resimler kaynağın renginde aynı çerçevede durur */
 .card .art { position: relative; width: 100%; margin: 2px 0; border-radius: calc(var(--radius) / 2); overflow: hidden; }
 .card .art img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
 .card .art, .card .cost { pointer-events: none; }
-.cost img { width: 1.35em; height: 1.35em; object-fit: contain; }
+.cost img { width: 1.35em; height: 1.35em; object-fit: contain; flex: none; }
 .stats dt img { width: 1.3em; height: 1.3em; flex: none; }
-.card .text { --max: .7rem; --room: calc(100cqw + 4px); margin: 0 -2px; line-height: 1.2; letter-spacing: -.01em; }
+.card .text { flex: none; --max: .7rem; --room: calc(100cqw + 4px); margin: 0 -2px; line-height: 1.2; letter-spacing: -.01em; }
 .card .text.lines { --room: calc(100cqw - 2px); align-self: stretch; text-align: left; margin: 0 1px; }
 /* Başlıksız kart: resim ve etki yazısı büyür */
 .no-titles .card .title { display: none; }
@@ -157,23 +187,35 @@ header { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; alig
 .labels .fence { background: var(--stone); border: 1.5px solid #ffffffb0; font-size: .85rem; font-weight: 700; line-height: 19px; }
 .labels .goal { background: #ffffffe0; color: #6b4a00; border-color: var(--hi); }
 .lobby-menu .in-game, .playing-menu .in-lobby { display: none; }
-#pause { padding: 6px 12px; line-height: 0; }
-#mute { position: absolute; top: 16px; right: 16px; line-height: 0; padding: 10px 14px; background: var(--surface); }
+#pause { padding: 5px 11px; line-height: 0; }
+#mute { position: absolute; top: 16px; right: 16px; line-height: 0; padding: 9px 13px; background: var(--surface); }
 #mute .cross, #mute[aria-pressed=true] .waves { display: none; }
 #mute[aria-pressed=true] .cross { display: inline; }
 .slot { position: relative; min-width: 0; }
 .slot .card { width: 100%; }
 
 .segments { display: grid; grid-template-columns: 1fr 1fr; background: var(--segment); border-radius: var(--radius); padding: 3px; }
-.segments button { background: none; color: var(--ink); padding: 8px 6px; white-space: nowrap; }
+.segments button { border: 0; background: none; color: var(--ink); padding: 8px 6px; white-space: nowrap; }
 .segments button[aria-pressed=true] { background: var(--surface); box-shadow: 0 1px 3px #0004; }
-#menu[open] { display: grid; gap: 14px; width: min(340px, 90vw); }
+#menu[open] { display: grid; gap: 12px; width: min(350px, 92vw); }
 .menu-row { display: grid; grid-template-columns: 4.7em 1fr; gap: 14px; align-items: center; text-align: left; font-weight: 600; }
-/* Tema seçici: iki satırda hepsi görünür */
+.menu-row.check { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+/* Tema seçici: 9 tema, Hamamcan+ ilk satırda 2 sütun kaplayarak tam 2 dengeli satır oluşturur */
 .themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.themes button { --max: .72rem; --room: calc(100cqw - 6px); padding: 5px 0; line-height: 1.15; color: var(--ink); background: color-mix(in srgb, var(--surface) 72%, transparent); border-radius: 12px; }
-.themes img { display: block; width: min(38px, 100%); height: 34px; object-fit: contain; margin: 0 auto 3px; }
-.themes button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--hi); }
+.themes button {
+  --max: .74rem; --room: calc(100cqw - 8px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 2px; line-height: 1.15; color: var(--ink); border: 0;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-bottom: 3px solid var(--tile-accent, var(--mine));
+  border-radius: 12px;
+}
+.themes button[data-theme-id="hamamcan3d"] {
+  grid-column: span 2; flex-direction: row; gap: 8px; padding: 6px 10px;
+  --max: .86rem; --room: calc(100cqw - 54px);
+}
+.themes img { display: block; width: min(36px, 100%); height: 34px; object-fit: contain; margin: 0; flex: none; }
+.themes button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--hi); background: var(--surface); }
 
 .volume { display: grid; grid-template-columns: 1fr 3.4em; gap: 8px; align-items: center; }
 .volume output { text-align: right; font-size: .85rem; font-variant-numeric: tabular-nums; }
@@ -189,9 +231,9 @@ input[type=range] { padding: 0; border: 0; background: none; min-width: 0; heigh
 .view-3d #hand .slot { transform: rotateX(14deg); transition: transform .2s; }
 @media (hover: hover) { .view-3d #hand:not(.waiting) .slot:hover { transform: translateY(-8px) rotateX(0) rotateY(-8deg); } }
 
-dialog { border: 0; border-radius: 18px; padding: 24px; background: var(--paper); color: var(--ink); text-align: center; }
+dialog { border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); border-radius: 18px; padding: 22px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 14px 36px #0005; }
 dialog::backdrop { background: #0008; }
-dialog h2 { margin: 0; font-size: 1.8rem; }
+dialog h2 { margin: 0; font-size: 1.7rem; }
 /* Kartın etkisi: +5, −4 */
 #floats { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 #floats b { position: absolute; transform: translate(-50%, -50%); font-size: 1.05rem; line-height: 1; color: #fff; padding: 3px 7px; border-radius: 99px; border: 2px solid #fff; box-shadow: 0 2px 6px #0005; }
@@ -200,7 +242,7 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 #floats .plus { background: #1f8f3f; }
 #floats .minus { background: #c4202b; }
 
-#toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(var(--hand, 0px) + 50px); translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 5; max-width: 90vw; }
+#toast { pointer-events: none; position: fixed; left: 50%; bottom: 14px; translate: -50% 0; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 6; max-width: 90vw; box-shadow: 0 4px 16px #0005; }
 
 @media (max-width: 640px) and (orientation: portrait) {
   #hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -216,28 +258,30 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
   .stats { font-size: 11px; }
   #game { gap: 3px; }
   #pause { padding: 4px 10px; }
-  #last .card { width: 78px; height: 100px; }
+  #last .card { width: 84px; height: 104px; }
   .card .title, .card .text { --max: .66rem; }
   .no-titles .card .text { --max: .72rem; }
-  #menu[open] { gap: 6px; padding: 10px 20px; width: min(640px, 92vw); }
+  #menu[open] { gap: 7px; padding: 12px 18px; width: min(640px, 92vw); }
   #menu h2 { font-size: 1.2rem; }
   #menu > button, #menu .segments button { padding: 7px; }
-  .themes button { padding: 2px 0; }
-  .themes img { width: 26px; height: 22px; margin-bottom: 1px; }
-  #lobby { width: min(720px, 100%); grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; }
-  #lobby h1 { font-size: 1.5rem; }
-  .logo { height: 54vh; }
-  .start { gap: 12px; }
-  #menu input { height: 28px; }
+  .themes button { padding: 4px 2px; }
+  .themes button[data-theme-id="hamamcan3d"] { padding: 4px 8px; }
+  .themes img { width: 26px; height: 22px; }
+  #lobby { width: min(720px, 100%); grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 12px 18px; }
+  #lobby h1 { font-size: 1.45rem; }
+  .logo { height: 48vh; }
+  .start { gap: 10px; }
+  .hamamcan-switch { padding: 6px 10px; }
+  #menu input[type=range] { height: 26px; }
   /* Ayarlar yatay ekranda iki sütun */
   #menu[open] { grid-template-columns: 1fr 1fr; column-gap: 24px; grid-auto-flow: dense; }
   #menu h2, #menu .themes { grid-column: 1 / -1; }
   #menu .how { align-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, .rise { animation: none !important; transition: none !important; } }
-.how { margin: 0; font-size: .9rem; }
+.how { margin: 0; font-size: .9rem; opacity: .85; }
 
-@media (max-width: 400px) { .name { font-size: .8rem; padding: 6px; } #status { font-size: .8rem; } #pause { padding: 6px 9px; } header { gap: 6px; } }
+@media (max-width: 400px) { .name { font-size: .8rem; padding: 6px; } #status { font-size: .8rem; } #pause { padding: 5px 8px; } header { gap: 6px; } }
 .result-bar {
   position: fixed; top: max(46px, calc(env(safe-area-inset-top) + 42px)); left: 50%; translate: -50% 0; z-index: 4;
   display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
@@ -255,14 +299,19 @@ dialog h2 { margin: 0; font-size: 1.8rem; }
 .result-actions { display: flex; gap: 8px; }
 .result-actions button { padding: 6px 14px; font-size: .88rem; }
 @keyframes drop-in { from { opacity: 0; translate: -50% -14px; } }
-.menu-row.check { display: flex; justify-content: space-between; cursor: pointer; }
-.menu-row.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--mine); }
 
 /* Hamamcan+ (3B CGI kart sanatı) */
 .card .art img.cgi-art { inset: 1%; width: 98%; height: 98%; filter: drop-shadow(0 3px 5px #0004); }
 .themes img.cgi-art { object-fit: contain; filter: drop-shadow(0 2px 3px #0004); }
 .stats dt img.cgi-art { object-fit: contain; filter: drop-shadow(0 1px 2px #0004); }
 
-
 /* Kaynak simgesi kendi renginin üstünde kaybolmasın */
 .stats div:not(.producer) dt img { background: #ffffffe6; border-radius: 5px; padding: 1px; }
+
+/* Diğer temaların Hamamcan versiyonlarında simgelere temanın çizim dokusunu yansıtır */
+body[data-hamamcan="true"][data-theme="piksel"] .card .art img,
+body[data-hamamcan="true"][data-theme="piksel"] .stats dt img { image-rendering: pixelated; filter: contrast(1.12) saturate(1.15); }
+body[data-hamamcan="true"][data-theme="vitray"] .card .art img { filter: saturate(1.28) contrast(1.12); }
+body[data-hamamcan="true"][data-theme="kagit"] .card .art img { filter: saturate(.88) drop-shadow(2px 3px 0 #0003); }
+body[data-hamamcan="true"][data-theme="altin"] .card .art img { filter: sepia(.24) saturate(1.22) contrast(1.06) drop-shadow(0 2px 3px #0006); }
+body[data-hamamcan="true"][data-theme="pastel"] .card .art img { filter: saturate(1.1) brightness(1.05); }

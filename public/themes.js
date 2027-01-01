@@ -22,25 +22,22 @@ const HAMAMCAN_SOUNDS = {
   cards: { dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
 };
 
-export const THEMES = {
-  hamamcan: {
-    name: 'Hamamcan', kind: 'roach', style: { line: 1.8, ink: '#3b1d10', shade: 0.12 }, solid: { geo: 'smooth' },
-    me: { main: '#2f7fd0', wall: '#fbfaf5', dark: '#e6e2d8' }, foe: { main: '#e2473a', wall: '#fbfaf5', dark: '#e6e2d8' },
-    land: { sky: ['#a9dcee', '#fff3d6'], hill: '#c9d39a', grass: '#93b065', tree: '#4f7d46', tree2: '#6a9a58', trunk: '#5f8a5a', path: '#b9b6ad' },
-    css: { ink: '#3b1d10', paper: '#fff6e6', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#5b5f66', mine: '#2368b0', theirs: '#c93a2e', segment: '#ecdcc0', edge: '#c2a582', radius: '14px' },
-    // Bu temada bazı kartların animasyonu farklıdır
-    anims: { mizrakci: 'waddle', lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'iksir' },
-    sounds: HAMAMCAN_SOUNDS,
-    words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
-      texts: { burc: 'Kaçak kat +5' },
-      cards: {
-        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
-        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
-        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'Serum', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
-      },
-    },
+const HAMAMCAN_ANIMS = {
+  okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry',
+  lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'iksir',
+};
+
+const HAMAMCAN_WORDS = {
+  stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
+  texts: { burc: 'Kaçak kat +5' },
+  cards: {
+    siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+    okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Saldırısı', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
+    tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
   },
+};
+
+export const THEMES = {
   hamamcan3d: {
     name: 'Hamamcan+', kind: 'roach3d', style: { line: 1.5, ink: '#3b1d10', shade: 0.14 }, solid: { geo: 'smooth', pbr: true },
     me: { main: '#2575d6', wall: '#fbf9f3', dark: '#e5dfd3' }, foe: { main: '#e03e36', wall: '#fbf9f3', dark: '#e5dfd3' },
@@ -54,17 +51,9 @@ export const THEMES = {
       'card-hucum': 'araba', 'card-kundakci': 'yangin', 'card-yagmaci': 'hirsiz', 'card-lagimci': 'paramotor', 'card-dev': 'otobus',
       'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'buyuyenkule',
     },
-    anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'iksir' },
+    anims: HAMAMCAN_ANIMS,
     sounds: HAMAMCAN_SOUNDS,
-    words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Silah', mages: 'Doktor', crystals: 'İksir', castle: 'Kule', fence: 'Bahçe Duvarı' },
-      texts: { burc: 'Kaçak kat +5' },
-      cards: {
-        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Orta Duvar', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
-        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Saldırısı', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Yangın', yagmaci: 'Hırsız', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
-        tasbuyusu: 'El Arabası', demirbuyusu: 'Silah Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Balyoz', pas: 'Silah Kırma', karanlik: 'Şişe Kırma', kahin: 'Doktor Geldi', ejderha: 'Drone Baskını', ankakusu: 'Kule İksiri', lanet: 'Böcek İlacı',
-      },
-    },
+    words: HAMAMCAN_WORDS,
   },
   sovalye: {
     name: 'Şövalye', kind: 'knight', style: { line: 0, shade: 0.2 }, solid: { geo: 'low' }, me: blue, foe: red,
@@ -121,15 +110,39 @@ const DEFAULTS = {
   poor: '#dedcd7', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
 
+// Seçili temayı döndürür; hamamcanMode açıksa herhangi bir temayı kendi renk/çizim dilini koruyarak Hamamcan dünyasına çevirir
+export function resolveTheme(id, hamamcanMode = false) {
+  const safeId = id in THEMES ? id : 'hamamcan3d';
+  const base = THEMES[safeId];
+  if (safeId === 'hamamcan3d') {
+    return { id: safeId, ...base, iconTheme: 'hamamcan3d', isHamamcan: true };
+  }
+  if (!hamamcanMode) {
+    return { id: safeId, ...base, iconTheme: safeId, isHamamcan: false };
+  }
+  return {
+    id: safeId,
+    ...base,
+    kind: 'roach',
+    iconTheme: 'hamamcan3d',
+    anims: HAMAMCAN_ANIMS,
+    sounds: HAMAMCAN_SOUNDS,
+    words: HAMAMCAN_WORDS,
+    isHamamcan: true,
+  };
+}
+
 // Kartın temadaki hali: aynı kural, gerekirse başka animasyon
 export const themedCard = (card, key, theme) => (theme.anims?.[key] ? { ...card, anim: theme.anims[key] } : card);
 
-export function applyTheme(id) {
-  const { css, land } = THEMES[id];
+export function applyTheme(id, hamamcanMode = false) {
+  const active = resolveTheme(id, hamamcanMode);
+  const { css, land } = active;
   const vars = { ...DEFAULTS, ...css };
   vars.name1 ||= vars.mine;
   vars.name2 ||= vars.theirs;
   Object.assign(vars, { sky1: land.sky[0], sky2: land.sky[1], grass: css.grass ?? land.grass });
   for (const [key, value] of Object.entries(vars)) document.documentElement.style.setProperty(`--${key}`, value);
-  document.body.dataset.theme = id;
+  document.body.dataset.theme = active.id;
+  document.body.dataset.hamamcan = String(active.isHamamcan);
 }

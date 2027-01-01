@@ -9,7 +9,7 @@ Hamamcan Tower: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
-- `public/themes.js`: 10 tema, varsayılan Hamamcan. Onun simgeleri `tools/make-hamamcan.js`, Hamamcan+'ınkiler `tools/make-hamamcan3d.js` ile üretilir; SVG'leri elle düzeltme. Kule, duvar, tuğla, silah ve iksir görselleri ve `public/logo.webp`: `tools/render-kule.cjs`, sonra `tools/pack-art.py`. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
+- `public/themes.js`: 9 tema, varsayılan Hamamcan+ (`hamamcan3d`); ayrıca her temayı Hamamcan dünyasına çeviren `resolveTheme` (Hamamcan versiyonu). Simgeleri `tools/make-hamamcan3d.js` ile üretilir; SVG'leri elle düzeltme. Kule, duvar, tuğla, silah ve iksir görselleri ve `public/logo.webp`: `tools/render-kule.cjs`, sonra `tools/pack-art.py`. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
 - `public/quips.js`: Hamamcan temasının konuşma balonu lafları. Yalnızca videolarda gerçekten geçen laflar yazılır, laf uydurma. Hamamcan bir hamam **böceğidir**; hamam/banyo ögesi kullanma, dünyası hastane, asker ve mutfaktır. Kadın karakter kullanma.
 - `public/figures2d.js`: 2B kule, sur, figür ve arka plan çizimleri; `public/view2d.js` bunları sahneye yerleştirir.
 - `public/view3d.js`: aynı savaş alanının 3B (three.js) çizimi. 2B ile aynı arayüzü sunar; yeni figür ikisine de eklenir.

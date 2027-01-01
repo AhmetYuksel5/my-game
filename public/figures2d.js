@@ -413,7 +413,7 @@ export function createArt(theme) {
     ottoman: () => line('M0-2v-8', land.trunk, 3.4) + shape('M0-76q13 34 8 60-8 9-16 0-5-26 8-60z', land.tree) + shade('M0-76q13 34 8 60-3 3-6 4 4-32-2-64z'),
     ant: () => shape('M-5 0q3-14 1-26h8q-2 12 1 26z', land.trunk) + shape('M-20-22q1-24 20-24t20 24q-20 8-40 0z', land.tree) + dot(-7, -34, 3.4, land.tree2) + dot(6, -37, 3, land.tree2) + dot(11, -28, 2.6, land.tree2),
   };
-  TREES.roach3d = (i) => (i % 5 === 2 ? cgi('otobus', 68, 0, 2) : TREES.roach(i));
+  TREES.roach3d = (i) => TREES.roach(i);
   function scenery() {
     const horizon = GROUND - 16;
     let hills = `M-1800 ${horizon + 30}V${horizon - 20}`;
@@ -424,7 +424,7 @@ export function createArt(theme) {
       trees += `<g transform="translate(${x + ((i * 53) % 34)} ${horizon + 3}) scale(${size})">${TREES[kind](i)}</g>`;
     }
     const dark = neon ? ` stroke="${land.grass}" stroke-width="2"` : w > 1 ? ` stroke="${ink}" stroke-width="${w}"` : '';
-    const road = kind === 'roach3d'
+    const road = (kind === 'roach' || kind === 'roach3d')
       ? `<path d="M-3000 ${GROUND - 10}H3600v26H-3000z" fill="${land.path}"/><path d="M-3000 ${GROUND + 3}H3600" stroke="#f2c230" stroke-width="2.6" stroke-dasharray="22 18" opacity=".82"/>`
       : '';
     return `<path d="${hills}V${horizon + 30}z" fill="${neon ? '#1a0f38' : land.hill}"${neon ? ` stroke="${land.hill}" stroke-width="2"` : ''}/>${style.overlay === 'hatch' || style.overlay === 'scribble' ? `<path d="${hills}V${horizon + 30}z" fill="url(#ov-${style.overlay})"/>` : ''}

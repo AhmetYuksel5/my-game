@@ -29,6 +29,13 @@
         </div>
         <button type="button" id="create"><span aria-hidden="true">+</span> Karşılaşma oluştur</button>
       </section>
+      <label class="hamamcan-switch">
+        <span class="switch-text">
+          <strong>Hamamcan versiyonu</strong>
+          <small id="hamamcan-hint">Seçili temayı Hamamcan dünyasına çevirir</small>
+        </span>
+        <input type="checkbox" id="hamamcan-lobby" class="toggle">
+      </label>
       <div class="themes" role="group" aria-label="Tema"></div>
     </div>
   </main>
@@ -77,11 +84,12 @@
         <button type="button" data-view="3d">3B</button>
       </div>
     </div>
+    <label class="menu-row check in-game"><span>Hamamcan versiyonu</span> <input type="checkbox" id="hamamcan-menu" class="toggle"></label>
     <div class="themes in-game" role="group" aria-label="Tema"></div>
     <label class="menu-row"><span>Efektler</span> <span class="volume"><input type="range" id="effects-volume" min="0" max="100" step="5"><output></output></span></label>
     <label class="menu-row"><span>Müzik</span> <span class="volume"><input type="range" id="music-volume" min="0" max="100" step="5"><output></output></span></label>
-    <label class="menu-row check"><span>Karakter animasyonları</span> <input type="checkbox" id="anim-toggle"></label>
-    <label class="menu-row check"><span>Kart başlıkları</span> <input type="checkbox" id="titles-toggle"></label>
+    <label class="menu-row check"><span>Karakter animasyonları</span> <input type="checkbox" id="anim-toggle" class="toggle"></label>
+    <label class="menu-row check"><span>Kart başlıkları</span> <input type="checkbox" id="titles-toggle" class="toggle"></label>
     <p class="how in-game">Karta dokun: oyna. Basılı tut: at.</p>
     <button id="continue">Devam et</button>
     <button class="quiet in-game" data-leave>Oyundan ayrıl</button>

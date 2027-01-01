@@ -1,4 +1,4 @@
-import { THEMES } from './themes.js';
+import { THEMES, resolveTheme } from './themes.js';
 
 // Oyuncunun görünüm tercihleri (bu cihazda saklanır)
 const saved = (key, options, fallback) => {
@@ -11,9 +11,14 @@ const level = (key, fallback) => { // 0-100
   return value !== null && value >= 0 && value <= 100 ? Number(value) : fallback;
 };
 
+const CLASSIC_THEMES = Object.keys(THEMES).filter((k) => k !== 'hamamcan3d');
+const initialTheme = saved('theme', Object.keys(THEMES), 'hamamcan3d');
+
 export const settings = {
   view: saved('view', ['2d', '3d'], '2d'),
-  theme: saved('theme', Object.keys(THEMES), 'hamamcan'),
+  theme: initialTheme,
+  classicTheme: saved('classicTheme', CLASSIC_THEMES, initialTheme !== 'hamamcan3d' ? initialTheme : 'sovalye'),
+  hamamcan: initialTheme === 'hamamcan3d' ? true : localStorage.getItem('hamamcan') === 'true',
   effectsVolume: level('effectsVolume', 80),
   musicVolume: level('musicVolume', 40),
   muted: localStorage.getItem('muted') === 'true',
@@ -27,10 +32,11 @@ export function saveSetting(key, value) {
 }
 
 // kind: 'stat' | 'card'
-export function iconEl(kind, key, theme = settings.theme) {
+export function iconEl(kind, key, themeId = settings.theme, hamamcanMode = settings.hamamcan) {
   const img = document.createElement('img');
-  const art = THEMES[theme]?.art?.[`${kind}-${key}`];
-  img.src = art ? `art/${theme}/${art}.webp` : `icons/${theme}/${kind}-${key}.svg`;
+  const active = resolveTheme(themeId, hamamcanMode);
+  const art = active.art?.[`${kind}-${key}`];
+  img.src = art ? `art/${active.id}/${art}.webp` : `icons/${active.iconTheme ?? active.id}/${kind}-${key}.svg`;
   if (art) img.className = 'cgi-art';
   img.alt = '';
   img.draggable = false;

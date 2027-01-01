@@ -4,7 +4,7 @@ import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
-import { THEMES, applyTheme, themedCard } from './themes.js';
+import { THEMES, applyTheme, resolveTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -227,7 +227,7 @@ function fit(el, weight = 700) {
 
 function cardEl(key, tag = 'div') {
   const card = CARDS[key];
-  const words = THEMES[settings.theme].words ?? {};
+  const words = currentTheme().words ?? {};
   const [res, amount] = card.cost;
   const text = words.texts?.[key] ?? describe(card, words.stats);
   const el = document.createElement(tag);
@@ -252,7 +252,7 @@ function cardEl(key, tag = 'div') {
 
 function renderStats(id, stats) {
   const old = shown[id];
-  const names = THEMES[settings.theme].words?.stats ?? {};
+  const names = currentTheme().words?.stats ?? {};
   $(id).replaceChildren(...TOP_STATS.map(([key, s]) => {
     const name = names[key] ?? s.name;
     const diff = old ? stats[key] - old[key] : 0;
@@ -400,7 +400,7 @@ function renderHand() {
   hand.classList.toggle('waiting', !ready);
   const dealt = []; // ele yeni gelen kartlar
   me.hand.forEach((c, i) => {
-    const id = `${c.id}-${c.key}-${settings.theme}`;
+    const id = `${c.id}-${c.key}-${settings.theme}-${settings.hamamcan}`;
     let slot = hand.children[i];
     if (slot?.dataset.card !== id) {
       const fresh = document.createElement('div');
@@ -603,14 +603,16 @@ function renderResult() {
   const { game, foe } = state;
   const bar = $('result');
   if (!game.result) return hideResult();
+  const active = currentTheme();
+  const castleWord = active.words?.stats?.castle ?? STATS.castle.name;
   bar.className = `result-bar ${game.result}`;
   bar.querySelector('h2').textContent = game.result === 'win' ? 'Kazandın!' : 'Kaybettin';
-  $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `Kule: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
+  $('score').textContent = state.rematch ? 'Rakibin cevabı bekleniyor…' : foe.rematch ? `${foe.name} tekrar oynamak istiyor.` : `${castleWord}: sen ${game.me.stats.castle}, ${foe.name} ${game.foe.stats.castle}`;
   $('rematch').disabled = state.rematch;
   if (!resultShown) {
     resultShown = true;
     const delay = !settings.anim || calm.matches ? 1100 : 800;
-    if (game.result === 'lose' && THEMES[settings.theme].sounds?.lose) play(THEMES[settings.theme].sounds.lose, { at: 150 });
+    if (game.result === 'lose' && active.sounds?.lose) play(active.sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', !settings.anim || calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
     clearTimeout(resultTimer);
@@ -622,7 +624,7 @@ function renderResult() {
   }
 }
 
-const currentTheme = () => ({ id: settings.theme, ...THEMES[settings.theme] });
+const currentTheme = () => resolveTheme(settings.theme, settings.hamamcan);
 
 // 2B hemen açılır; 3B kütüphanesi yalnızca seçilince indirilir
 async function setView(name, remember = true) {
@@ -689,7 +691,7 @@ for (const el of document.querySelectorAll('[data-leave]')) {
 
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
 
-// ---- Tema seçici: giriş ekranında ve menüde aynı liste ----
+// ---- Tema seçici ve Hamamcan versiyonu: giriş ekranında ve menüde aynı ----
 function markTheme() {
   for (const b of document.querySelectorAll('[data-theme-id]')) {
     const on = b.dataset.themeId === settings.theme;
@@ -697,27 +699,51 @@ function markTheme() {
     fit(b.lastChild); // yazı tipi temayla değişir
   }
 }
+function syncHamamcanUI() {
+  const active = currentTheme();
+  $('hamamcan-lobby').checked = active.isHamamcan;
+  $('hamamcan-menu').checked = active.isHamamcan;
+  $('hamamcan-hint').textContent = settings.theme === 'hamamcan3d'
+    ? 'Hamamcan+ aktif — kapatınca klasik temaya geçer'
+    : active.isHamamcan
+      ? `${THEMES[settings.theme].name} teması Hamamcan sürümünde`
+      : 'Seçili temayı Hamamcan dünyasına çevirir';
+}
 for (const list of document.querySelectorAll('.themes')) {
   list.append(...Object.entries(THEMES).map(([id, theme]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.themeId = id;
+    if (theme.css.mine) b.style.setProperty('--tile-accent', theme.css.mine);
     const label = document.createElement('span');
     label.textContent = theme.name;
-    b.append(iconEl('stat', 'castle', id), label);
+    b.append(iconEl('stat', 'castle', id, id === 'hamamcan3d'), label);
     b.onclick = () => setTheme(id);
     return b;
   }));
 }
-async function setTheme(id) {
-  saveSetting('theme', id);
-  applyTheme(id);
+async function applyVisuals() {
+  applyTheme(settings.theme, settings.hamamcan);
   markTheme();
-  await setView(settings.view);
+  syncHamamcanUI();
+  await setView(settings.view, false);
   if (!state?.game) return;
   $('last').replaceChildren(); // render() yeni simgelerle tekrar çizer
   render();
 }
+async function setTheme(id) {
+  saveSetting('theme', id);
+  if (id === 'hamamcan3d') saveSetting('hamamcan', true);
+  else saveSetting('classicTheme', id);
+  await applyVisuals();
+}
+async function setHamamcan(on) {
+  saveSetting('hamamcan', on);
+  if (!on && settings.theme === 'hamamcan3d') saveSetting('theme', settings.classicTheme || 'sovalye');
+  await applyVisuals();
+}
+$('hamamcan-lobby').onchange = (e) => setHamamcan(e.target.checked);
+$('hamamcan-menu').onchange = (e) => setHamamcan(e.target.checked);
 
 // ---- Ses ----
 function applyVolume() {
@@ -766,8 +792,9 @@ new ResizeObserver(() => document.body.style.setProperty('--hand', `${Math.max(0
 $('name').value = localStorage.getItem('name') ?? '';
 if (!session.get()) show('lobby');
 const wanted = settings.view;
-applyTheme(settings.theme);
+applyTheme(settings.theme, settings.hamamcan);
 markTheme();
+syncHamamcanUI();
 await setView('2d', false);
 if (!SERVER && location.hostname.endsWith('.github.io')) {
   $('solo').disabled = true;

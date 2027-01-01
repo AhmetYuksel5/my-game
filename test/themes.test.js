@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { CARDS, STATS } from '../public/cards.js';
-import { THEMES } from '../public/themes.js';
+import { THEMES, resolveTheme } from '../public/themes.js';
 
 test('her temanın bütün simgeleri var', () => {
   const wanted = [...Object.keys(STATS).map((k) => `stat-${k}.svg`), ...Object.keys(CARDS).map((k) => `card-${k}.svg`)].sort();
@@ -33,6 +33,37 @@ test('temaya özel CGI sanat dosyaları mevcut', () => {
       assert.ok(validKeys.has(key), `${id}: geçersiz art anahtarı ${key}`);
       assert.ok(files.has(`${name}.webp`), `${id}: eksik dosya art/${id}/${name}.webp`);
     }
+  }
+});
+
+test('eski hamamcan teması kaldırıldı, Hamamcan+ ve tüm temaların Hamamcan versiyonu çalışır', () => {
+  assert.equal('hamamcan' in THEMES, false);
+  assert.ok('hamamcan3d' in THEMES);
+  const plus = resolveTheme('hamamcan3d', false);
+  assert.equal(plus.isHamamcan, true);
+  assert.equal(plus.kind, 'roach3d');
+  assert.equal(plus.iconTheme, 'hamamcan3d');
+  assert.ok(plus.art && Object.keys(plus.art).length > 0);
+
+  for (const [id, base] of Object.entries(THEMES)) {
+    if (id === 'hamamcan3d') continue;
+    const classic = resolveTheme(id, false);
+    assert.equal(classic.isHamamcan, false, `${id} klasik`);
+    assert.equal(classic.kind, base.kind);
+    assert.equal(classic.iconTheme, id);
+
+    const adapted = resolveTheme(id, true);
+    assert.equal(adapted.isHamamcan, true, `${id} hamamcan`);
+    assert.equal(adapted.id, id);
+    assert.equal(adapted.kind, 'roach');
+    assert.equal(adapted.iconTheme, 'hamamcan3d');
+    assert.deepEqual(adapted.style, base.style);
+    assert.deepEqual(adapted.solid, base.solid);
+    assert.deepEqual(adapted.css, base.css);
+    assert.equal(adapted.words?.stats?.castle, 'Kule');
+    assert.equal(adapted.words?.stats?.fence, 'Bahçe Duvarı');
+    assert.ok(adapted.anims?.dev === 'bus');
+    assert.ok(adapted.sounds?.lose === 'ciglik');
   }
 });
 
