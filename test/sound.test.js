@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { THEMES, themedCard } from '../public/themes.js';
 import { CARDS } from '../public/cards.js';
 import { ANIMATIONS, animationName, playEffect } from '../public/effects.js';
-import { cuesFor, fileName, IMPACT, MUSIC, SOUNDS } from '../public/sound.js';
+import { cuesFor, fileName, IMPACT, SOUNDS } from '../public/sound.js';
 
 const dir = new URL('../public/sounds/', import.meta.url);
-const files = [`${MUSIC}.mp3`, ...Object.keys(SOUNDS).flatMap((name) =>
-  Array.from({ length: SOUNDS[name] }, (_, i) => fileName(name, i)))];
+const files = Object.keys(SOUNDS).flatMap((name) =>
+  Array.from({ length: SOUNDS[name] }, (_, i) => fileName(name, i)));
 
 test('koddaki her ses dosyası var, fazlası yok, toplam 1,8 MB altında', () => {
   for (const file of files) assert.ok(existsSync(new URL(file, dir)), `${file} eksik`);

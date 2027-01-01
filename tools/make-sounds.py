@@ -679,104 +679,6 @@ def sprey(v):
     return room(lp(Mix(0.70).add(mist).x, 3800, 1), 0.10, 0.24, 2800)
 
 
-# ---- Müzik: "Surların dibinde", re dorian, 6/8, 32 ölçü ----
-BEAT = 0.3125            # sekizlik
-BARS = 32
-LOOP = BARS * 6 * BEAT   # tam 60 sn
-PAD = 0.25               # dosyanın iki ucuna döngünün devamı eklenir; mp3 dolgusu döngüyü bozmaz
-
-CHORDS = 'Dm Dm C Dm F C Am Dm  Dm Dm C Dm F G Am Dm  F C G Am F C G Am  Dm C Dm Am F C Am Dm'.split()
-TONES = {'Dm': (38, 45, 50, 53, 57), 'C': (36, 43, 48, 52, 55), 'F': (41, 48, 53, 57, 60), 'Am': (33, 40, 45, 48, 52), 'G': (43, 50, 55, 59, 62)}
-# nota:süre (sekizlik), her satır 8 ölçü
-LUTE = '''A4:2 D5:1 E5:2 F5:1 | E5:2 D5:1 A4:3 | G4:2 C5:1 D5:2 E5:1 | D5:3 A4:3 | F5:2 E5:1 D5:2 C5:1 | E5:2 D5:1 C5:2 G4:1 | A4:2 C5:1 E5:2 C5:1 | D5:6
--:6 | -:3 A4:1 D5:1 F5:1 | -:6 | -:3 D5:1 C5:1 A4:1 | -:6 | -:3 B4:1 D5:1 G4:1 | -:6 | -:2 A4:1 D5:1 E5:1 F5:1
--:6 | -:3 G4:1 C5:1 E5:1 | -:6 | -:3 A4:1 C5:1 E5:1 | -:6 | -:3 E5:1 D5:1 C5:1 | -:6 | -:6
-D5:3 A4:2 F4:1 | E5:3 C5:2 G4:1 | F5:2 E5:1 D5:2 E5:1 | C5:3 A4:3 | A4:2 C5:1 F5:2 E5:1 | D5:2 C5:1 G4:2 C5:1 | E5:2 D5:1 C5:1 B4:1 C5:1 | D5:3 A4:3'''
-FLUTE = '''-:6 | -:6 | -:6 | -:6 | -:6 | -:6 | -:6 | -:6
-A4:2 D5:1 E5:1 F5:1 G5:1 | A5:3 F5:2 D5:1 | E5:2 D5:1 C5:2 E5:1 | D5:5 -:1 | A5:2 G5:1 F5:2 E5:1 | D5:2 E5:1 G5:3 | E5:2 C5:1 B4:2 C5:1 | D5:5 -:1
-C5:2 F5:1 A5:3 | G5:2 E5:1 C5:3 | B4:2 D5:1 G5:2 F5:1 | E5:5 -:1 | F5:1 G5:1 A5:1 C6:2 A5:1 | G5:2 A5:1 G5:2 E5:1 | D5:2 B4:1 D5:2 F5:1 | E5:3 C5:2 A4:1
--:6 | -:6 | A4:5 -:1 | A4:5 -:1 | C5:5 -:1 | G4:5 -:1 | C5:3 A4:3 | A4:5 -:1'''
-
-
-def score(text):
-    at = 0
-    for item in text.replace('|', ' ').split():
-        name, n = item.split(':')
-        if name != '-':
-            yield at, int(n), 12 * (int(name[1]) + 1) + dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)[name[0]]
-        at += int(n)
-    assert at == BARS * 6, at
-
-
-def lute(n, d, vel):
-    f = midi(n)
-    x = sum(string(f * det, d, 1.5 * (220 / f) ** .4, .38, 1800 + 3200 * vel, .22) for det in (.9993, 1.0009))
-    body = sum(a * sweep(x, fc, q, 'band') for fc, q, a in ((125, 3, .5), (240, 3, .5), (430, 3, .35)))
-    return (x + body) * vel * np.minimum(1, (d - T(d)) / .08)
-
-
-def flute(n, d, vel):
-    t = T(d)
-    vib = 11 * np.sin(2 * np.pi * 4.9 * t + u(0, 6)) * np.clip((t - .25) / .5, 0, 1)
-    f = midi(n) * 2 ** ((vib - 30 * np.exp(-t / .03)) / 1200)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    env = np.minimum(1, t / .07) * np.minimum(1, (d - t) / .12) * (1 + .05 * np.sin(2 * np.pi * 4.9 * t))
-    air = sweep(rng.standard_normal(len(t)), f, 5, 'band') * .10 + bp(rng.standard_normal(len(t)), 2000, 6000, 1) * .022
-    return (np.sin(ph) + .16 * np.sin(2 * ph) + .12 * np.sin(3 * ph) + .03 * np.sin(4 * ph) + air) * env ** 1.3 * vel
-
-
-def viol(n, d, vel):
-    t = T(d)
-    out = np.zeros_like(t)
-    for det in (.9985, 1.0012):
-        f = midi(n) * det * (1 + .003 * np.sin(2 * np.pi * u(4.8, 5.5) * t + u(0, 6)))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        out += sum(np.sin(k * ph) / k ** 1.25 * np.exp(-k * midi(n) / 1500) for k in range(1, 15))
-    return out * np.minimum(1, t / .35) * np.minimum(1, (d - t) / .45) * vel
-
-
-def music():
-    n = round(LOOP * SR)
-    dry = np.zeros((2, n))
-
-    def add(sig, at, gain, pan):  # döngü sonundan taşan ses başa sarılır
-        m = Mix(len(sig) / SR + .002).add(sig, 0, gain, pan).x
-        i = (round(at * SR) + np.arange(m.shape[1])) % n
-        dry[:, i] += m
-
-    human = lambda: u(-.007, .007)
-    for bar, chord in enumerate(CHORDS):
-        t0 = bar * 6 * BEAT
-        tones = TONES[chord]
-        shape = (0, 2, 3, 4, 3, 2) if bar % 2 == 0 else (0, 2, 4, 3, 2, 1)
-        for i, s in enumerate(shape):
-            if bar % 8 == 7 and i in (4, 5):
-                continue
-            add(lute(tones[s], 2.2 if i else 2.8, (.62 if i == 0 else .4 if i == 3 else .32) * u(.88, 1.1)), t0 + i * BEAT + human(), .5, -.32)
-        soft = .55 if bar < 8 or bar >= 28 else 1
-        add(viol(tones[0] + (12 if tones[0] < 38 else 0), 6 * BEAT + .45, .16 * soft), t0, 1, .1)
-        add(viol(tones[1] + (12 if tones[1] < 44 else 0), 6 * BEAT + .45, .085 * soft), t0, 1, .4)
-        if 8 <= bar < 30:
-            add(drum(.7, 78, .15), t0 + human(), .30 * u(.9, 1.1), .12)
-            for i, g in ((3, .13), (5, .08)):
-                tek = modal(.2, [330, 520, 790, 1250], [.035, .025, .016, .01], [1, .8, .5, .3]) + .5 * bp(noise(.2), 900, 5000, 1) * perc(.2, .008)
-                add(tek, t0 + i * BEAT + human(), g * u(.85, 1.1), .2)
-    for at, d, note in score(LUTE):
-        add(lute(note, min(2.6, d * BEAT + 1.1), .62 * u(.9, 1.08)), at * BEAT + human(), .62, .22)
-    for at, d, note in score(FLUTE):
-        quiet = .55 if at >= 24 * 6 else 1
-        add(flute(note, d * BEAT + .05, quiet * u(.92, 1.05)), at * BEAT + .01, .26, .05)
-
-    # Yankı da dairesel uygulanır, böylece son ölçünün kuyruğu ilk ölçüde duyulur
-    probe = np.zeros((2, int(2.6 * SR)))
-    probe[:, 0] = 1
-    ir = room(probe, 0.42, 1.9, 4200)
-    wet = np.fft.irfft(np.fft.rfft(dry, axis=1) * np.fft.rfft(ir, n, axis=1), n, axis=1)
-    # Süzgeçler de iki tur çalıştırılır ki başlangıç geçişi döngüye karışmasın
-    wet = lp(hp(np.tile(wet, 2), 40), 13000, 1)[:, n:]
-    return wet
-
-
 # ---- Ölçüm ve bitiş işlemleri ----
 def k_weight(x):
     def biquad(f0, q, gain=None):
@@ -793,11 +695,9 @@ def k_weight(x):
     return x
 
 
-def loudness(x, whole=False):
-    """LUFS: kısa seslerde en yüksek 400 ms'lik pencere, müzikte tüm parça"""
+def loudness(x):
+    """LUFS: kısa seslerde en yüksek 400 ms'lik pencere"""
     p = (k_weight(np.pad(x, ((0, 0), (0, int(.4 * SR))))) ** 2).sum(axis=0)
-    if whole:
-        return -0.691 + 10 * np.log10(p[:x.shape[1]].mean() + 1e-12)
     w = int(.4 * SR)
     c = np.cumsum(np.pad(p, (w, 0)))
     return -0.691 + 10 * np.log10((c[w:] - c[:-w]).max() / w + 1e-12)
@@ -854,13 +754,6 @@ def build(names):
             x = np.pad(finish(fn(v), dur, lufs), ((0, 0), (int(.006 * SR), 0)))  # mp3 ön yankısı sessizliğe düşsün
             encode(x, OUT / f'{file}.mp3', '-b:a', f'{kbps}k')
             print(file)
-    if not names or 'muzik' in names:
-        seed('muzik')
-        x = music()
-        x = limit(x * 10 ** ((-19 - loudness(x, True)) / 20), -2.5)
-        p = int(PAD * SR)
-        encode(np.concatenate([x[:, -p:], x, x[:, :p]], axis=1), OUT / 'muzik.mp3', '-b:a', '80k')
-        print('muzik')
 
 
 def report():
@@ -870,7 +763,7 @@ def report():
         x = decode(f)
         kb = f.stat().st_size / 1000
         total += kb
-        print(f'{f.stem:16}{x.shape[1] / SR:7.2f}{true_peak(x):11.1f}{loudness(x, f.stem == "muzik"):8.1f}{x.mean():9.5f}'
+        print(f'{f.stem:16}{x.shape[1] / SR:7.2f}{true_peak(x):11.1f}{loudness(x):8.1f}{x.mean():9.5f}'
               f'{np.abs(x[:, :3]).max():8.4f}{np.abs(x[:, -3:]).max():8.4f}{kb:7.1f}')
     print(f'toplam {total:.0f} kB')
 

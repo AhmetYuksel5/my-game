@@ -1,7 +1,7 @@
 // 3B görünüm (three.js). view2d.js ile aynı arayüzü sunar; tüm modeller basit şekillerden kurulur.
 // Savaş alanı koordinatı (x, y aşağı) -> dünya (x - 300, GROUND - y).
 import * as THREE from 'three';
-import { CASTLE_GOAL, CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleHeight, fenceHeight } from './layout.js';
+import { CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleHeight, fenceHeight } from './layout.js';
 
 const FRONT = 72; // yürüyenlerin ve atışların derinliği (kalelerin önü)
 const rad = (deg) => deg * Math.PI / 180;
@@ -683,28 +683,7 @@ export function createView(el, current) {
       return { el: span, x };
     });
   }
-  // Hedef: 100'e varınca kulenin dolduracağı kesik çizgili boş katlar ve üstünde taçlı sayı
   const unit = isRoach() ? ' kat' : '';
-  const goalHeight = castleHeight(CASTLE_GOAL);
-  const goals = [1, -1].map((dir) => {
-    const lines = [];
-    const half = isRoach() ? 43 : 62;
-    const corners = [[-half, -37], [half, -37], [half, 37], [-half, 37]];
-    corners.forEach(([x, z], i) => {
-      const [nx, nz] = corners[(i + 1) % 4];
-      lines.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, goalHeight, z));
-      for (let y = goalHeight; y > 0; y -= 48) lines.push(new THREE.Vector3(x, y, z), new THREE.Vector3(nx, y, nz));
-    });
-    const frame = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: 8, gapSize: 6, transparent: true, opacity: 0.85 }));
-    frame.computeLineDistances();
-    frame.position.x = centre * dir;
-    scene.add(frame);
-    const span = document.createElement('span');
-    span.className = 'goal';
-    span.textContent = `👑 ${CASTLE_GOAL}${unit}`;
-    labels.append(span);
-    return { el: span, x: centre * dir };
-  });
   const point = new THREE.Vector3();
   const toScreen = (x, y, z) => {
     point.set(x, y, z).project(camera);
@@ -752,10 +731,6 @@ export function createView(el, current) {
     camera.position.set(Math.sin(t * 0.25) * distance * 0.07, target.y + distance * 0.27, distance * 0.96);
     camera.lookAt(target);
     renderer.render(scene, camera);
-    for (const g of goals) {
-      const p = toScreen(g.x, goalHeight - 22, 0);
-      g.el.style.transform = `translate(${p.x}px, ${Math.max(14, p.y)}px) translate(-50%, -50%)`;
-    }
     for (const v of [...values.me, ...values.foe]) {
       const p = toScreen(v.x, 0, FRONT + 40);
       p.y = Math.min(p.y, el.clientHeight - 40); // kartların altında kalmasın

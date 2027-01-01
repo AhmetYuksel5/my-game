@@ -15,7 +15,6 @@ export const settings = {
   view: saved('view', ['2d', '3d'], '2d'),
   theme: saved('theme', Object.keys(THEMES), 'hamamcan3d'),
   effectsVolume: level('effectsVolume', 65),
-  musicVolume: level('musicVolume', 30),
   muted: localStorage.getItem('muted') === 'true',
   anim: localStorage.getItem('anim') !== 'false',
   titles: localStorage.getItem('titles') === 'true', // kartın üstündeki ad

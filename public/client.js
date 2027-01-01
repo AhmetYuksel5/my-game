@@ -3,7 +3,7 @@ import { CARDS, PRODUCTION, STATS, describe } from './cards.js';
 import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { iconEl, saveSetting, settings } from './settings.js';
-import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
+import { initSound, play, playCard, playResult, setVolume } from './sound.js';
 import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
 
@@ -64,7 +64,6 @@ function toast(text, ms = 3500) {
 
 function show(screen) {
   for (const id of ['lobby', 'waiting', 'game']) $(id).hidden = id !== screen;
-  setMusic(screen === 'game');
   document.body.classList.toggle('playing', screen === 'game');
   // Oda listesi online oyun kutusunda da, kendi odanda rakip beklerken de görünür
   if (screen === 'lobby') $('create').before($('rooms'));
@@ -274,9 +273,10 @@ function renderStats(id, stats) {
     const row = document.createElement('div');
     const producer = key in PRODUCTION;
     row.className = `${key} ${producer ? 'producer' : ''} ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
-    row.title = name;
-    row.innerHTML = `<dt aria-label="${name}"></dt><dd>${stats[key]}</dd>`;
-    if (producer) row.lastChild.append(iconEl('stat', PRODUCTION[key]));
+    row.title = producer ? `${name}: her tur +${stats[key]}` : `${name}: ${stats[key]}`;
+    row.innerHTML = producer
+      ? `<dt aria-label="${name}"></dt><dd>+${stats[key]}<small>/tur</small></dd>`
+      : `<dt aria-label="${name}"></dt><dd>${stats[key]}</dd>`;
     row.firstChild.prepend(iconEl('stat', key));
     return row;
   }));
@@ -697,16 +697,14 @@ async function setTheme(id) {
 
 // ---- Ses ----
 function applyVolume() {
-  setVolume({ effects: settings.effectsVolume / 100, music: settings.musicVolume / 100, muted: settings.muted });
+  setVolume({ effects: settings.effectsVolume / 100, muted: settings.muted });
   $('mute').setAttribute('aria-pressed', settings.muted);
   $('anim-toggle').checked = settings.anim;
-  for (const kind of ['effects', 'music']) {
-    const slider = $(`${kind}-volume`);
-    const value = settings[`${kind}Volume`];
-    slider.value = value;
-    slider.nextElementSibling.value = settings.muted || !value ? 'kapalı' : value;
-    slider.setAttribute('aria-valuetext', slider.nextElementSibling.value);
-  }
+  const slider = $('effects-volume');
+  const value = settings.effectsVolume;
+  slider.value = value;
+  slider.nextElementSibling.value = settings.muted || !value ? 'kapalı' : value;
+  slider.setAttribute('aria-valuetext', slider.nextElementSibling.value);
 }
 $('mute').onclick = () => { saveSetting('muted', !settings.muted); applyVolume(); };
 function applyTitles() {
@@ -722,15 +720,13 @@ $('anim-toggle').onchange = () => {
     if (state?.game) { renderBoard(); afterEffect(); }
   }
 };
-for (const kind of ['effects', 'music']) {
-  const slider = $(`${kind}-volume`);
-  slider.oninput = () => {
-    saveSetting(`${kind}Volume`, Number(slider.value));
-    if (settings.muted) saveSetting('muted', false);
-    applyVolume();
-  };
-  if (kind === 'effects') slider.onchange = () => play('tugla'); // ayarlanan yüksekliği duyurur
-}
+const effectsSlider = $('effects-volume');
+effectsSlider.oninput = () => {
+  saveSetting('effectsVolume', Number(effectsSlider.value));
+  if (settings.muted) saveSetting('muted', false);
+  applyVolume();
+};
+effectsSlider.onchange = () => play('tugla'); // ayarlanan yüksekliği duyurur
 initSound();
 applyVolume();
 // Yakalama aşamasında dinlenir: tıklanan düğme o anda ekrandan silinebilir

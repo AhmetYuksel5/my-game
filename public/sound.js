@@ -16,7 +16,6 @@ export const SOUNDS = {
   // Hamamcan+ temasına özel yumuşak sesler
   motor: 1, sprey: 1,
 };
-export const MUSIC = 'muzik';
 export const fileName = (name, variant) => `${name}${SOUNDS[name] > 1 ? `-${variant + 1}` : ''}.mp3`;
 
 // ---- Kart sesleri: [ms, ses, yükseklik = 1, hız = 1, en uzun süre ms] ----
@@ -129,17 +128,11 @@ export const cuesFor = (card, key, sounds = {}) => [...(CUES[animationName(card)
   .map(([t, name, ...rest]) => [t, sounds.swap?.[name] ?? name, ...rest]);
 
 // ---- Motor ----
-const LOOP_START = 0.1; // muzik.mp3'ün iki ucunda döngünün devamı var; bu yüzden mp3 dolgusu duyulmaz
-const LOOP = 60;
 const buffers = new Map();
-const volume = { effects: 0.65, music: 0.3, muted: false };
+const volume = { effects: 0.65, muted: false };
 let ctx;
 let master;
 let effectsBus;
-let musicBus;
-let musicOn = false;
-let track = null; // çalan müzik
-let position = 0;
 
 const live = () => ctx?.state === 'running';
 const curve = (v) => v * v; // kulağa eşit aralıklı gelen kaydırma
@@ -164,7 +157,7 @@ function setup() {
   try {
     ctx = new AudioContext();
   } catch { return; }
-  // iPhone'da sessiz tuşuna uyar, arkada çalan müziği kesmez
+  // iPhone'da sessiz tuşuna uyar, arkada çalan sesi kesmez
   if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   const gain = (to) => { const g = ctx.createGain(); g.connect(to); return g; };
   const out = gain(ctx.destination);
@@ -175,8 +168,6 @@ function setup() {
   limiter.connect(warmth);
   master = gain(limiter);
   effectsBus = gain(master);
-  musicBus = gain(master);
-  ctx.onstatechange = updateMusic;
   setVolume(volume);
   preload();
 }
@@ -191,19 +182,16 @@ export function initSound() {
   for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, unlock, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && ctx && !live()) ctx.resume().catch(() => {});
-    updateMusic();
   });
 }
 
-/** effects ve music 0-1 arasıdır */
+/** effects 0-1 arasıdır */
 export function setVolume(next) {
   Object.assign(volume, next);
   if (!ctx) return;
   const now = ctx.currentTime;
   master.gain.setTargetAtTime(volume.muted ? 0 : 1, now, 0.02);
   effectsBus.gain.setTargetAtTime(curve(volume.effects), now, 0.02);
-  musicBus.gain.setTargetAtTime(curve(volume.music), now, 0.05);
-  updateMusic();
 }
 
 const last = {};
@@ -257,41 +245,7 @@ export function playCard(card, { key, sounds, mine, damage = {}, still = false }
   return () => stops.forEach((stop) => stop());
 }
 
-/** Kazanma / kaybetme; bu sırada müzik geri çekilir */
+/** Kazanma / kaybetme sesi */
 export function playResult(win, at = 0) {
-  if (live()) {
-    const now = ctx.currentTime + at / 1000;
-    track?.level.gain.setTargetAtTime(0.15, now, 0.15);
-    track?.level.gain.setTargetAtTime(1, now + 4, 0.8);
-  }
   return play(win ? 'kazandin' : 'kaybettin', { at });
-}
-
-export function setMusic(on) {
-  musicOn = on;
-  updateMusic();
-}
-
-// Müzik yalnızca oyunda, ses açıkken ve sekme görünürken çalar; kaldığı yerden sürer
-async function updateMusic() {
-  const wanted = () => musicOn && live() && !document.hidden && !volume.muted && volume.music > 0;
-  if (!wanted()) {
-    if (!track) return;
-    const { source, level, began } = track;
-    track = null;
-    position = (position + ctx.currentTime - began) % LOOP;
-    level.gain.cancelScheduledValues(0);
-    level.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-    source.stop(ctx.currentTime + 0.4);
-    return;
-  }
-  if (track) return;
-  const buffer = await load(`${MUSIC}.mp3`);
-  if (!buffer || track || !wanted()) return;
-  const source = new AudioBufferSourceNode(ctx, { buffer, loop: true, loopStart: LOOP_START, loopEnd: LOOP_START + LOOP });
-  const level = new GainNode(ctx, { gain: 0 });
-  source.connect(level).connect(musicBus);
-  level.gain.setTargetAtTime(1, ctx.currentTime, 0.7);
-  source.start(0, LOOP_START + position);
-  track = { source, level, began: ctx.currentTime };
 }

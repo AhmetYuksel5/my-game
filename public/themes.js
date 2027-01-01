@@ -43,7 +43,7 @@ export const THEMES = {
     land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
     css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#e0322a', weapons: '#16902f', crystals: '#1570e6', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
-      'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-weapons': 'silah', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
+      'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-weapons': 'silah', 'stat-crystals': 'serum', 'stat-builders': 'vesika_usta', 'stat-soldiers': 'vesika_asker', 'stat-mages': 'vesika_doktor',
       'card-siper': 'alcakduvar', 'card-barikat': 'ortaduvar', 'card-temel': 'harc', 'card-toz': 'kiriktugla', 'card-pas': 'kiriksilah', 'card-karanlik': 'kirikiksir', 'card-tassur': 'yuksekduvar', 'card-burc': 'kacakkat', 'card-cirak': 'usta_yakin', 'card-mancinik': 'mancinik', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
       'card-tasbuyusu': 'elarabasi', 'card-demirbuyusu': 'sandik',
       'card-okcu': 'sapanli', 'card-mizrakci': 'yayan', 'card-akinci': 'scooter', 'card-boluk': 'motor3', 'card-acemi': 'asker_yakin',

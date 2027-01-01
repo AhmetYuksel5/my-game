@@ -1,6 +1,6 @@
 // Klasik 2B görünüm (SVG). Kaleler ve surlar yukarı kayarak büyür, zeminin altı kırpılır.
 import { DEFS, createArt } from './figures2d.js';
-import { CASTLE_GOAL, CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleHeight, fenceHeight } from './layout.js';
+import { CASTLE_LEFT, CASTLE_WIDTH, FENCE_LEFT, FENCE_WIDTH, GROUND, castleHeight, fenceHeight } from './layout.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -14,16 +14,7 @@ export function createView(el, theme) {
     </g></g></g>`;
   };
   const fence = (x, side) => `<g transform="translate(${x} ${GROUND})"><g class="rise" data-fence="${side}">${art.fence()}</g></g>`;
-  // Hedef: 100'e varınca kulenin dolduracağı kesik çizgili boş katlar ve üstünde taç
-  const goalTop = GROUND - castleHeight(CASTLE_GOAL);
   const unit = theme.kind.startsWith('roach') ? ' kat' : '';
-  const half = theme.kind.startsWith('roach') ? 40 : 58;
-  const goal = (x) => {
-    let floors = '';
-    for (let y = goalTop + 24; y < GROUND; y += 24) floors += `M${x - half} ${y}h${half * 2}`;
-    return `<g stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6" fill="none"><path d="M${x - half} ${GROUND}V${goalTop}h${half * 2}V${GROUND}z" fill="#fff" fill-opacity=".2"/><path d="${floors}" stroke-width="1.5" opacity=".6"/></g>
-      <g transform="translate(${x} ${goalTop + 34})"><path d="M-12-14l-3-13 8 5 7-9 7 9 8-5-3 13z" fill="#ffc928" stroke="#8a5b00" stroke-width="1.6" stroke-linejoin="round"/><rect x="-36" y="-15" width="72" height="23" rx="11.5" fill="#fff" stroke="#ffc928" stroke-width="2.5"/><text y="2" text-anchor="middle" font-size="16" font-weight="800" fill="#6b4a00">${CASTLE_GOAL}${unit}</text></g>`;
-  };
   // Kulenin sayısı asıl sayıdır: takım renginde, altın çerçeveli, Hamamcan'da kat diye. Surunki sade gridir.
   const label = (x, width, name, side) => (name === 'fence-value' ? `<g transform="translate(${x} ${GROUND + 26})">
     <rect x="${-width / 2}" y="-12" width="${width}" height="24" rx="12" fill="var(--stone)" stroke="#ffffffb0" stroke-width="1.5"/>
@@ -35,7 +26,6 @@ export function createView(el, theme) {
     <defs>${DEFS}<clipPath id="above"><rect x="-50" y="-100" width="700" height="${GROUND + 100}"/></clipPath></defs>
     ${art.scenery()}
     <ellipse cx="90" cy="${GROUND}" rx="92" ry="9" fill="${art.mound}"/><ellipse cx="510" cy="${GROUND}" rx="92" ry="9" fill="${art.mound}"/>
-    ${goal(CASTLE_LEFT + CASTLE_WIDTH / 2)}${goal(600 - CASTLE_LEFT - CASTLE_WIDTH / 2)}
     <g clip-path="url(#above)">
       ${castle(CASTLE_LEFT, 'me')}${castle(600 - CASTLE_LEFT - CASTLE_WIDTH, 'foe')}
       ${fence(FENCE_LEFT, 'me')}${fence(600 - FENCE_LEFT - FENCE_WIDTH, 'foe')}
