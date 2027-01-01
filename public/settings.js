@@ -18,6 +18,7 @@ export const settings = {
   musicVolume: level('musicVolume', 40),
   muted: localStorage.getItem('muted') === 'true',
   anim: localStorage.getItem('anim') !== 'false',
+  titles: localStorage.getItem('titles') === 'true', // kartın üstündeki ad
 };
 
 export function saveSetting(key, value) {

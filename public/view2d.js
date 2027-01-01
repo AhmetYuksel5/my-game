@@ -23,10 +23,13 @@ export function createView(el, theme) {
     return `<g stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6" fill="none"><path d="M${x - half} ${GROUND}V${goalTop}h${half * 2}V${GROUND}z" fill="#fff" fill-opacity=".2"/><path d="${floors}" stroke-width="1.5" opacity=".6"/></g>
       <g transform="translate(${x} ${goalTop})"><path d="M-17-22l-3-17 10 7 10-12 10 12 10-7-3 17z" fill="#ffc928" stroke="#8a5b00" stroke-width="2" stroke-linejoin="round"/><rect x="-28" y="-24" width="56" height="24" rx="12" fill="#fff" stroke="#ffc928" stroke-width="2.5"/><text y="-5" text-anchor="middle" font-size="19" font-weight="800" fill="#6b4a00">${CASTLE_GOAL}</text></g>`;
   };
-  // Kale ve surun altındaki sayı
-  const label = (x, width, name, side) => `<g transform="translate(${x} ${GROUND + 28})">
-    <rect x="${-width / 2}" y="-15" width="${width}" height="30" rx="15" fill="var(--${side === 'me' ? 'mine' : 'theirs'})" stroke="#fff" stroke-width="2.5"/>
-    <text data-${name}="${side}" y="8.5" text-anchor="middle" font-size="24" font-weight="800" fill="#fff"></text></g>`;
+  // Kulenin sayısı oyunun canıdır: takım renginde, altın çerçeveli ve kalpli. Surunki sade gridir.
+  const label = (x, width, name, side) => (name === 'fence-value' ? `<g transform="translate(${x} ${GROUND + 26})">
+    <rect x="${-width / 2}" y="-12" width="${width}" height="24" rx="12" fill="var(--stone)" stroke="#ffffffb0" stroke-width="1.5"/>
+    <text data-${name}="${side}" y="6.5" text-anchor="middle" font-size="18" font-weight="700" fill="#fff"></text></g>` : `<g transform="translate(${x} ${GROUND + 28})">
+    <rect x="${-width / 2}" y="-15" width="${width}" height="30" rx="15" fill="var(--${side === 'me' ? 'mine' : 'theirs'})" stroke="#ffc928" stroke-width="4"/>
+    <path transform="translate(${16 - width / 2} 0)" d="M0 8C-11 0-10-8-4.5-8-1.8-8 0-5.5 0-4.5 0-5.5 1.8-8 4.5-8 10-8 11 0 0 8z" fill="#fff"/>
+    <text data-${name}="${side}" x="9" y="8.5" text-anchor="middle" font-size="24" font-weight="800" fill="#fff"></text></g>`);
 
   el.innerHTML = `<svg viewBox="0 0 600 336" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">
     <defs>${DEFS}<clipPath id="above"><rect x="-50" y="-100" width="700" height="${GROUND + 100}"/></clipPath></defs>
@@ -37,8 +40,8 @@ export function createView(el, theme) {
       ${castle(CASTLE_LEFT, 'me')}${castle(600 - CASTLE_LEFT - CASTLE_WIDTH, 'foe')}
       ${fence(FENCE_LEFT, 'me')}${fence(600 - FENCE_LEFT - FENCE_WIDTH, 'foe')}
     </g>
-    ${label(90, 64, 'castle-value', 'me')}${label(199, 54, 'fence-value', 'me')}
-    ${label(510, 64, 'castle-value', 'foe')}${label(401, 54, 'fence-value', 'foe')}
+    ${label(90, 82, 'castle-value', 'me')}${label(199, 44, 'fence-value', 'me')}
+    ${label(510, 82, 'castle-value', 'foe')}${label(401, 44, 'fence-value', 'foe')}
   </svg>`;
   const svg = el.firstElementChild;
   const find = (name, side) => svg.querySelector(`[data-${name}="${side}"]`);

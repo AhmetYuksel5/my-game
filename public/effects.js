@@ -238,10 +238,10 @@ export const ANIMATIONS = {
   },
 
   thief(s) {
-    const go = s.add('person', { color: '#40384a', gear: ['hood'] });
+    const go = s.add('person', { color: '#40384a', gear: ['hood', 'mask'] });
     s.walk(go, 0, 950, HOME + 40, TARGET - 50, { hop: 3 });
     s.fade(go, 950, 60);
-    const back = s.add('person', { color: '#40384a', gear: ['hood', 'sack'] });
+    const back = s.add('person', { color: '#40384a', gear: ['hood', 'sack', 'mask'] });
     s.walk(back, 1200, 1000, TARGET - 50, HOME + 30, { hop: 5 });
     for (let i = 0; i < 6; i++) s.burst(TARGET - 70 - i * 48, GROUND - 25, 1300 + i * 140, ['#ffd54a', '#ffb52e'], 3, 15, 400);
     return 1200;
@@ -299,7 +299,9 @@ export const ANIMATIONS = {
   // Komik yürüyüşle yayan saldırı (2 ve 3'lük saldırılar)
   waddle(s, card) {
     const count = (card?.effects?.[0]?.attack ?? 2) >= 3 ? 3 : 2;
-    const funny = (el, start, dur, x0, x1, scale = 1.25) => {
+    // Üç kişilik baskın: bücür, orta boy ve sırık gibi uzun
+    const SIZES = count === 3 ? [[0.95, 0.85], [1.2, 1.1], [1.25, 1.6]] : [[1.25, 1.25], [1.25, 1.25]];
+    const funny = (el, start, dur, x0, x1, [scale, tall]) => {
       const steps = Math.max(4, Math.abs(x1 - x0) / 22);
       const dir = x1 < x0 ? -1 : 1;
       s.at(start, dur, (p) => {
@@ -307,15 +309,15 @@ export const ANIMATIONS = {
         const hop = Math.abs(wave) * 10;
         const squash = 1 + Math.abs(wave) * 0.14;
         const stretch = 1 - Math.abs(wave) * 0.09;
-        el.place(x0 + (x1 - x0) * p, GROUND - hop, wave * 18, dir * scale * stretch, scale * squash, 0);
+        el.place(x0 + (x1 - x0) * p, GROUND - hop, wave * 18, dir * scale * stretch, tall * squash, 0);
       });
     };
     for (let i = 0; i < count; i++) {
       const x = 230 + i * 28;
-      const el = s.add('person', { color: s.tint, gear: count === 3 ? [] : ['hood', 'bow'] });
-      funny(el, i * 70, 640, HOME + 40, x);
+      const el = s.add('person', { color: s.tint, gear: count === 2 ? ['hood', 'bow'] : [['bucur'], ['ortanca'], ['averel']][i] });
+      funny(el, i * 70, 640, HOME + 40, x, SIZES[i]);
       s.shot('arrow', 720 + i * 90, 530, x + 12, GROUND - 28, GUARD_X, s.foeTop - 8, 56, true);
-      funny(el, 1400 + i * 40, 480, x, HOME + 40);
+      funny(el, 1400 + i * 40, 480, x, HOME + 40, SIZES[i]);
       s.fade(el, 1740 + i * 40, 140);
     }
     s.burst(GUARD_X, s.foeTop - 8, 1250, ['#fff', '#ffd54a'], 9, 22, 320);

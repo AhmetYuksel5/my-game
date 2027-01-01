@@ -43,6 +43,7 @@ const CGI_RATIO = {
   komutan: 0.39, hastane: 1.05, otobus: 1.22,
   scooter: 0.61, motor: 0.82, araba: 1.46,
   drone: 0.67, paramotor: 0.58, sapanli: 0.59, hamamsu: 0.33,
+  motor3: 0.72, averel: 0.56, ortanca: 0.64, bucur: 0.71, hirsiz: 0.62,
 };
 let cgiLoader;
 function cgiMat(name) {
@@ -140,6 +141,9 @@ const barrel = (x, y) => [
   m('ball', '#ff9a1f', [x + 3, y + 12], 2.5, { glow: true })];
 const hat = (choices) => () => choices[theme.kind]();
 const GEAR = {
+  averel: () => (theme.kind === 'roach' ? [m('tube', WOOD, [12, 20, 5], [1, 40, 1]), m('cone', '#ffd23f', [12, 36, 5], [6, 14, 4])] : []), // süpürge
+  ortanca: () => (theme.kind === 'roach' ? [m('tube', '#22252a', [12, 20, 5], [1.2, 14, 1.2]), m('tube', '#3a3f47', [12, 32, 5], [7.5, 2, 7.5], { rot: [90, 0, 0] })] : []), // tava
+  bucur: () => (theme.kind === 'roach' ? [m('tube', '#e2b071', [12, 22, 5], [3, 22, 3]), m('tube', WOOD, [12, 22, 5], [1.2, 30, 1.2])] : []), // oklava
   helmet: hat({
     knight: () => [m('dome', '#9aa6b4', [0, 28], 6.8), m('box', '#c73a3a', [-2, 37], [8, 4, 2.5])],
     ottoman: () => [m('cone', '#2aa3a8', [0, 36], [6.8, 15, 6.8]), m('ball', '#f2c230', [0, 44], 1.4)],
@@ -205,9 +209,9 @@ function buildRoach3D(color, gear = []) {
       pivot('arm', [12, 22, 4], m('box', WOOD, [4, 7], [2.4, 15, 2.4]), m('box', '#cfd7df', [5, 14], [11, 5.5, 5.5], { look: 'metal' })),
     ];
   }
-  if (has('hood') && has('sack')) {
-    return [...base, cgiPlane('sivil', 64), m('ball', '#a97a45', [-12, 22, -2], [9, 10, 9]), m('ball', '#ffd54a', [-12, 31, -2], 4, { glow: true })];
-  }
+  if (has('mask')) return [...base, cgiPlane('hirsiz', 68)];
+  const walker = ['averel', 'ortanca', 'bucur'].find(has); // yayan baskının üçlüsü
+  if (walker) return [...base, cgiPlane(walker, 66, { x: { averel: 7, ortanca: 9, bucur: 9 }[walker] })];
   if (has('hood') && has('barrel')) return [...base, cgiPlane('sivil', 64), ...barrel(13, 17)];
   if (has('hood') && has('bow')) return [...base, cgiPlane('sapanli', 66)];
   if (has('hood')) return [...base, cgiPlane('deli', 66)];
@@ -243,7 +247,7 @@ const BODY = {
     m('ball', color, [-10, 14], [8, 6.5, 7]), m('ball', color, [0, 16], [5, 6, 5]), 
     facing(group(m('ball', color, [1, 28], 8.6), ...eyes(7, 30, 3.6, 2.8), ...[4, -4].flatMap((z) => [m('tube', '#3a2118', [3, 39, z], [0.7, 8, 0.7], { rot: [z * 5, 0, -20], line: false }), m('ball', color, [5, 43, z * 1.5], 1.8)])))],
 };
-const person = (color, gear) => group(...BODY[theme.kind](color, gear), ...gear.flatMap((g) => GEAR[g]()));
+const person = (color, gear) => group(...BODY[theme.kind](color, gear), ...gear.flatMap((g) => GEAR[g]?.() ?? []));
 
 function flipped(obj) { obj.scale.x = -1; return group(obj); }
 function wings(color, y) {
@@ -260,7 +264,7 @@ const FIGURES = {
   rider(o) {
     if (isRoach()) { // kurye motoru
       if (theme.kind === 'roach3d') {
-        return group(m('tube', o.color, [0, 0.8, 0], [26, 1.4, 14], { glow: true }), cgiPlane('motor', 78, { y: -2, z: 2 }));
+        return group(m('tube', o.color, [0, 0.8, 0], [26, 1.4, 14], { glow: true }), cgiPlane('motor3', 98, { y: -2, z: 2 }));
       }
       const wheel = (x) => m('tube', '#2a2d32', [x, 8], [8, 5, 8], { rot: [90, 0, 0], look: 'gloss' });
       const man = person(o.color, ['helmet']);
@@ -516,17 +520,15 @@ function buildCastle(team, guardX) {
 
 // Sur: üstü y=0'da, 240 birim aşağı uzanır
 const FENCES = {
-  // Tuğla duvar, üstünde dikenli tel
+  // Bahçe duvarı: tuğla, taş harpuşta ve sarmaşık
   roach: () => [
-    ...FENCES.knight(), ...[-50, -25, 0, 25, 50].map((z) => m('tube', '#8a94a0', [0, 13, z], [0.9, 16, 0.9], { line: false })),
-    ...[10, 16, 21].map((y) => m('box', '#8a94a0', [0, y, 0], [0.8, 0.8, 102], { line: false }))],
-  // Beton cadde bariyeri: kırmızı-beyaz şeritler ve metal dikenli tel
-  roach3d: () => [
-    m('box', '#9298a1', [0, -120, 0], [FENCE_WIDTH, 240, 110]),
-    ...[-44, -22, 0, 22, 44].map((z, i) => m('box', i % 2 ? '#f7f7f7' : '#d9342b', [0, 4, z], [FENCE_WIDTH + 5, 11, 22])),
-    ...[-50, -25, 0, 25, 50].map((z) => m('tube', '#9aa6b4', [0, 16, z], [1, 18, 1], { look: 'metal', line: false })),
-    ...[13, 19, 24].map((y) => m('box', '#aeb9c6', [0, y, 0], [1, 1, 104], { look: 'metal', line: false })),
+    ...FENCES.knight().slice(0, 1),
+    m('box', '#dcd1bc', [0, 1, 0], [FENCE_WIDTH + 8, 7, 114]),
+    ...[-50, 50].map((z) => m('ball', '#e8dfcd', [0, 10, z], 6.5)),
+    ...Array.from({ length: 14 }, (_, i) => m('ball', i % 2 ? '#4f8f3a' : '#6bab4c', [i % 3 ? FENCE_WIDTH / 2 + 1 : 2, i % 3 ? -3 - (i * 7) % 24 : 5, -40 + i * 6.2], [4, 4, 5], { line: false })),
+    ...[-34, -8, 12, 33].map((z, i) => m('ball', '#ff7fa8', [FENCE_WIDTH / 2 + 4, -4 - i * 4, z], 2, { line: false })),
   ],
+  roach3d: () => FENCES.roach(),
   knight() {
     const body = new THREE.Mesh(geo.box, theme.solid.neon ? material(theme.solid.neon, 'solid') : new THREE.MeshLambertMaterial({ map: brickTexture() }));
     body.scale.set(FENCE_WIDTH, 240, 110);
@@ -663,9 +665,9 @@ export function createView(el, current) {
   // Kale ve surun önünde, yerde duran sayılar: { el, x (dünya) }
   const values = {};
   for (const [name, dir] of [['me', 1], ['foe', -1]]) {
-    values[name] = [centre * dir, sides[name].fence.position.x].map((x) => {
+    values[name] = [centre * dir, sides[name].fence.position.x].map((x, i) => {
       const span = document.createElement('span');
-      span.className = name;
+      span.className = `${name} ${i ? 'fence' : 'castle'}`;
       labels.append(span);
       return { el: span, x };
     });
