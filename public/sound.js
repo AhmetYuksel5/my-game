@@ -6,125 +6,114 @@
 import { animationName } from './effects.js';
 
 export const SOUNDS = {
-  tik: 1, 'kart-sec': 3, 'kart-koy': 2, 'kart-at': 2, yetersiz: 1, sira: 1,
-  'hasar-sur': 2, 'hasar-kale': 2, yuruyus: 1, yay: 3, 'ok-isabet': 3, mizrak: 2, kilic: 3, nal: 1, boru: 1,
-  cekic: 3, tugla: 3, 'tas-koy': 1, gicirti: 1, gorev: 1, mancinik: 1, kaya: 2,
+  tik: 1, 'kart-sec': 3, 'kart-koy': 2, 'kart-at': 2, yetersiz: 1,
+  'hasar-sur': 2, 'hasar-kale': 2, yuruyus: 1, yay: 3, 'ok-isabet': 3, mizrak: 2, kilic: 3, nal: 1,
+  cekic: 3, tugla: 3, 'tas-koy': 1, gicirti: 1, mancinik: 1, kaya: 2,
   'buyu-bas': 1, 'buyu-isilti': 1, 'buyu-firlat': 1, 'buyu-lanet': 1,
-  mesale: 1, alev: 1, para: 1, fitil: 1, patlama: 1, 'dev-ses': 1, 'dev-adim': 1, 'dev-vurus': 1,
-  kanat: 1, kukreme: 1, ates: 1, anka: 1, karanlik: 1, simsek: 2,
+  mesale: 1, alev: 1, fitil: 1, patlama: 1, 'dev-adim': 1, 'dev-vurus': 1,
+  kanat: 1, ates: 1, simsek: 2,
   katildi: 1, kazandin: 1, kaybettin: 1,
-  // Hamamcan'a özel
-  lululu: 1, ciglik: 1, tipir: 1, motor: 1, vizilti: 1, flas: 1, sprey: 1,
+  // Hamamcan+ temasına özel yumuşak sesler
+  motor: 1, sprey: 1,
 };
 export const MUSIC = 'muzik';
 export const fileName = (name, variant) => `${name}${SOUNDS[name] > 1 ? `-${variant + 1}` : ''}.mp3`;
 
 // ---- Kart sesleri: [ms, ses, yükseklik = 1, hız = 1, en uzun süre ms] ----
-// 'hasar' darbe anında surun mu kalenin mi vurulduğuna göre seçilir
-const hammer = (start, end, rate) => {
-  const hits = [];
-  for (let t = start + 393; t < end; t += 393) hits.push([t, 'cekic', 0.75, rate]);
-  return hits;
-};
+// Her kart en fazla 2-4 sade ve yormayan ses kullanır. 'hasar' darbe anında sur/kale durumuna göre seçilir.
 const volley = (launch, rate) => [
-  [0, 'yuruyus', 0.7, 1.1, 600],
-  [800, launch], [890, launch, 0.8], [980, launch, 0.9],
-  [1400, 'ok-isabet', 1, rate], [1400, 'hasar'], [1490, 'ok-isabet', 0.8, rate], [1580, 'ok-isabet', 0.9, rate],
-  [1500, 'yuruyus', 0.35, 1.15, 450],
+  [0, 'yuruyus', 0.35, 1.05, 450],
+  [820, launch, 0.65], [960, launch, 0.48, 1.04],
+  [1400, 'ok-isabet', 0.72, rate], [1400, 'hasar', 0.78],
 ];
 
 const CUES = {
   iksir: () => [
-    [0, 'yuruyus', 0.6], [350, 'buyu-isilti', 0.55], [1200, 'buyu-isilti', 0.85], [1200, 'tas-koy', 0.55],
+    [0, 'yuruyus', 0.35, 1.05, 550], [450, 'buyu-isilti', 0.55], [1200, 'tas-koy', 0.65],
   ],
   archers: () => volley('yay', 1),
-  spears: () => volley('mizrak', 0.8),
+  spears: () => volley('mizrak', 0.85),
   squad: () => [
-    [0, 'yuruyus'], [1150, 'kilic', 0.7], [1300, 'kilic', 0.9], [1300, 'hasar'], [1550, 'kilic', 0.7],
-    [1800, 'yuruyus', 0.35, 1.15, 500],
+    [0, 'yuruyus', 0.4, 1, 700], [1180, 'kilic', 0.55], [1300, 'kilic', 0.68], [1300, 'hasar', 0.75],
   ],
   charge: () => [
-    [0, 'boru', 0.8], [0, 'yuruyus'], [90, 'yuruyus', 1, 0.88],
-    [1150, 'kilic', 0.7], [1300, 'kilic', 0.9], [1300, 'hasar'], [1440, 'kilic', 0.6], [1560, 'kilic', 0.8], [1720, 'kilic', 0.6],
-    [1800, 'yuruyus', 0.45, 1.1, 700],
+    [0, 'yuruyus', 0.48, 0.95, 780], [1180, 'kilic', 0.6], [1300, 'kilic', 0.72], [1300, 'hasar', 0.85],
   ],
-  cavalry: () => [[0, 'nal'], [900, 'kilic'], [900, 'hasar'], [1080, 'kilic', 0.6], [1250, 'nal', 0.5, 1.05]],
+  cavalry: () => [
+    [0, 'nal', 0.55, 1, 820], [900, 'kilic', 0.65], [900, 'hasar', 0.78],
+  ],
   catapult: () => [
-    [0, 'gicirti'], [600, 'mancinik'], [1120, 'mancinik', 0.9, 1.04], [1640, 'mancinik', 0.9, 0.97],
-    [1330, 'kaya'], [1850, 'kaya', 0.85], [2370, 'kaya', 0.9],
+    [0, 'gicirti', 0.45, 1, 480], [620, 'mancinik', 0.72], [1330, 'kaya', 0.78],
   ],
-  sapper: () => [[0, 'yuruyus', 0.6, 1.1, 1000], [1000, 'fitil'], [1450, 'patlama'], [1450, 'hasar', 0.6]],
+  sapper: () => [
+    [0, 'yuruyus', 0.38, 1.05, 800], [1000, 'fitil', 0.55], [1450, 'patlama', 0.75], [1450, 'hasar', 0.65],
+  ],
   arson: () => [
-    [0, 'yuruyus', 0.6, 1.15, 550], [700, 'mesale'], [830, 'mesale', 0.8, 1.1], [960, 'mesale', 0.9, 0.93],
-    [1250, 'ok-isabet', 0.5, 0.75], [1300, 'alev', 1.2], [1510, 'ok-isabet', 0.4, 0.8],
+    [0, 'yuruyus', 0.35, 1.1, 500], [720, 'mesale', 0.65], [1350, 'alev', 0.75],
   ],
   thief: () => [
-    [0, 'yuruyus', 0.45, 1.25, 950], [1200, 'para'], [1200, 'yuruyus', 0.5, 1.3, 850], [1750, 'para', 0.5, 1.08, 600],
+    [0, 'yuruyus', 0.35, 1.15, 750], [1200, 'kart-at', 0.75, 0.95],
   ],
   giant: () => [
-    [0, 'dev-ses'], [60, 'dev-adim', 0.7], [380, 'dev-adim', 0.8, 0.95], [700, 'dev-adim', 0.9], [1020, 'dev-adim', 1, 0.95],
-    [1440, 'mizrak', 0.9, 0.6, 450], [1780, 'dev-vurus'], [1780, 'hasar', 0.7], [1940, 'mizrak', 0.8, 0.65, 400], [2280, 'dev-vurus', 0.8, 1.06],
+    [120, 'dev-adim', 0.55], [640, 'dev-adim', 0.65, 0.96], [1160, 'dev-adim', 0.72],
+    [1780, 'dev-vurus', 0.75], [1780, 'hasar', 0.75],
   ],
   dragon: () => [
-    [0, 'kanat'], [333, 'kanat'], [667, 'kanat'], [120, 'kukreme'], [1000, 'ates'],
-    [1350, 'hasar'], [1400, 'alev', 0.7], [1900, 'kanat', 0.9], [2230, 'kanat', 0.6],
+    [0, 'kanat', 0.6], [460, 'kanat', 0.55], [1000, 'ates', 0.72], [1350, 'hasar', 0.8],
   ],
-  build: () => [[0, 'gicirti', 0.7], ...hammer(200, 1900), ...hammer(300, 1900, 0.93), [1300, 'tas-koy']],
+  build: () => [
+    [180, 'tugla', 0.48], [720, 'cekic', 0.52], [1300, 'tas-koy', 0.78],
+  ],
   wall: () => [
-    ...hammer(0, 1500), ...hammer(100, 1500, 0.93),
-    ...Array.from({ length: 7 }, (_, i) => [530 + i * 130, 'tugla', 0.7 + i * 0.05]), [1200, 'tas-koy', 0.7],
+    [140, 'tugla', 0.45], [640, 'tugla', 0.55, 0.96], [1200, 'tas-koy', 0.72],
   ],
   recruit: (card) => [
-    [0, 'yuruyus', 0.6, 1.05, 1100], [1150, 'gorev'],
+    [0, 'yuruyus', 0.38, 1.02, 720],
     ...{
-      bricks: [[1200, 'cekic', 0.7], [1400, 'cekic', 0.6]],
-      weapons: [[1200, 'kilic', 0.5]],
-      crystals: [[1150, 'buyu-isilti', 0.6]],
+      bricks: [[1150, 'tugla', 0.62]],
+      weapons: [[1150, 'kilic', 0.45]],
+      crystals: [[1150, 'buyu-bas', 0.58]],
     }[card.cost[0]],
   ],
   conjure: (card) => [
-    [0, 'buyu-bas'], [450, 'buyu-isilti'],
+    [0, 'buyu-bas', 0.55],
     ...{
-      bricks: [[1160, 'tugla', 0.6], [1300, 'tugla', 0.8], [1450, 'tugla', 0.6], [1620, 'tugla', 0.7]],
-      weapons: [[1300, 'kilic', 0.45, 1.2], [1520, 'kilic', 0.35, 1.35]],
-      crystals: [[1300, 'buyu-bas', 0.8, 1.3], [1560, 'sira', 0.8, 1.5]],
+      bricks: [[1300, 'tugla', 0.65]],
+      weapons: [[1300, 'kilic', 0.48, 1.08]],
+      crystals: [[1300, 'buyu-isilti', 0.62]],
     }[card.effects[0].stat],
   ],
   hex: (card) => [
-    [0, 'buyu-bas'], [500, 'buyu-firlat'], [1070, 'buyu-lanet'],
+    [0, 'buyu-bas', 0.48], [480, 'buyu-firlat', 0.55],
     ...{
-      bricks: [[1100, 'kaya', 0.45, 1.3]],
-      weapons: [[1100, 'kilic', 0.4, 0.7], [1330, 'kilic', 0.25, 0.6]],
-      crystals: [[1100, 'karanlik', 0.7, 1, 1300]],
+      bricks: [[1100, 'kaya', 0.52, 1.15]],
+      weapons: [[1100, 'kilic', 0.45, 0.78]],
+      crystals: [[1100, 'buyu-lanet', 0.62]],
     }[card.effects[0].stat],
   ],
   phoenix: () => [
-    [0, 'kanat', 0.8], [500, 'kanat', 0.7], [1000, 'kanat', 0.6], [80, 'anka'],
-    [1200, 'buyu-isilti', 0.7], [1200, 'tas-koy', 0.5],
+    [0, 'kanat', 0.55], [480, 'kanat', 0.5], [720, 'buyu-isilti', 0.55], [1200, 'tas-koy', 0.65],
   ],
   curse: () => [
-    [0, 'buyu-bas'], [200, 'karanlik', 1.3], [1000, 'simsek', 0.9], [1300, 'simsek'], [1300, 'hasar'], [1600, 'simsek', 0.8],
+    [0, 'buyu-bas', 0.48], [1300, 'simsek', 0.72], [1300, 'hasar', 0.72],
   ],
   waddle: () => [
-    [0, 'yuruyus', 0.7, 1.35, 650], [720, 'yay', 0.9, 1.15], [820, 'yay', 0.85, 1.2],
-    [1250, 'ok-isabet', 1, 1.1], [1250, 'hasar'], [1400, 'yuruyus', 0.45, 1.35, 450],
+    [0, 'yuruyus', 0.35, 1.15, 520], [740, 'yay', 0.62, 1.08], [1250, 'ok-isabet', 0.68, 1.05], [1250, 'hasar', 0.72],
   ],
-  scooter: () => [[0, 'nal', 0.75, 1.35], [900, 'kilic', 0.9, 1.15], [900, 'hasar'], [1150, 'nal', 0.5, 1.4]],
+  scooter: () => [
+    [0, 'motor', 0.45, 1.18, 780], [900, 'ok-isabet', 0.65], [900, 'hasar', 0.75],
+  ],
   paramotor: () => [
-    [0, 'motor', 0.7, 1.2], [450, 'vizilti', 0.75, 1.05], [1040, 'fitil', 0.85],
-    [1350, 'patlama', 1], [1350, 'hasar'], [1560, 'patlama', 0.75, 1.1],
+    [0, 'kanat', 0.5, 1.12], [260, 'motor', 0.42, 1.15, 880], [1350, 'patlama', 0.7], [1350, 'hasar', 0.75],
   ],
   drone: () => [
-    [0, 'vizilti', 0.85, 1.15], [320, 'vizilti', 0.9, 1.3], [700, 'motor', 0.75, 1.45],
-    [1220, 'kilic', 0.8], [1350, 'patlama', 0.95], [1350, 'hasar'], [1560, 'patlama', 0.75, 1.15], [1900, 'vizilti', 0.55, 1.25],
+    [0, 'kanat', 0.48, 1.25], [280, 'motor', 0.38, 1.32, 900], [1350, 'patlama', 0.7], [1350, 'hasar', 0.8],
   ],
   car: () => [
-    [0, 'nal', 0.95, 0.92], [580, 'gicirti', 0.5, 1.3, 250], [740, 'boru', 0.75],
-    [1220, 'kilic', 0.8], [1350, 'kilic', 1], [1350, 'hasar'], [1520, 'kilic', 0.8], [1980, 'nal', 0.6, 1.0],
+    [0, 'motor', 0.55, 0.96, 1080], [1350, 'kaya', 0.5, 1.08], [1350, 'hasar', 0.82],
   ],
   bus: () => [
-    [0, 'nal', 1, 0.72], [680, 'gicirti', 0.65, 0.85, 300], [820, 'boru', 1, 0.9],
-    [1280, 'kilic', 0.85], [1500, 'patlama', 0.95], [1500, 'hasar'], [1720, 'patlama', 0.8, 1.08], [2240, 'nal', 0.65, 0.78],
+    [0, 'motor', 0.62, 0.76, 1280], [1500, 'dev-vurus', 0.68], [1500, 'hasar', 0.85],
   ],
 };
 
@@ -143,7 +132,7 @@ export const cuesFor = (card, key, sounds = {}) => [...(CUES[animationName(card)
 const LOOP_START = 0.1; // muzik.mp3'ün iki ucunda döngünün devamı var; bu yüzden mp3 dolgusu duyulmaz
 const LOOP = 60;
 const buffers = new Map();
-const volume = { effects: 0.8, music: 0.4, muted: false };
+const volume = { effects: 0.65, music: 0.3, muted: false };
 let ctx;
 let master;
 let effectsBus;
@@ -179,9 +168,11 @@ function setup() {
   if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   const gain = (to) => { const g = ctx.createGain(); g.connect(to); return g; };
   const out = gain(ctx.destination);
-  out.gain.value = 0.62; // sıkıştırıcının kendiliğinden eklediği yükseltmeyi geri alır
-  const limiter = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 12, attack: 0.002, release: 0.18 });
-  limiter.connect(out);
+  out.gain.value = 0.56; // telefon hoparlöründe yormayan sakin seviye
+  const warmth = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 6200, Q: 0.6 });
+  warmth.connect(out);
+  const limiter = new DynamicsCompressorNode(ctx, { threshold: -10, knee: 8, ratio: 10, attack: 0.003, release: 0.18 });
+  limiter.connect(warmth);
   master = gain(limiter);
   effectsBus = gain(master);
   musicBus = gain(master);
@@ -255,7 +246,7 @@ export function playCard(card, { key, sounds, mine, damage = {}, still = false }
   const side = mine ? -0.3 : 0.3;
   const hostile = card.effects.some((e) => e.attack || e.steal || e.who === 'enemy');
   const skip = still ? impact - 500 : 0;
-  const stops = [play('kart-koy', { pan: side })];
+  const stops = [];
   for (const [t, cue, gain, rate, length] of cuesFor(card, key, sounds)) {
     if (t < skip) continue;
     // Saldırının sesi, saldıranın tarafından hedefe doğru kayar

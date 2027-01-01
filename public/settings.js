@@ -1,4 +1,4 @@
-import { THEMES, resolveTheme } from './themes.js';
+import { THEMES } from './themes.js';
 
 // Oyuncunun görünüm tercihleri (bu cihazda saklanır)
 const saved = (key, options, fallback) => {
@@ -11,16 +11,11 @@ const level = (key, fallback) => { // 0-100
   return value !== null && value >= 0 && value <= 100 ? Number(value) : fallback;
 };
 
-const CLASSIC_THEMES = Object.keys(THEMES).filter((k) => k !== 'hamamcan3d');
-const initialTheme = saved('theme', Object.keys(THEMES), 'hamamcan3d');
-
 export const settings = {
   view: saved('view', ['2d', '3d'], '2d'),
-  theme: initialTheme,
-  classicTheme: saved('classicTheme', CLASSIC_THEMES, initialTheme !== 'hamamcan3d' ? initialTheme : 'sovalye'),
-  hamamcan: initialTheme === 'hamamcan3d' ? true : localStorage.getItem('hamamcan') === 'true',
-  effectsVolume: level('effectsVolume', 80),
-  musicVolume: level('musicVolume', 40),
+  theme: saved('theme', Object.keys(THEMES), 'hamamcan3d'),
+  effectsVolume: level('effectsVolume', 65),
+  musicVolume: level('musicVolume', 30),
   muted: localStorage.getItem('muted') === 'true',
   anim: localStorage.getItem('anim') !== 'false',
   titles: localStorage.getItem('titles') === 'true', // kartın üstündeki ad
@@ -32,11 +27,11 @@ export function saveSetting(key, value) {
 }
 
 // kind: 'stat' | 'card'
-export function iconEl(kind, key, themeId = settings.theme, hamamcanMode = settings.hamamcan) {
+export function iconEl(kind, key, themeId = settings.theme) {
   const img = document.createElement('img');
-  const active = resolveTheme(themeId, hamamcanMode);
-  const art = active.art?.[`${kind}-${key}`];
-  img.src = art ? `art/${active.id}/${art}.webp` : `icons/${active.iconTheme ?? active.id}/${kind}-${key}.svg`;
+  const safeId = themeId in THEMES ? themeId : 'hamamcan3d';
+  const art = THEMES[safeId].art?.[`${kind}-${key}`];
+  img.src = art ? `art/${safeId}/${art}.webp` : `icons/${safeId}/${kind}-${key}.svg`;
   if (art) img.className = 'cgi-art';
   img.alt = '';
   img.draggable = false;

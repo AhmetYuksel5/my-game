@@ -14,7 +14,11 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from numba import njit
+try:
+    from numba import njit
+except ImportError:
+    def njit(*args, **kwargs):
+        return lambda fn: fn
 from scipy.ndimage import minimum_filter1d
 from scipy.signal import butter, fftconvolve, lfilter, resample_poly, sosfilt
 
@@ -216,53 +220,6 @@ def metal(d, f0, tau, count=26, spread=9):
     return modal(d, f, taus, (f0 / f) ** 0.5 * rng.uniform(0.3, 1, len(f)))
 
 
-def voice(d, f0, formants, rough=0.3, breath=0.3):
-    """Gırtlak titreşimi + ağız boşluğu; canavar sesleri ve koro için"""
-    f0 = np.asarray(f0) * (1 + rough * 0.25 * lp(noise(d), 35, 1) / 0.04)
-    ph = np.cumsum(f0) / SR
-    src = 2 * (ph % 1) - 1 + rough * (2 * ((ph / 2) % 1) - 1)
-    src = src * (1 + rough * np.sin(2 * np.pi * np.cumsum(f0 * 0.37) / SR)) + breath * noise(d)
-    return sum(a * sweep(src, f, q, 'band') for f, q, a in formants)
-
-
-def throat(d, f0, formants, loud=1.0, breath=0.04, rough=0.0):
-    """Ağız sesi: f0 perde eğrisi, formants [(frekans eğrisi, genişlik, güç)], loud ses şiddeti eğrisi"""
-    n = int(d * SR)
-    f0 = np.broadcast_to(np.asarray(f0, float), n) * (1 + 0.012 * lp(noise(d), 18) * 30 / SR ** 0.25)
-    if rough:
-        f0 = f0 * (1 + rough * np.sin(2 * np.pi * 63 * T(d)))
-    phase = 2 * np.pi * np.cumsum(f0) / SR
-    out = np.zeros(n)
-    for h in range(1, 40):
-        f = h * f0
-        amp = sum(g / (1 + ((f - np.broadcast_to(np.asarray(c, float), n)) / w) ** 2) for c, w, g in formants)
-        out += np.where(f < 11000, amp, 0) * np.sin(h * phase) / h ** 0.75
-    air = sum(g * bp(noise(d), max(80, np.mean(c) - w), np.mean(c) + w) for c, w, g in formants)
-    return (out + breath * air * 4) * loud
-
-
-def brass(f, d, bright=1.0, players=3, attack=0.05, release=0.12):
-    """Boru: çalındıkça parlayan üst sesler, hafif farklı akortlu birkaç çalgıcı"""
-    t = T(d)
-    env = np.minimum(1, t / attack) * np.minimum(1, (d - t) / release) * (0.82 + 0.18 * np.exp(-t / 0.15))
-    out = np.zeros((2, len(t)))
-    for p in range(players):
-        cents = u(-7, 7) - 45 * np.exp(-t / 0.025) + 5 * np.sin(2 * np.pi * u(4.6, 5.4) * t + u(0, 6)) * np.minimum(1, t / 0.4)
-        ph = 2 * np.pi * np.cumsum(f * 2 ** (cents / 1200)) / SR + u(0, 6)
-        s = np.zeros_like(t)
-        for k in range(1, int(min(22, 11000 / f)) + 1):
-            s += np.sin(k * ph) * np.exp(-k * f / (900 * bright) * (1.9 - 1.1 * env)) * (1 + 1.2 * np.exp(-((k * f - 650) / 350) ** 2))
-        s += 0.05 * bp(noise(d), 600, 3500, 1)
-        pan = (p - (players - 1) / 2) * 0.35
-        out += Mix(d).add(s * env, 0, 1 / players, pan).x[:, :len(t)]
-    return out
-
-
-def bell(f, d, tau=0.6):
-    """Çan / çelesta karışımı yumuşak tını"""
-    return modal(d, f * np.array([1, 2.0, 3.01, 4.17, 5.43]), tau * np.array([1, .6, .35, .2, .12]), [1, .32, .2, .12, .07])
-
-
 def drum(d=0.6, f=85, tau=0.16):
     """Deri gerili davul"""
     skin = modal(d, f * np.array([1.59, 2.14, 2.65, 3.6]), tau * np.array([.5, .35, .25, .15]), [.35, .25, .18, .1])
@@ -278,645 +235,448 @@ def midi(n):
 SOUNDS = {}
 
 
-def ses(count=1, dur=1.0, lufs=-18, kbps=96):
+def wood_note(f, d, tau=0.28):
+    """Yumuşak marimba / ahşap rezonans notası: sıcak, sakin, zil tınısız"""
+    t = T(d)
+    body = (np.sin(2 * np.pi * f * t) * np.exp(-t / tau)
+            + 0.24 * np.sin(2 * np.pi * f * 2.0 * t + 0.2) * np.exp(-t / (tau * 0.36))
+            + 0.08 * np.sin(2 * np.pi * f * 3.92 * t + 0.4) * np.exp(-t / (tau * 0.14)))
+    mallet = lp(noise(d), min(2200, f * 4.5), 1) * perc(d, 0.008, 0.001) * 0.35
+    return lp((body * (1 - np.exp(-t / 0.003)) + mallet), 2600, 1)
+
+
+def ses(count=1, dur=1.0, lufs=-20, kbps=96):
     def wrap(fn):
         SOUNDS[fn.__name__.replace('_', '-')] = (fn, count, dur, lufs, kbps)
         return fn
     return wrap
 
 
-UI = -25
+UI = -26
 
 
-@ses(1, 0.16, UI - 1)
+@ses(1, 0.14, UI - 1)
 def tik(v):
-    x = modal(0.16, [640, 1490, 2380, 3900], [.024, .015, .009, .005], [1, .6, .35, .25])
-    x += 0.5 * bp(noise(0.16), 1500, 8000, 1) * perc(0.16, 0.003, 0.0003) + 0.8 * thump(0.16, 260, 190, 0.018)
-    return room(Mix(0.16).add(x).x, 0.12, 0.25)
+    x = modal(0.14, [520, 1180, 1950], [.020, .012, .007], [1, .48, .22])
+    x += 0.32 * bp(noise(0.14), 900, 3800, 1) * perc(0.14, 0.003, 0.0004) + 0.9 * thump(0.14, 230, 165, 0.016)
+    return room(lp(Mix(0.14).add(x).x, 3800, 1), 0.10, 0.22)
 
 
 def paper(d, points, peak):
-    grain = 1 + 0.7 * lp(noise(d), 260, 1) / 0.08
-    return whoosh(d, points, 0.7, peak) * grain
+    grain = 1 + 0.55 * lp(noise(d), 220, 1) / 0.08
+    return lp(whoosh(d, points, 0.75, peak) * grain, 4400, 1)
 
 
-@ses(3, 0.24, UI)
+@ses(3, 0.22, UI)
 def kart_sec(v):
-    k = 1 + (v - 1) * 0.09
-    m = Mix(0.24)
-    m.add(paper(0.09, [(0, 2600 * k), (.09, 5600 * k)], 0.3), 0, 1.1, -0.15)
-    m.add(bp(noise(0.05), 1200, 9000, 1) * perc(0.05, 0.006), 0.062, 0.8, 0.12)
-    m.add(modal(0.1, [330 * k, 760 * k, 1300], [.02, .012, .008], [1, .5, .3]), 0.064, 0.55)
-    return room(m.x, 0.12, 0.25)
+    k = 1 + (v - 1) * 0.08
+    m = Mix(0.22)
+    m.add(paper(0.085, [(0, 1900 * k), (.085, 3600 * k)], 0.32), 0, 1.0, -0.12)
+    m.add(bp(noise(0.05), 900, 4200, 1) * perc(0.05, 0.006), 0.055, 0.65, 0.1)
+    m.add(modal(0.09, [310 * k, 680 * k, 1120], [.018, .011, .007], [1, .45, .25]), 0.058, 0.5)
+    return room(lp(m.x, 4200, 1), 0.10, 0.22)
 
 
-@ses(2, 0.45, UI + 1)
+@ses(2, 0.40, UI)
 def kart_at(v):
-    k = 1 - v * 0.1
-    m = Mix(0.45)
-    m.add(paper(0.24, [(0, 4600 * k), (.24, 1100 * k)], 0.35), 0, 1.3, 0.1)
-    m.add(paper(0.09, [(0, 1500), (.09, 700)], 0.2), 0.2, 1.4, -0.1)
-    m.add(thump(0.2, 170 * k, 95 * k, 0.035), 0.215, 0.9)
-    m.add(bp(noise(0.06), 500, 4000, 1) * perc(0.06, 0.01), 0.215, 0.6)
-    return room(m.x, 0.15, 0.3)
+    k = 1 - v * 0.08
+    m = Mix(0.40)
+    m.add(paper(0.22, [(0, 3200 * k), (.22, 950 * k)], 0.35), 0, 1.2, 0.08)
+    m.add(paper(0.08, [(0, 1300), (.08, 620)], 0.22), 0.18, 1.1, -0.08)
+    m.add(thump(0.18, 165 * k, 92 * k, 0.032), 0.19, 0.85)
+    m.add(bp(noise(0.05), 420, 2600, 1) * perc(0.05, 0.009), 0.19, 0.5)
+    return room(lp(m.x, 4000, 1), 0.12, 0.26)
 
 
-@ses(2, 0.35, UI + 2)
+@ses(2, 0.30, UI + 1)
 def kart_koy(v):
-    m = Mix(0.35)
-    m.add(paper(0.07, [(0, 3000), (.07, 5000)], 0.6), 0, 0.7)
-    m.add(bp(noise(0.12), 350, 6000, 1) * perc(0.12, 0.014), 0.055, 1.4)
-    m.add(thump(0.25, 210 - v * 20, 115, 0.045), 0.055, 1.6)
-    m.add(modal(0.2, [265, 480 + v * 30, 910, 1650], [.05, .035, .02, .01], [.7, .5, .35, .2]), 0.055, 0.7)
-    return room(m.x, 0.16, 0.35)
+    m = Mix(0.30)
+    m.add(paper(0.065, [(0, 2100), (.065, 3400)], 0.55), 0, 0.6)
+    m.add(bp(noise(0.10), 320, 3200, 1) * perc(0.10, 0.012), 0.05, 1.15)
+    m.add(thump(0.22, 195 - v * 16, 108, 0.04), 0.05, 1.55)
+    m.add(modal(0.18, [255, 450 + v * 24, 840], [.042, .028, .016], [.75, .48, .28]), 0.05, 0.65)
+    return room(lp(m.x, 3800, 1), 0.14, 0.30)
 
 
-@ses(1, 0.42, UI + 1)
+@ses(1, 0.38, UI)
 def yetersiz(v):
-    m = Mix(0.42)
-    for at, f, g in ((0, 235, 1), (0.13, 176, 0.9)):
-        m.add(modal(0.25, f * np.array([1, 2.1, 3.3, 5.2]), [.05, .03, .016, .008], [1, .45, .25, .15]), at, g)
-        m.add(lp(noise(0.08), 1400) * perc(0.08, 0.012), at, 1.2 * g)
-    return room(m.x, 0.14, 0.3, 2500)
+    m = Mix(0.38)
+    for at, f, g in ((0, 220, 1), (0.12, 168, 0.88)):
+        m.add(modal(0.22, f * np.array([1, 2.05, 3.1]), [.045, .025, .014], [1, .4, .2]), at, g)
+        m.add(lp(noise(0.07), 1100) * perc(0.07, 0.011), at, 1.0 * g)
+    return room(lp(m.x, 2200, 1), 0.12, 0.26, 2200)
 
 
-@ses(1, 1.3, UI + 1)
-def sira(v):
-    m = Mix(1.3)
-    for at, n, g, p in ((0, 74, .8, -.2), (.13, 81, 1, .2)):
-        m.add(bell(midi(n), 1.1, .38), at, g * .7, p)
-        m.add(string(midi(n - 12), 1.1, .5, .4, 3500), at, g * .5, p)
-    return room(m.x, 0.35, 1.0)
-
-
-@ses(1, 1.7, -21, 80)
+@ses(1, 0.65, -24, 80)
 def katildi(v):
-    m = Mix(1.7)
-    for at, d, n, g in ((0, .16, 62, .8), (.16, .16, 67, .85), (.32, .62, 71, 1), (.32, .62, 67, .6)):
-        m.add(brass(midi(n), d + .1, .9, 2, .03), at, g)
-    for at in (0, .16, .32):
-        m.add(drum(.5, 92, .11), at, .9 if at else .7)
-    return room(m.x, 0.4, 1.0)
+    """Rakip gelince iki yumuşak ahşap nota; fanfarsız, sakin"""
+    m = Mix(0.65)
+    m.add(wood_note(midi(62), 0.42, 0.20), 0.0, 0.85, -0.15)
+    m.add(wood_note(midi(69), 0.50, 0.26), 0.14, 1.0, 0.15)
+    return room(m.x, 0.22, 0.55, 2800)
 
 
-@ses(1, 4.2, -17, 112)
+@ses(1, 1.65, -21, 96)
 def kazandin(v):
-    m = Mix(4.2)
-    for at, d, chord in ((0, .15, (62, 66)), (.17, .15, (62, 66)), (.34, .15, (62, 66)), (.51, .42, (62, 66, 69)),
-                         (.95, .28, (64, 67, 71)), (1.25, .28, (66, 69, 73)), (1.56, 1.7, (62, 66, 69, 74))):
-        for i, n in enumerate(chord):
-            m.add(brass(midi(n), d + .07, 1.25, 3, .025, .3 if d > 1 else .09), at, .5, (i - 1) * .3)
-    m.add(brass(midi(38), 1.8, .9, 2, .05, .4), 1.56, .6)
-    for at, g in ((0, .7), (.51, 1), (.95, .6), (1.25, .7), (1.56, 1.3), (1.72, .5), (1.88, .6), (2.04, .7)):
-        m.add(drum(.8, 73, .22), at, g * 1.1)
-    m.add(hp(metal(1.8, 420, 1.1, 60, 26), 2200) + hp(noise(1.8), 5000) * perc(1.8, .35) * .5, 1.56, .28)
-    for i, n in enumerate((74, 78, 81, 86, 90, 93, 98)):
-        m.add(bell(midi(n), 1.5, .55), 1.62 + i * .075, .28, -.6 + i * .2)
-    return room(m.x, 0.45, 1.5)
+    """Sıcak, ölçülü ahşap akor çözülmesi; zil/fanfar/cıvıltı yok"""
+    m = Mix(1.65)
+    m.add(wood_note(midi(50), 1.45, 0.60), 0.0, 0.72, 0.0)
+    for at, n, g, pan in ((0.0, 62, 0.78, -0.25), (0.18, 66, 0.84, 0.0), (0.36, 69, 0.95, 0.25), (0.56, 74, 0.75, 0.0)):
+        m.add(wood_note(midi(n), 1.05, 0.42), at, g, pan)
+    m.add(drum(0.55, 86, 0.14), 0.36, 0.32, 0.0)
+    return room(lp(m.x, 2800, 1), 0.28, 0.85, 2600)
 
 
-@ses(1, 3.8, -19, 80)
+@ses(1, 1.55, -22, 80)
 def kaybettin(v):
-    m = Mix(3.8)
-    for at, d, chord in ((0, .55, (57, 53, 50)), (.6, .55, (55, 52, 48)), (1.2, .55, (53, 50, 46)), (1.8, 1.5, (50, 45, 41, 38))):
-        for i, n in enumerate(chord):
-            m.add(brass(midi(n), d + .15, .55, 3, .09, .35), at, .6, (i - 1) * .3)
-            for _ in range(2):  # yaylılar
-                s = voice(d + .3, np.full(int((d + .3) * SR), midi(n + 12) * u(.996, 1.004)), [(700, .6, 1), (1900, 1, .3)], .03, .04)
-                m.add(s * swell(d + .3, .3, 1), at, .16, u(-.7, .7))
-    for at, g in ((0, .8), (1.2, .7), (1.8, 1.2)):
-        m.add(drum(1, 58, .3), at, g)
-    return room(m.x, 0.5, 1.6, 3000)
+    """Sakin, alçalan sıcak ahşap çözülmesi; dramatik boru/çığlık yok"""
+    m = Mix(1.55)
+    m.add(wood_note(midi(45), 1.35, 0.58), 0.0, 0.65, 0.0)
+    for at, n, g, pan in ((0.0, 57, 0.82, 0.2), (0.24, 53, 0.78, 0.0), (0.48, 50, 0.92, -0.2)):
+        m.add(wood_note(midi(n), 1.0, 0.46), at, g, pan)
+    return room(lp(m.x, 2200, 1), 0.28, 0.85, 2200)
 
 
-@ses(3, 0.6, -20)
+@ses(3, 0.55, -21)
 def yay(v):
     k = 1 + (v - 1) * .07
-    m = Mix(0.6)
-    m.add(string(118 * k, .4, .07, .45, 4500, .3), 0, .8, -.1)
-    m.add(string(177 * k, .3, .04, .5, 5000, .4), .002, .5, .05)
-    m.add(bp(noise(.05), 900, 6500, 1) * perc(.05, .005, .0003), 0, 1.5)
-    m.add(modal(.2, np.array([215, 410, 690, 1240]) * k, [.05, .035, .02, .01], [1, .7, .5, .25]), 0, .6)
-    m.add(whoosh(.42, [(0, 3400 * k), (.12, 2500 * k), (.42, 1100)], 1.8, .22, 41), .02, 1.0, .25)
-    return room(m.x, 0.14, 0.45)
+    m = Mix(0.55)
+    m.add(string(118 * k, .36, .065, .48, 3600, .3), 0, .8, -.1)
+    m.add(string(177 * k, .28, .038, .52, 4000, .4), .002, .45, .05)
+    m.add(bp(noise(.05), 800, 4800, 1) * perc(.05, .005, .0004), 0, 1.2)
+    m.add(modal(.18, np.array([215, 410, 690, 1180]) * k, [.045, .032, .018, .009], [1, .65, .45, .2]), 0, .6)
+    m.add(whoosh(.38, [(0, 2600 * k), (.12, 1900 * k), (.38, 950)], 1.6, .22, 36), .02, .9, .22)
+    return room(lp(m.x, 4800, 1), 0.14, 0.42)
 
 
-@ses(3, 0.5, -19)
+@ses(3, 0.45, -20)
 def ok_isabet(v):
-    k = 1 + (v - 1) * .1
-    m = Mix(0.5)
-    m.add(thump(.3, 210 * k, 92 * k, .05), 0, 1.4)
-    m.add(modal(.3, np.array([236, 415, 702, 1130, 1870]) * k, [.055, .04, .025, .014, .007], [1, .8, .6, .4, .3]), 0, .8)
-    m.add(bp(noise(.06), 700, 7000, 1) * perc(.06, .006, .0003), 0, 1.6)
-    m.add(string(150 * k, .4, .08, .3, 2500, .5) * (1 + .6 * np.sin(2 * np.pi * 27 * T(.4))), .008, .3, .15)
-    return room(m.x, 0.2, 0.5)
+    k = 1 + (v - 1) * .09
+    m = Mix(0.45)
+    m.add(thump(.26, 200 * k, 88 * k, .048), 0, 1.45)
+    m.add(modal(.26, np.array([230, 405, 680, 1080]) * k, [.05, .035, .022, .012], [1, .75, .55, .3]), 0, .8)
+    m.add(bp(noise(.055), 600, 4600, 1) * perc(.055, .006, .0004), 0, 1.35)
+    return room(lp(m.x, 4600, 1), 0.18, 0.45)
 
 
-@ses(2, 0.62, -20)
+@ses(2, 0.56, -21)
 def mizrak(v):
-    k = 1 - v * .1
-    m = Mix(0.62)
-    m.add(whoosh(.55, [(0, 500 * k), (.16, 1500 * k), (.55, 480)], 1.6, .3, 17), 0, 1.6)
-    m.add(whoosh(.4, [(0, 240), (.15, 420), (.4, 200)], 1.2, .35), 0, 1.4, -.2)
-    m.add(bp(noise(.05), 300, 2500, 1) * perc(.05, .009), 0, .8)
-    return room(m.x, 0.14, 0.45)
+    k = 1 - v * .09
+    m = Mix(0.56)
+    m.add(whoosh(.50, [(0, 460 * k), (.15, 1350 * k), (.50, 440)], 1.5, .3, 15), 0, 1.5)
+    m.add(whoosh(.38, [(0, 230), (.14, 400), (.38, 190)], 1.2, .35), 0, 1.35, -.18)
+    m.add(bp(noise(.05), 280, 2200, 1) * perc(.05, .009), 0, .75)
+    return room(lp(m.x, 4200, 1), 0.14, 0.42)
 
 
-@ses(3, 0.95, -19)
+@ses(3, 0.62, -21)
 def kilic(v):
-    f = (980, 1180, 860)[v]
-    m = Mix(0.95)
-    m.add(metal(.9, f, .30), 0, .5, -.25)
-    m.add(metal(.9, f * 1.37, .22), .004, .4, .25)
-    m.add(bp(noise(.05), 1800, 11000, 1) * perc(.05, .004, .0002), 0, 2.2)
-    m.add(modal(.15, [310, 560, 890], [.03, .02, .012], [1, .7, .5]), 0, .9)
-    if v:  # kılıçlar birbirinin üstünden kayar
-        scrape = sweep(noise(.2), curve(.2, (0, 3200), (.2, 7400)), 5, 'band') * swell(.2, .3) * (1 + .6 * np.sin(2 * np.pi * 170 * T(.2)))
-        m.add(scrape, .03, .8, .1)
-    return room(lp(m.x, 11000, 1), 0.22, 0.7)
+    f = (860, 1020, 760)[v]
+    m = Mix(0.62)
+    m.add(metal(.56, f, .16, 16, 5.5), 0, .42, -.2)
+    m.add(metal(.52, f * 1.31, .12, 14, 5.0), .005, .32, .2)
+    m.add(bp(noise(.045), 1100, 5200, 1) * perc(.045, .004, .0003), 0, 1.5)
+    m.add(modal(.14, [295, 520, 840], [.028, .018, .011], [1, .65, .42]), 0, .95)
+    return room(lp(m.x, 4800, 1), 0.18, 0.50, 3600)
 
 
 def footstep(k=1.0, weight=1.0):
-    d = .16
-    crunch = bp(noise(d), 260 * k, 2600 * k, 1) * perc(d, .02, .004) * (1 + lp(noise(d), 300, 1) / .08 * .8)
+    d = .15
+    crunch = bp(noise(d), 220 * k, 1900 * k, 1) * perc(d, .018, .004) * (1 + lp(noise(d), 260, 1) / .08 * .6)
     toe = np.zeros(int(d * SR))
     late = int(.045 * SR)
-    toe[late:] = (bp(noise(d), 500, 4200, 1) * perc(d, .012, .003))[:-late] * .5
-    return crunch + toe + weight * thump(d, 130 * k, 72 * k, .03)
+    toe[late:] = (bp(noise(d), 380, 2600, 1) * perc(d, .011, .003))[:-late] * .42
+    return crunch + toe + weight * thump(d, 125 * k, 70 * k, .028)
 
 
-@ses(1, 1.15, -23)
+@ses(1, 1.0, -24)
 def yuruyus(v):
-    m = Mix(1.15)
-    for man in range(4):
-        k = u(.85, 1.2)
+    """Metal şıkırtısı olmayan tok, sakin yürüyüş adımları"""
+    m = Mix(1.0)
+    for man in range(3):
+        k = u(.88, 1.14)
         for i in range(4):
-            at = .02 + man * .045 + i * .245 + u(-.012, .012)
-            m.add(hp(footstep(k), 110, 1), at, u(.7, 1), -.5 + man * .33)
-            m.add(metal(.12, u(2300, 3600), .035, 6, 3), at + .015, .07, -.5 + man * .33)
-    return room(m.x, 0.14, 0.4)
+            at = .02 + man * .055 + i * .23 + u(-.01, .01)
+            m.add(hp(footstep(k), 95, 1), at, u(.72, 1.0), -.4 + man * .4)
+    return room(lp(m.x, 2800, 1), 0.12, 0.32, 2600)
 
 
-@ses(1, 1.6, -19, 80)
-def boru(v):
-    d = 1.15
-    t = T(d)
-    f = curve(d, (0, 150), (.05, 174), (.3, 175), (.38, 233), (1.15, 231))
-    env = np.minimum(1, t / .06) * np.minimum(1, (d - t) / .22)
-    m = Mix(1.6)
-    for p in (-.4, 0, .4):
-        ph = 2 * np.pi * np.cumsum(f * u(.996, 1.004) * (1 + .006 * lp(noise(d), 20, 1) / .03)) / SR
-        s = sum(np.sin(k * ph) * np.exp(-k * f / 1500 * (2.2 - 1.2 * env)) * (1 + 1.5 * np.exp(-((k * f - 700) / 300) ** 2)) for k in range(1, 26))
-        m.add((s + .12 * bp(noise(d), 400, 3000, 1)) * env, 0, .4, p)
-    return room(np.tanh(m.x * .5), 0.5, 1.2)
-
-
-@ses(1, 1.15, -20)
+@ses(1, 1.05, -22)
 def nal(v):
-    m = Mix(1.15)
-    for horse in range(3):
-        k = (1, 1.13, .9)[horse]
+    m = Mix(1.05)
+    for horse in range(2):
+        k = (1.0, 1.12)[horse]
         for stride in range(3):
-            for beat, g in ((0, .75), (.085, .85), (.175, 1)):
-                at = .01 + horse * .06 + stride * .35 + beat + u(-.008, .008)
-                x = modal(.12, np.array([395, 760, 1240, 2100]) * k * u(.95, 1.05), [.022, .015, .009, .005], [1, .7, .45, .25])
-                x += thump(.12, 150 * k, 80 * k, .03) * 1.2 + bp(noise(.12), 300, 3500, 1) * perc(.12, .014, .002) * .9
-                m.add(x, at, g * u(.75, 1), -.5 + horse * .5)
-    m.x += .10 * rubble(1.15, 26, .5, 900, 4000, .008)
-    return room(m.x, 0.14, 0.4)
+            for beat, g in ((0, .72), (.085, .85), (.175, 1.0)):
+                at = .01 + horse * .065 + stride * .33 + beat + u(-.008, .008)
+                x = modal(.11, np.array([360, 690, 1140]) * k * u(.96, 1.04), [.02, .014, .008], [1, .65, .38])
+                x += thump(.11, 145 * k, 78 * k, .028) * 1.25 + bp(noise(.11), 260, 2400, 1) * perc(.11, .013, .002) * .75
+                m.add(x, at, g * u(.78, 1), -.35 + horse * .7)
+    return room(lp(m.x, 3400, 1), 0.12, 0.34, 3000)
 
 
 def creak(d, rate, k=1.0):
     """Gıcırdayan tahta: tutunup bırakan sürtünme darbeleri tahtanın kiplerini çaldırır"""
-    f = np.asarray(rate) * (1 + .5 * lp(noise(d), 12, 1) / .02 * .3)
+    f = np.asarray(rate) * (1 + .45 * lp(noise(d), 12, 1) / .02 * .28)
     ph = np.cumsum(np.maximum(8, f)) / SR
     hits = np.diff(np.floor(ph), prepend=0) * rng.uniform(.4, 1, int(d * SR))
-    body = modal(.1, np.array([330, 610, 980, 1540, 2300]) * k, [.018, .014, .01, .007, .004], [.8, 1, .8, .5, .3])
-    return fftconvolve(hits, body)[:int(d * SR)] + .15 * bp(noise(d), 500, 2500, 1)
+    body = modal(.1, np.array([300, 560, 890, 1380]) * k, [.018, .013, .009, .006], [.8, 1, .72, .4])
+    return fftconvolve(hits, body)[:int(d * SR)] + .12 * bp(noise(d), 420, 1900, 1)
 
 
-@ses(1, 0.75, -23)
+@ses(1, 0.65, -24)
 def gicirti(v):
-    m = Mix(0.75)
-    m.add(creak(.65, curve(.65, (0, 34), (.3, 62), (.65, 40))) * swell(.65, .4, .8), 0, .5, -.2)
-    m.add(creak(.5, curve(.5, (0, 70), (.5, 48)), 1.4) * swell(.5, .6, .8), .1, .25, .3)
-    wheel = lp(noise(.7), 240) * (1 + .7 * np.sin(2 * np.pi * 11 * T(.7)))
-    m.add(wheel * swell(.7, .4, .7), 0, 3.4)
-    return room(m.x, 0.15, 0.4)
+    m = Mix(0.65)
+    m.add(creak(.55, curve(.55, (0, 32), (.26, 56), (.55, 38))) * swell(.55, .4, .8), 0, .48, -.18)
+    wheel = lp(noise(.6), 220) * (1 + .6 * np.sin(2 * np.pi * 10 * T(.6)))
+    m.add(wheel * swell(.6, .4, .7), 0, 3.0)
+    return room(lp(m.x, 2800, 1), 0.14, 0.35, 2600)
 
 
-@ses(1, 1.0, -18)
+@ses(1, 0.90, -20)
 def mancinik(v):
-    m = Mix(1.0)
-    m.add(bp(noise(.06), 800, 6000, 1) * perc(.06, .006, .0003), 0, 1.3)       # ip boşalır
-    m.add(string(74, .5, .10, .5, 2500, .4), 0, .7)
-    m.add(creak(.11, np.full(int(.11 * SR), 120.0), .8), 0, .5, -.2)
-    at = .105                                                               # kol dayanağa çarpar
-    m.add(thump(.5, 140, 62, .09), at, 2.0)
-    m.add(modal(.5, [118, 205, 322, 505, 840, 1330], [.12, .09, .06, .04, .022, .012], [1, .9, .8, .6, .4, .3]), at, .9)
-    m.add(bp(noise(.08), 300, 5000, 1) * perc(.08, .012, .0005), at, 1.6)
-    m.add(modal(.3, [260, 470, 760], [.05, .03, .02], [1, .7, .4]), at + .09, .35, .3)
-    m.add(whoosh(.75, [(0, 900), (.2, 700), (.75, 260)], 1.4, .25, 9), at, 2.0, .3)
-    return room(m.x, 0.2, 0.6)
+    m = Mix(0.90)
+    m.add(bp(noise(.055), 600, 3800, 1) * perc(.055, .006, .0004), 0, 1.1)
+    m.add(string(74, .45, .09, .52, 2200, .4), 0, .65)
+    m.add(creak(.10, np.full(int(.10 * SR), 110.0), .8), 0, .45, -.18)
+    at = .10
+    m.add(thump(.45, 135, 60, .085), at, 2.0)
+    m.add(modal(.45, [118, 205, 322, 505, 820], [.11, .08, .055, .035, .02], [1, .88, .72, .52, .32]), at, .9)
+    m.add(bp(noise(.075), 280, 3600, 1) * perc(.075, .012, .0005), at, 1.4)
+    m.add(whoosh(.68, [(0, 820), (.18, 640), (.68, 240)], 1.3, .25, 8), at, 1.8, .25)
+    return room(lp(m.x, 3800, 1), 0.18, 0.52, 3200)
 
 
 def smash(d, size, wood=0.0, k=1.0):
-    """Taşa inen ağır darbe: çatlama + kalın gövde + dökülen parçalar"""
+    """Taşa inen tok darbe: çatlama + kalın gövde + ölçülü taş dökülmesi"""
     m = Mix(d)
-    for i in range(4):
-        m.add(bp(noise(.09), 350, 7500, 1) * perc(.09, u(.006, .02), .0004), i * u(.006, .018), 1.7 / (1 + i * .5), u(-.4, .4))
-    m.add(thump(d, 125 * k / size ** .3, 40 * k / size ** .3, .13 * size, .035), 0, 1.5)
-    m.add(lp(noise(d), 260 * k) * perc(d, .10 * size, .002), 0, 2.2)
-    m.add(bp(noise(d), 220 * k, 950 * k, 1) * perc(d, .075 * size, .001), 0, 3.2)  # telefon hoparlöründe duyulan gövde
-    m.add(modal(.4, np.array([172, 261, 388, 545, 790, 1130, 1660]) * k, .035 * size, [1, 1, 1, .9, .7, .5, .35]), 0, 1.3)
+    for i in range(3):
+        m.add(bp(noise(.08), 320, 4800, 1) * perc(.08, u(.006, .018), .0005), i * u(.006, .016), 1.5 / (1 + i * .5), u(-.35, .35))
+    m.add(thump(d, 122 * k / size ** .3, 42 * k / size ** .3, .12 * size, .035), 0, 1.6)
+    m.add(lp(noise(d), 250 * k) * perc(d, .09 * size, .002), 0, 2.2)
+    m.add(bp(noise(d), 200 * k, 880 * k, 1) * perc(d, .07 * size, .001), 0, 3.0)
+    m.add(modal(.36, np.array([168, 255, 378, 535, 760, 1080]) * k, .032 * size, [1, 1, .95, .8, .6, .4]), 0, 1.2)
     if wood:
-        m.add(modal(.4, np.array([148, 243, 410, 655, 1020]) * k, [.09, .07, .05, .03, .015], [1, 1, .8, .5, .3]), 0, wood)
-    m.x += rubble(d, int(34 * size), .17 * size) * .9
+        m.add(modal(.36, np.array([145, 238, 398, 630, 960]) * k, [.085, .065, .045, .028, .014], [1, .95, .75, .45, .25]), 0, wood)
+    m.x += rubble(d, int(20 * size), .14 * size, 300, 2000, .014) * .65
     return m.x
 
 
-@ses(2, 1.35, -16)
+@ses(2, 1.05, -18.5)
 def kaya(v):
-    return room(np.tanh(smash(1.35, 1.0, k=1 + v * .12) * .5), 0.25, 0.8, 3500)
+    return room(lp(np.tanh(smash(1.05, .92, k=1 + v * .1) * .48), 3600, 1), 0.22, 0.65, 3200)
 
 
-@ses(2, 0.9, -18)
+@ses(2, 0.78, -19)
 def hasar_sur(v):
-    x = smash(.9, .55, wood=1.2, k=1.35 + v * .2)
-    return room(np.tanh(x * .45), 0.2, 0.55, 5000)
+    x = smash(.78, .52, wood=1.1, k=1.3 + v * .18)
+    return room(lp(np.tanh(x * .44), 3800, 1), 0.18, 0.48, 3600)
 
 
-@ses(2, 1.8, -16, 80)
+@ses(2, 1.25, -18, 80)
 def hasar_kale(v):
-    x = smash(1.8, 1.7, k=.92 + v * .1)
-    x += Mix(1.8).add(lp(noise(1.6), 130) * swell(1.6, .15), .05, 4).x
-    return room(np.tanh(x * .4), 0.35, 1.2, 2800)
+    x = smash(1.25, 1.35, k=.92 + v * .09)
+    x += Mix(1.25).add(lp(noise(1.1), 130) * swell(1.1, .16), .04, 3.4).x
+    return room(lp(np.tanh(x * .40), 3200, 1), 0.28, 0.90, 2800)
 
 
-@ses(1, 0.5, -24)
+@ses(1, 0.45, -24)
 def fitil(v):
-    m = Mix(0.5)
-    hiss = bp(noise(.5), 2800, 9500, 1) * (1 + .9 * lp(noise(.5), 45, 1) / .035 * .4)
-    m.add(hiss * curve(.5, (0, 0), (.03, 1), (.45, 1.2), (.5, .8)), 0, .8)
-    m.x += crackle(.5, 90, 2000, 9000) * 1.6
-    m.add(lp(noise(.5), 500) * swell(.5, .6), 0, .5)
-    return room(m.x, 0.1, 0.3)
+    m = Mix(0.45)
+    hiss = bp(noise(.45), 900, 3000, 1) * (1 + .65 * lp(noise(.45), 35, 1) / .035 * .35)
+    m.add(hiss * curve(.45, (0, 0), (.03, 1), (.40, 1.05), (.45, .6)), 0, .75)
+    m.x += crackle(.45, 45, 900, 3000) * .85
+    m.add(lp(noise(.45), 420) * swell(.45, .6), 0, .55)
+    return room(lp(m.x, 3200, 1), 0.10, 0.26, 2600)
 
 
-@ses(1, 2.5, -14, 80)
+@ses(1, 1.4, -18, 80)
 def patlama(v):
-    d = 2.5
-    m = Mix(d)
-    for pan in (-.5, .5):
-        m.add(sweep(noise(d), 110 + 7500 * np.exp(-T(d) / .09) + 500 * np.exp(-T(d) / .5), .7) * perc(d, .34, .0008), 0, 2.4, pan)
-        m.add(lp(noise(d), 150) * (1 + lp(noise(d), 7, 1) / .012 * .25) * swell(d, .12, 1.3), 0, 4, pan)
-    m.add(thump(d, 110, 38, .34, .06), 0, 2.2)
-    m.add(bp(noise(d), 180, 900, 1) * perc(d, .22, .001), 0, 3)
-    m.add(hp(noise(.08), 1200) * perc(.08, .008, .0002), 0, 2)
-    late = Mix(d)
-    late.x[:, int(.12 * SR):] = rubble(d, 70, .5, 250, 3000)[:, :-int(.12 * SR)]
-    return room(np.tanh((m.x + late.x * .7) * .42), 0.35, 1.5, 3000)
-
-
-@ses(1, 0.75, -20)
-def mesale(v):
-    d = .7
-    m = Mix(0.75)
-    flut = 1 + .7 * np.sin(2 * np.pi * np.cumsum(curve(d, (0, 26), (d, 15))) / SR)
-    m.add(sweep(noise(d), curve(d, (0, 500), (.2, 1500), (d, 500)), .9) * flut * swell(d, .3), 0, 1.4, -.15)
-    m.add(lp(noise(d), 260) * flut * swell(d, .35), 0, 2.4, .2)
-    m.x[:, :int(d * SR)] += crackle(d, 45) * swell(d, .35, .8) * .9
-    return room(m.x, 0.14, 0.4)
-
-
-@ses(1, 1.8, -20, 80)
-def alev(v):
-    d = 1.8
-    m = Mix(d)
-    m.x += fire(d) * curve(d, (0, 0), (.12, 1), (1.1, .85), (d, 0))
-    m.add(sweep(noise(.5), curve(.5, (0, 300), (.15, 1400), (.5, 350)), .8) * swell(.5, .3), 0, 1.4)
-    return room(m.x, 0.15, 0.5)
-
-
-@ses(1, 1.2, -22)
-def para(v):
-    m = Mix(1.2)
-    for i, at in enumerate(np.sort(rng.uniform(.0, .85, 17))):
-        f = u(2300, 4300)
-        at = 0 if i == 0 else at
-        coin = modal(.3, f * np.array([1, 1.51, 2.37, 3.1]), u(.05, .11) * np.array([1, .7, .4, .25]), [1, .8, .45, .25])
-        coin += .8 * hp(noise(.3), 3500, 1) * perc(.3, .002, .0002)
-        m.add(coin, at, u(.3, 1), u(-.6, .6))
-    for i in range(4):
-        m.add(bp(noise(.15), 180, 1600, 1) * perc(.15, .025, .006), i * .24, 1.0, u(-.2, .2))
-    return room(m.x, 0.16, 0.45)
-
-
-@ses(1, 0.75, -18)
-def dev_adim(v):
-    m = Mix(0.75)
-    m.add(thump(.7, 105, 44, .12, .04), 0, 1.8)
-    m.add(bp(noise(.5), 110, 700, 1) * perc(.5, .06, .003), 0, 4)
-    m.add(modal(.3, [168, 255, 390, 610], .04, [1, .8, .6, .4]), 0, .9)
-    m.add(bp(noise(.3), 400, 3000, 1) * perc(.3, .03, .006), .01, .8)
-    m.x += rubble(.75, 16, .12, 500, 3000, .01) * .6
-    return room(np.tanh(m.x * .8), 0.2, 0.6, 2500)
-
-
-@ses(1, 1.7, -14.5, 80)
-def dev_vurus(v):
-    x = smash(1.7, 1.45, wood=1.6, k=.85)
-    return room(np.tanh(x * .5), 0.3, 1.0, 3200)
-
-
-@ses(1, 1.0, -20, 80)
-def dev_ses(v):
-    d = .95
-    f = curve(d, (0, 62), (.2, 88), (.6, 74), (d, 50))
-    x = voice(d, f, [(curve(d, (0, 320), (.25, 560), (d, 340)), 4, 1), (curve(d, (0, 800), (.25, 1100), (d, 780)), 5, .7), (2400, 5, .25), (170, 1.5, .8)], .8, .25)
-    return room(np.tanh(Mix(1.0).add(x * swell(d, .3, .8)).x * .9), 0.3, 0.9, 3000)
-
-
-@ses(1, 1.5, -17, 80)
-def kukreme(v):
     d = 1.4
-    m = Mix(1.5)
-    for pan, k in ((-.35, 1), (.35, 1.26)):
-        f = curve(d, (0, 95), (.18, 150), (.6, 128), (d, 62)) * k
-        x = voice(d, f, [(curve(d, (0, 420), (.25, 900), (d, 430)), 3, 1), (curve(d, (0, 1100), (.3, 1750), (d, 950)), 4, .8),
-                         (curve(d, (0, 2400), (.3, 3300), (d, 2300)), 4, .4), (160, 1.2, .9)], 1.0, .55)
-        m.add(x * swell(d, .25, .7), 0, .8, pan)
-    m.add(lp(noise(d), 200) * swell(d, .3), 0, 2)
-    return room(np.tanh(m.x * .9), 0.4, 1.3, 4500)
+    m = Mix(d)
+    for pan in (-.45, .45):
+        m.add(sweep(noise(d), 100 + 4200 * np.exp(-T(d) / .08) + 380 * np.exp(-T(d) / .38), .7) * perc(d, .26, .001), 0, 2.2, pan)
+        m.add(lp(noise(d), 145) * (1 + lp(noise(d), 7, 1) / .012 * .22) * swell(d, .12, 1.3), 0, 3.6, pan)
+    m.add(thump(d, 108, 38, .28, .055), 0, 2.1)
+    m.add(bp(noise(d), 170, 820, 1) * perc(d, .18, .001), 0, 2.8)
+    late = Mix(d)
+    late.x[:, int(.10 * SR):] = rubble(d, 28, .35, 250, 2100)[:, :-int(.10 * SR)]
+    return room(lp(np.tanh((m.x + late.x * .55) * .42), 3400, 1), 0.28, 1.0, 2800)
 
 
-@ses(1, 1.9, -17)
-def ates(v):
-    d = 1.8
-    env = curve(d, (0, 0), (.07, 1), (.9, .9), (1.2, .5), (d, 0))
-    m = Mix(1.9)
-    for pan in (-.5, .5):
-        cut = curve(d, (0, 500), (.12, 3200), (.8, 2300), (d, 400)) * (1 + .25 * lp(noise(d), 18, 1) / .028)
-        m.add(sweep(noise(d), cut, .9) * env, 0, 1.2, pan)
-        m.add(lp(noise(d), 230) * (1 + .3 * lp(noise(d), 22, 1) / .03) * env, 0, 4, pan)
-    m.x[:, :int(d * SR)] += crackle(d, 55) * env * 1.0
-    return room(np.tanh(m.x * .6), 0.25, 0.9, 5000)
-
-
-@ses(1, 0.42, -22)
-def kanat(v):
-    m = Mix(0.42)
-    m.add(whoosh(.36, [(0, 160), (.12, 520), (.36, 170)], .8, .35), 0, 2)
-    m.add(paper(.25, [(0, 900), (.1, 1900), (.25, 700)], .4), .03, .6, .2)
-    m.add(thump(.3, 95, 55, .05), .09, .8)
-    return room(m.x, 0.15, 0.5)
-
-
-@ses(3, 0.42, -21)
-def cekic(v):
-    k = (1, 1.12, .92)[v]
-    m = Mix(0.42)
-    m.add(modal(.4, np.array([1730, 2890, 4420, 6310, 8100]) * k, [.075, .055, .035, .02, .012], [.6, .5, .4, .25, .15]), 0, .55, .1)
-    m.add(modal(.3, np.array([255, 430, 705, 1180]) * k, [.045, .035, .022, .012], [1, .8, .6, .4]), 0, 1.1)
-    m.add(bp(noise(.05), 900, 9000, 1) * perc(.05, .004, .0002), 0, 1.5)
-    m.add(thump(.2, 180 * k, 100, .03), 0, 1)
-    return room(m.x, 0.2, 0.5)
-
-
-@ses(3, 0.32, -21)
-def tugla(v):
-    k = (1, 1.17, .88)[v]
-    m = Mix(0.32)
-    for at, g in ((0, 1), (.028 + v * .008, .45)):
-        m.add(modal(.15, np.array([510, 860, 1370, 2150, 3300]) * k, [.02, .018, .013, .009, .005], [1, .9, .7, .5, .3]), at, g)
-        m.add(bp(noise(.08), 600, 6000, 1) * perc(.08, .007, .0004), at, 1.2 * g)
-    m.add(thump(.2, 170, 90, .035), 0, 1.3)
-    m.add(bp(noise(.12), 900, 3500, 1) * swell(.12, .3), .03, .25)
-    return room(m.x, 0.16, 0.45)
-
-
-@ses(1, 0.95, -18)
-def tas_koy(v):
-    m = Mix(0.95)
-    m.add(thump(.6, 120, 55, .09), 0, 1.3)
-    m.add(bp(noise(.4), 140, 900, 1) * perc(.4, .05, .001), 0, 2.4)
-    m.add(modal(.4, [190, 305, 470, 730, 1180, 1900], .03, [1, .9, .8, .6, .4, .25]), 0, 1)
-    m.add(bp(noise(.06), 500, 6000, 1) * perc(.06, .008, .0004), 0, 1.4)
-    scrape = bp(noise(.3), 400, 2600, 1) * (1 + lp(noise(.3), 90, 1) / .05 * .6) * swell(.3, .25)
-    m.add(scrape, .06, .6, .15)
-    m.x += rubble(.95, 14, .2, 500, 2600, .012) * .4
-    return room(m.x, 0.25, 0.7, 4000)
-
-
-@ses(1, 1.5, -20, 80)
-def gorev(v):
-    m = Mix(1.5)
-    m.add(drum(.7, 84, .17), 0, 1.4)
-    m.add(drum(.5, 96, .11), .15, .7, .15)
-    for at, n, g in ((0, 62, .9), (.02, 69, .8), (.15, 74, 1), (.17, 78, .8)):
-        for det in (.999, 1.0012):
-            m.add(string(midi(n) * det, 1.2, .55, .3, 5500), at, g * .55, u(-.4, .4))
-    m.add(brass(midi(62), .3, .8, 2, .03, .15), 0, .3)
-    m.add(brass(midi(69), .6, .9, 2, .03, .35), .15, .4)
-    return room(m.x, 0.32, 1.0)
-
-
-GLASS = [74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98]
-
-
-@ses(1, 0.9, -22)
-def buyu_bas(v):
-    m = Mix(0.9)
-    m.add(sweep(noise(.4), curve(.4, (0, 700), (.08, 2600), (.4, 500)), .8) * swell(.4, .15), 0, 1.1)
-    m.add(thump(.3, 170, 85, .06), 0, .9)
-    for i in range(7):
-        m.add(bell(midi(GLASS[i + 2]) * u(.998, 1.002), .7, .22), .03 + i * .042, .22, u(-.7, .7))
-    return room(m.x, 0.4, 0.9, 6000)
-
-
-@ses(1, 2.1, -21, 112)
-def buyu_isilti(v):
-    m = Mix(2.1)
-    for i in range(30):
-        at = i * .045 + u(0, .03)
-        n = GLASS[int(np.clip(10 - i * .3 + u(-3, 3), 0, 10))]
-        m.add(bell(midi(n) * u(.998, 1.002), .8, u(.14, .34)), at, u(.2, .6), u(-.9, .9))
-    for n in (62, 66, 69, 73):  # yumuşak zemin
-        x = sum(np.sin(2 * np.pi * midi(n) * det * T(1.8) + u(0, 6)) for det in (.997, 1, 1.004))
-        m.add(x * swell(1.8, .3), 0, .11, u(-.5, .5))
-    m.add(bp(noise(1.6), 5000, 12000, 1) * swell(1.6, .3), 0, .16)
-    return room(m.x, 0.45, 1.4, 7000)
-
-
-@ses(1, 0.75, -20)
-def buyu_firlat(v):
+@ses(1, 0.68, -21)
+def mesale(v):
     d = .65
-    m = Mix(0.75)
-    for pan, det in ((-.5, .99), (0, 1), (.5, 1.012)):
-        f = curve(d, (0, 240), (.12, 520), (d, 330)) * det * (1 + .03 * np.sin(2 * np.pi * 13 * T(d)))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        m.add(np.sin(ph + 1.6 * np.sin(ph * 1.5)) * swell(d, .2), 0, .35, pan)
-    m.add(whoosh(d, [(0, 700), (.15, 2400), (d, 700)], 1.3, .25), 0, 1.5)
-    m.add(thump(.3, 200, 80, .06), 0, .9)
-    return room(m.x, 0.35, 0.8)
+    m = Mix(0.68)
+    flut = 1 + .6 * np.sin(2 * np.pi * np.cumsum(curve(d, (0, 24), (d, 14))) / SR)
+    m.add(sweep(noise(d), curve(d, (0, 440), (.18, 1300), (d, 440)), .9) * flut * swell(d, .3), 0, 1.35, -.14)
+    m.add(lp(noise(d), 240) * flut * swell(d, .35), 0, 2.2, .16)
+    m.x[:, :int(d * SR)] += crackle(d, 32, 900, 4200) * swell(d, .35, .8) * .7
+    return room(lp(m.x, 4200, 1), 0.14, 0.36)
 
 
-@ses(1, 1.8, -18, 80)
-def buyu_lanet(v):
-    d = 1.6
-    m = Mix(1.8)
-    m.add(thump(1.2, 150, 48, .26, .08), 0, 1.2)
-    m.add(sweep(noise(d), 200 + 3800 * np.exp(-T(d) / .16), 1.2) * perc(d, .3, .002), 0, 1.6)
-    for i, n in enumerate((50, 53, 56, 59, 65)):  # eksik beşliler: tekinsiz tını
-        f = midi(n) * (1 - .09 * T(d) / d)
-        x = voice(d, f, [(curve(d, (0, 1500), (d, 380)), 2.5, 1), (420, 2, .6)], .12, .1)
-        m.add(x * perc(d, .5, .02), 0, .8, -.8 + i * .4)
-    m.x[:, int(.05 * SR):] += rubble(1.8, 26, .4, 1200, 5000, .02)[:, :-int(.05 * SR)] * .3
-    return room(np.tanh(m.x * .6), 0.45, 1.4, 3800)
-
-
-@ses(1, 2.6, -19)
-def anka(v):
-    m = Mix(2.6)
-    for at, k, g, p in ((0, 1, 1, -.25), (.5, 1.12, .7, .3)):  # iki ötüş
-        d = .5
-        f = curve(d, (0, 1050), (.07, 1900), (.2, 1720), (d, 900)) * k * (1 + .018 * np.sin(2 * np.pi * 21 * T(d)))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        x = np.sin(ph) + .45 * np.sin(2 * ph) + .22 * np.sin(3 * ph) + .1 * np.sin(4 * ph) + .22 * sweep(noise(d), f * 1.5, 3, 'band')
-        m.add(x * swell(d, .2, 1), at, .5 * g, p)
-    for i, n in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
-        m.add(string(midi(n), 1.6, .7, .28, 6000), .3 + i * .1, .55, -.6 + i * .17)
-        m.add(bell(midi(n + 12), 1.2, .4), .3 + i * .1, .16, .6 - i * .17)
-    glow = fire(2.0) * swell(2.0, .35)
-    m.x[:, :glow.shape[1]] += glow * .5
-    return room(m.x, 0.45, 1.4, 6500)
-
-
-@ses(2, 2.2, -16)
-def simsek(v):
-    d = 2.1
-    m = Mix(2.2)
-    for i in range(9):
-        at = 0 if i == 0 else u(.004, .11)
-        m.add(bp(noise(.12), 500, 12000, 1) * perc(.12, u(.004, .022), .0002), at, u(.8, 2.0) * (1.5 if i == 0 else 1), u(-.7, .7))
-    for pan in (-.6, .6):
-        roll = np.maximum(.15, 1 + lp(noise(d), 6 + v * 2, 1) / .012 * .45)
-        m.add(sweep(noise(d), 130 + 2600 * np.exp(-T(d) / .14), .7) * roll * perc(d, .5, .004), 0, 3, pan)
-        m.add(lp(noise(d), 95) * roll * perc(d, .7, .02), .02, 5, pan)
-    m.add(thump(1, 90, 36, .22), .01, 2)
-    return room(np.tanh(m.x * .45), 0.4, 1.7, 3500)
-
-
-# ---- Hamamcan'a özel ----
-@ses(1, 1.75, -16)
-def lululu(v):
-    """Lülülülü: tiz sesle ü tutulur, dil saniyede ~10 kez l'ye değer"""
-    d = 1.7
-    t = T(d)
-    rate = curve(d, (0, 8.5), (0.5, 10.5), (d, 11.5))
-    tongue = (0.5 - 0.5 * np.cos(2 * np.pi * np.cumsum(rate) / SR)) ** 0.7  # 0: l, 1: ü
-    f0 = curve(d, (0, 330), (0.18, 430), (0.9, 470), (1.35, 455), (d, 340)) * (1 + 0.025 * tongue)
-    loud = (0.28 + 0.72 * tongue) * curve(d, (0, 0), (0.05, 0.9), (0.6, 1), (1.4, 0.9), (d, 0))
-    x = throat(d, f0, [(340 + 90 * (1 - tongue), 110, 1.0), (1150 + 650 * tongue, 150, 0.75), (2350, 220, 0.4), (3500, 350, 0.18)], loud, 0.03)
-    return room(x, 0.16, 0.5)
-
-
-@ses(1, 1.25, -17)
-def ciglik(v):
-    d = 1.15
-    f0 = curve(d, (0, 380), (0.12, 690), (0.55, 760), (0.85, 700), (d, 420))
-    loud = curve(d, (0, 0), (0.04, 1), (0.8, 0.95), (d, 0))
-    x = throat(d, f0, [(930, 190, 1.0), (1500, 220, 0.8), (2900, 350, 0.5), (3900, 500, 0.25)], loud, 0.07, 0.035)
-    return room(np.tanh(1.6 * x / np.abs(x).max()), 0.22, 0.7)
-
-
-@ses(3, 0.4, -16)
-def terlik(v):
-    """Terlik şaplağı: lastik tabanın kısa patlaması, ardından tok gövde"""
-    d = 0.36
-    k = (1, 0.88, 1.12)[v]
-    snap = bp(noise(d), 1100 * k, 6500) * perc(d, 0.011, 0.0004) * 2.2
-    slap = bp(noise(d), 320 * k, 1500 * k) * perc(d, 0.032, 0.0008) * 1.7
-    return room(snap + slap + 0.9 * thump(d, 260 * k, 120 * k, 0.045), 0.14, 0.3)
-
-
-@ses(1, 1.1, -24)
-def tipir(v):
-    """Altı bacağın tıpırtısı"""
-    d = 1.05
-    x = np.zeros(int(d * SR))
-    at = 0.02
-    while at < d - 0.06:
-        n = int(0.03 * SR)
-        i = int(at * SR)
-        tick = bp(rng.standard_normal(n), u(2200, 3400), u(5200, 8200)) * np.exp(-np.arange(n) / SR / u(0.002, 0.005))
-        x[i:i + n] += tick * u(0.45, 1)
-        at += u(0.016, 0.036)
-    return room(x * curve(d, (0, 0.4), (0.15, 1), (0.8, 0.9), (d, 0.2)), 0.1, 0.25)
-
-
-@ses(1, 1.4, -20)
-def motor(v):
-    """Kurye motoru: iki zamanlı, gaz verip geçer"""
+@ses(1, 1.35, -21, 80)
+def alev(v):
     d = 1.35
-    f = curve(d, (0, 62), (0.25, 118), (0.7, 132), (0.78, 96), (1.05, 125), (d, 88))
-    phase = np.cumsum(f) / SR
-    pulse = np.exp(-(phase % 1) * 7) - 0.14
-    x = 0.8 * bp(pulse, 90, 3200) + 0.5 * bp(np.sign(np.sin(2 * np.pi * phase * 2)) * pulse, 500, 4200) + 0.12 * bp(noise(d), 700, 4000) * np.exp(-(phase % 1) * 4)
-    return room(np.tanh(2.2 * x) * curve(d, (0, 0.3), (0.3, 1), (0.9, 1), (d, 0)), 0.12, 0.35)
+    m = Mix(d)
+    m.x += lp(fire(d), 3800, 1) * curve(d, (0, 0), (.10, 1), (.85, .8), (d, 0))
+    m.add(sweep(noise(.45), curve(.45, (0, 280), (.14, 1200), (.45, 320)), .8) * swell(.45, .3), 0, 1.25)
+    return room(lp(m.x, 3800, 1), 0.14, 0.45)
 
 
-@ses(1, 1.9, -19)
-def vizilti(v):
-    """Uçan böcek: pır pır kanat, kulağın dibinden geçer"""
-    d = 1.8
-    f = curve(d, (0, 95), (0.5, 128), (1.0, 142), (1.3, 118), (d, 84)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * T(d)))
-    phase = np.cumsum(f) / SR
-    wing = 2 * np.abs(2 * (phase % 1) - 1) - 1
-    x = bp(np.tanh(3 * wing), 180, 5200) + 0.5 * bp(noise(d), 1500, 6000) * np.maximum(0, wing) ** 2
-    return room(x * swell(d, 0.55, 1.2), 0.1, 0.3)
+@ses(1, 0.65, -20)
+def dev_adim(v):
+    m = Mix(0.65)
+    m.add(thump(.60, 102, 44, .11, .04), 0, 1.8)
+    m.add(bp(noise(.45), 100, 620, 1) * perc(.45, .055, .003), 0, 3.6)
+    m.add(modal(.28, [160, 245, 375, 580], .038, [1, .78, .55, .35]), 0, .85)
+    m.x += rubble(.65, 10, .10, 400, 2000, .01) * .45
+    return room(lp(np.tanh(m.x * .78), 2600, 1), 0.18, 0.50, 2400)
 
 
-@ses(1, 0.55, -20)
-def flas(v):
-    """Fotoğraf makinesi: deklanşör, sonra flaşın dolma ıslığı"""
-    d = 0.5
-    x = np.zeros(int(d * SR))
-    for at, g in ((0.0, 1), (0.055, 0.75)):
-        n = int(0.05 * SR)
-        i = int(at * SR)
-        x[i:i + n] += g * bp(rng.standard_normal(n), 1800, 7500) * np.exp(-np.arange(n) / SR / 0.006)
-    whine = np.sin(2 * np.pi * np.cumsum(curve(d, (0, 5200), (d, 8200))) / SR) * 0.05 * swell(d, 0.6)
-    return room(x + whine, 0.12, 0.3)
+@ses(1, 1.20, -18, 80)
+def dev_vurus(v):
+    x = smash(1.20, 1.25, wood=1.4, k=.85)
+    return room(lp(np.tanh(x * .46), 3000, 1), 0.25, 0.80, 2800)
 
 
-@ses(1, 1.15, -16)
-def roket(v):
-    """Omuzdan atış: patlama, sonra uzaklaşan alev"""
-    d = 1.1
-    jet = sweep(noise(d), curve(d, (0, 5200), (0.25, 3000), (d, 700)), 0.8) * curve(d, (0, 0), (0.012, 1), (0.2, 0.75), (d, 0))
-    return room(jet + 1.4 * thump(d, 150, 45, 0.12) + 0.25 * bp(noise(d), 60, 260) * curve(d, (0, 1), (d, 0)), 0.2, 0.7)
+@ses(1, 1.35, -19)
+def ates(v):
+    d = 1.30
+    env = curve(d, (0, 0), (.07, 1), (.65, .88), (.95, .45), (d, 0))
+    m = Mix(1.35)
+    for pan in (-.45, .45):
+        cut = curve(d, (0, 420), (.12, 2200), (.6, 1600), (d, 360)) * (1 + .22 * lp(noise(d), 16, 1) / .028)
+        m.add(sweep(noise(d), cut, .9) * env, 0, 1.15, pan)
+        m.add(lp(noise(d), 220) * (1 + .28 * lp(noise(d), 20, 1) / .03) * env, 0, 3.6, pan)
+    m.x[:, :int(d * SR)] += crackle(d, 35, 900, 4200) * env * .7
+    return room(lp(np.tanh(m.x * .56), 3800, 1), 0.22, 0.72, 3600)
 
 
-@ses(1, 0.95, -21)
+@ses(1, 0.40, -23)
+def kanat(v):
+    m = Mix(0.40)
+    m.add(whoosh(.34, [(0, 150), (.11, 480), (.34, 160)], .8, .35), 0, 1.9)
+    m.add(paper(.22, [(0, 750), (.09, 1500), (.22, 600)], .4), .03, .5, .18)
+    m.add(thump(.26, 92, 54, .048), .08, .75)
+    return room(lp(m.x, 3000, 1), 0.14, 0.42)
+
+
+@ses(3, 0.34, -22)
+def cekic(v):
+    """Tiz metalik çınlaması olmayan tok tahta/taş tokmak vuruşu"""
+    k = (1, 1.10, .92)[v]
+    m = Mix(0.34)
+    m.add(modal(.28, np.array([250, 420, 690, 1120, 1780]) * k, [.042, .032, .020, .012, .007], [1, .82, .58, .35, .18]), 0, 1.15)
+    m.add(bp(noise(.045), 700, 3800, 1) * perc(.045, .004, .0003), 0, 1.25)
+    m.add(thump(.18, 175 * k, 96, .028), 0, 1.15)
+    return room(lp(m.x, 3400, 1), 0.16, 0.40, 3000)
+
+
+@ses(3, 0.28, -22)
+def tugla(v):
+    """Temiz, tok ASMR tuğla yerleştirme sesi"""
+    k = (1, 1.14, .89)[v]
+    m = Mix(0.28)
+    for at, g in ((0, 1.0), (.026 + v * .006, .42)):
+        m.add(modal(.14, np.array([460, 790, 1240, 1920]) * k, [.019, .015, .010, .006], [1, .82, .58, .32]), at, g)
+        m.add(bp(noise(.07), 520, 3800, 1) * perc(.07, .007, .0004), at, 1.05 * g)
+    m.add(thump(.18, 165, 88, .032), 0, 1.35)
+    return room(lp(m.x, 3800, 1), 0.14, 0.36, 3200)
+
+
+@ses(1, 0.78, -20)
+def tas_koy(v):
+    """Kule veya duvar yükselince oturan ağır, tok taş sesi"""
+    m = Mix(0.78)
+    m.add(thump(.52, 118, 54, .085), 0, 1.4)
+    m.add(bp(noise(.36), 130, 820, 1) * perc(.36, .048, .001), 0, 2.3)
+    m.add(modal(.36, [185, 295, 455, 705, 1120], .028, [1, .88, .72, .5, .3]), 0, 1.05)
+    m.add(bp(noise(.055), 420, 3600, 1) * perc(.055, .008, .0004), 0, 1.2)
+    scrape = bp(noise(.25), 350, 1900, 1) * (1 + lp(noise(.25), 80, 1) / .05 * .5) * swell(.25, .25)
+    m.add(scrape, .05, .48, .12)
+    m.x += rubble(.78, 10, .16, 420, 2000, .011) * .32
+    return room(lp(m.x, 3200, 1), 0.22, 0.58, 3000)
+
+
+@ses(1, 0.58, -23)
+def buyu_bas(v):
+    """Zilsiz, sakin rüzgâr nefesi + yumuşak ahşap/taş tınısı"""
+    m = Mix(0.58)
+    m.add(whoosh(.48, [(0, 320), (.14, 1150), (.48, 340)], 1.2, .28), 0, 1.35)
+    m.add(thump(.26, 155, 84, .055), 0, .85)
+    m.add(wood_note(midi(57), 0.44, 0.22), 0.03, 0.55)
+    return room(lp(m.x, 2600, 1), 0.22, 0.58, 2400)
+
+
+@ses(1, 1.05, -23, 96)
+def buyu_isilti(v):
+    """Bozuk para/zil şıngırtısı olmayan sıcak, alçak tonlu iksir/büyü nefesi"""
+    m = Mix(1.05)
+    m.add(whoosh(.85, [(0, 280), (.30, 920), (.85, 360)], 1.1, .35), 0, 1.1)
+    for at, n, g, pan in ((0.05, 57, 0.55, -0.25), (0.18, 62, 0.65, 0.0), (0.32, 66, 0.58, 0.25)):
+        m.add(wood_note(midi(n), 0.65, 0.30), at, g, pan)
+    return room(lp(m.x, 2200, 1), 0.28, 0.78, 2200)
+
+
+@ses(1, 0.56, -22)
+def buyu_firlat(v):
+    """Sade, pürüzsüz rüzgâr savurma sesi"""
+    d = .52
+    m = Mix(0.56)
+    m.add(whoosh(d, [(0, 360), (.14, 1450), (d, 380)], 1.35, .26), 0, 1.55)
+    m.add(thump(.26, 175, 76, .055), 0, .95)
+    return room(lp(m.x, 3000, 1), 0.20, 0.50, 2600)
+
+
+@ses(1, 0.85, -21, 80)
+def buyu_lanet(v):
+    """Robotik ses olmadan tok, boğuk karanlık darbe"""
+    d = .80
+    m = Mix(0.85)
+    m.add(thump(.72, 138, 46, .20, .065), 0, 1.45)
+    m.add(sweep(noise(d), 160 + 1600 * np.exp(-T(d) / .14), 1.1) * perc(d, .22, .003), 0, 1.45)
+    m.add(wood_note(midi(45), 0.65, 0.28), 0.02, 0.62, -0.2)
+    m.add(wood_note(midi(48), 0.65, 0.26), 0.05, 0.50, 0.2)
+    return room(lp(m.x, 2200, 1), 0.28, 0.75, 2200)
+
+
+@ses(2, 1.45, -19)
+def simsek(v):
+    d = 1.40
+    m = Mix(1.45)
+    for i in range(5):
+        at = 0 if i == 0 else u(.006, .08)
+        m.add(bp(noise(.10), 420, 4600, 1) * perc(.10, u(.005, .018), .0003), at, u(.7, 1.5) * (1.3 if i == 0 else 1), u(-.5, .5))
+    for pan in (-.5, .5):
+        roll = np.maximum(.2, 1 + lp(noise(d), 6 + v * 2, 1) / .012 * .4)
+        m.add(sweep(noise(d), 110 + 1700 * np.exp(-T(d) / .13), .7) * roll * perc(d, .38, .004), 0, 2.7, pan)
+        m.add(lp(noise(d), 95) * roll * perc(d, .52, .02), .02, 4.4, pan)
+    m.add(thump(.85, 88, 36, .18), .01, 1.8)
+    return room(lp(np.tanh(m.x * .44), 4000, 1), 0.30, 1.0, 2800)
+
+
+# ---- Hamamcan+ temasına özel yumuşak sesler ----
+@ses(1, 1.15, -23)
+def motor(v):
+    """Yumuşak, alçak geçiren filtreli araç uğultusu; cızırtı/vızıltı yok"""
+    d = 1.12
+    t = T(d)
+    f = curve(d, (0, 42), (0.28, 64), (0.72, 68), (0.86, 56), (d, 46))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    hum = 0.72 * np.sin(ph) + 0.42 * np.sin(2 * ph + 0.3) + 0.18 * np.sin(3 * ph + 0.6)
+    road = bp(noise(d), 110, 520, 1) * 0.55
+    env = curve(d, (0, 0), (0.12, 1), (0.82, 0.92), (d, 0))
+    return room(lp(Mix(1.15).add((hum + road) * env).x, 620, 2), 0.12, 0.28, 1200)
+
+
+@ses(1, 0.70, -23)
 def sprey(v):
-    """Böcek ilacı: iki kısa fıs"""
-    d = 0.9
-    env = curve(d, (0, 0), (0.02, 1), (0.22, 0.9), (0.27, 0), (0.42, 0), (0.44, 1), (0.78, 0.8), (d, 0))
-    return room(hp(noise(d), 2600) * env + 0.3 * bp(noise(d), 900, 2600) * env, 0.08, 0.25)
-
-
-@ses(1, 2.3, -22, 80)
-def karanlik(v):
-    d = 2.1
-    m = Mix(2.3)
-    for i, n in enumerate((38, 50, 53, 56, 62)):
-        for det in (.995, 1.005):
-            f = midi(n) * det * (1 + .006 * np.sin(2 * np.pi * u(4.5, 5.5) * T(d) + u(0, 6)))
-            x = voice(d, f, [(curve(d, (0, 380), (d, 620)), 5, 1), (curve(d, (0, 750), (d, 1050)), 7, .6), (2600, 6, .1)], .05, .12)
-            m.add(x * swell(d, .6, 1.1), 0, .4, -.8 + i * .4 + u(-.1, .1))
-    m.add(bp(noise(d), 300, 1500, 1) * swell(d, .7, 1.6), 0, .5)
-    return room(m.x, 0.6, 1.8, 3500)
+    """Yumuşak mat fıs sesi; keskin beyaz gürültü yok"""
+    d = 0.66
+    env = curve(d, (0, 0), (0.04, 1), (0.24, 0.85), (0.32, 0.15), (0.42, 0.85), (0.58, 0.65), (d, 0))
+    mist = bp(noise(d), 1100, 3600, 2) * env + 0.35 * bp(noise(d), 500, 1400, 1) * env
+    return room(lp(Mix(0.70).add(mist).x, 3800, 1), 0.10, 0.24, 2800)
 
 
 # ---- Müzik: "Surların dibinde", re dorian, 6/8, 32 ölçü ----

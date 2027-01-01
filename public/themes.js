@@ -17,9 +17,8 @@
 const blue = { main: '#2f63b0', wall: '#bcc7d6', dark: '#8d99ae' };
 const red = { main: '#b8343f', wall: '#dcc7a6', dark: '#b3966f' };
 const HAMAMCAN_SOUNDS = {
-  lose: 'ciglik',
-  swap: { yuruyus: 'tipir', nal: 'motor', kukreme: 'vizilti' },
-  cards: { dev: [[1950, 'ciglik', 0.8]], lanet: [[0, 'sprey'], [500, 'sprey', 0.9]] },
+  swap: { nal: 'motor' },
+  cards: { lanet: [[180, 'sprey', 0.55]] },
 };
 
 const HAMAMCAN_ANIMS = {
@@ -97,6 +96,7 @@ export const THEMES = {
     css: { ink: '#3b3450', paper: '#fffdf6', bricks: '#cf5530', weapons: '#3f8f45', crystals: '#6b5bd0', stone: '#6d7390', mine: '#2f74c8', theirs: '#d13f3f', segment: '#ffe9b8', radius: '18px' },
   },
 };
+for (const [id, theme] of Object.entries(THEMES)) theme.id = id;
 
 const DEFAULTS = {
   ink: '#24304a', paper: '#fff8e8', surface: '#ffffff', edge: '#b9b39f', segment: '#e6dcc4',
@@ -104,39 +104,16 @@ const DEFAULTS = {
   poor: '#dedcd7', hi: '#ffd54a', radius: '10px', font: 'system-ui, sans-serif',
 };
 
-// Seçili temayı döndürür; hamamcanMode açıksa o temanın kendi çizim dilindeki Hamamcan sürümünü kullanır
-export function resolveTheme(id, hamamcanMode = false) {
-  const safeId = id in THEMES ? id : 'hamamcan3d';
-  const base = THEMES[safeId];
-  if (safeId === 'hamamcan3d') {
-    return { id: safeId, ...base, iconTheme: 'hamamcan3d', isHamamcan: true };
-  }
-  if (!hamamcanMode) {
-    return { id: safeId, ...base, iconTheme: safeId, isHamamcan: false };
-  }
-  return {
-    id: safeId,
-    ...base,
-    kind: 'roach',
-    iconTheme: `hamamcan-${safeId}`,
-    anims: HAMAMCAN_ANIMS,
-    sounds: HAMAMCAN_SOUNDS,
-    words: HAMAMCAN_WORDS,
-    isHamamcan: true,
-  };
-}
-
 // Kartın temadaki hali: aynı kural, gerekirse başka animasyon
 export const themedCard = (card, key, theme) => (theme.anims?.[key] ? { ...card, anim: theme.anims[key] } : card);
 
-export function applyTheme(id, hamamcanMode = false) {
-  const active = resolveTheme(id, hamamcanMode);
-  const { css, land } = active;
+export function applyTheme(id) {
+  const safeId = id in THEMES ? id : 'hamamcan3d';
+  const { css, land } = THEMES[safeId];
   const vars = { ...DEFAULTS, ...css };
   vars.name1 ||= vars.mine;
   vars.name2 ||= vars.theirs;
   Object.assign(vars, { sky1: land.sky[0], sky2: land.sky[1], grass: css.grass ?? land.grass });
   for (const [key, value] of Object.entries(vars)) document.documentElement.style.setProperty(`--${key}`, value);
-  document.body.dataset.theme = active.id;
-  document.body.dataset.hamamcan = String(active.isHamamcan);
+  document.body.dataset.theme = safeId;
 }

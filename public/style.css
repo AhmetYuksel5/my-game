@@ -38,19 +38,6 @@ h1 { margin: 0; font-size: 1.8rem; }
 #no-rooms { font-size: .85rem; opacity: .8; }
 #create { padding: 8px 14px; justify-self: center; display: flex; align-items: center; gap: 8px; }
 #create span { font-size: 1.5rem; line-height: 1; }
-.hamamcan-switch {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
-  padding: 9px 14px; border-radius: 14px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1.5px solid var(--edge);
-  cursor: pointer; transition: border-color .2s, background-color .2s;
-}
-.hamamcan-switch:has(.toggle:checked) {
-  border-color: var(--mine);
-  background: color-mix(in srgb, var(--mine) 12%, var(--surface));
-}
-.switch-text { display: grid; gap: 1px; min-width: 0; }
-.switch-text strong { font-size: .92rem; line-height: 1.2; }
-.switch-text small { font-size: .74rem; line-height: 1.2; opacity: .82; font-weight: 400; }
 input.toggle {
   appearance: none; -webkit-appearance: none;
   flex: none; width: 44px; height: 24px; padding: 0; margin: 0;
@@ -304,7 +291,6 @@ dialog h2 { margin: 0; font-size: 1.7rem; }
   #lobby h1 { font-size: 1.45rem; }
   .logo { height: 48vh; }
   .start { gap: 10px; }
-  .hamamcan-switch { padding: 6px 10px; }
   #menu input[type=range] { height: 26px; }
   /* Ayarlar yatay ekranda iki sütun */
   #menu[open] { grid-template-columns: 1fr 1fr; column-gap: 24px; grid-auto-flow: dense; }

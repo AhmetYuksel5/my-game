@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { CARDS, STATS } from '../public/cards.js';
-import { THEMES, resolveTheme } from '../public/themes.js';
+import { THEMES } from '../public/themes.js';
 
 test('her temanın bütün simgeleri var', () => {
   const wanted = [...Object.keys(STATS).map((k) => `stat-${k}.svg`), ...Object.keys(CARDS).map((k) => `card-${k}.svg`)].sort();
@@ -36,37 +36,18 @@ test('temaya özel CGI sanat dosyaları mevcut', () => {
   }
 });
 
-test('eski hamamcan ve altin temaları kaldırıldı, her temanın özgün Hamamcan versiyonu ve 38 simgesi var', () => {
+test('eski hamamcan ve altin temaları kaldırıldı, Hamamcan+ tek başına bir tema', () => {
   assert.equal('hamamcan' in THEMES, false);
   assert.equal('altin' in THEMES, false);
   assert.ok('hamamcan3d' in THEMES);
-  const wanted = [...Object.keys(STATS).map((k) => `stat-${k}.svg`), ...Object.keys(CARDS).map((k) => `card-${k}.svg`)].sort();
-  const plus = resolveTheme('hamamcan3d', false);
-  assert.equal(plus.isHamamcan, true);
+  const plus = THEMES.hamamcan3d;
   assert.equal(plus.kind, 'roach3d');
-  assert.equal(plus.iconTheme, 'hamamcan3d');
   assert.ok(plus.art && Object.keys(plus.art).length > 0);
-
-  for (const [id, base] of Object.entries(THEMES)) {
-    if (id === 'hamamcan3d') continue;
-    const classic = resolveTheme(id, false);
-    assert.equal(classic.isHamamcan, false, `${id} klasik`);
-    assert.equal(classic.kind, base.kind);
-    assert.equal(classic.iconTheme, id);
-
-    const adapted = resolveTheme(id, true);
-    assert.equal(adapted.isHamamcan, true, `${id} hamamcan`);
-    assert.equal(adapted.id, id);
-    assert.equal(adapted.kind, 'roach');
-    assert.equal(adapted.iconTheme, `hamamcan-${id}`);
-    assert.deepEqual(readdirSync(new URL(`../public/icons/${adapted.iconTheme}`, import.meta.url)).sort(), wanted, adapted.iconTheme);
-    assert.deepEqual(adapted.style, base.style);
-    assert.deepEqual(adapted.solid, base.solid);
-    assert.deepEqual(adapted.css, base.css);
-    assert.equal(adapted.words?.stats?.castle, 'Kule');
-    assert.equal(adapted.words?.stats?.fence, 'Bahçe Duvarı');
-    assert.ok(adapted.anims?.dev === 'bus');
-    assert.ok(adapted.sounds?.lose === 'ciglik');
-  }
+  assert.equal(plus.words?.stats?.castle, 'Kule');
+  assert.equal(plus.words?.stats?.fence, 'Bahçe Duvarı');
+  assert.equal(plus.anims?.dev, 'bus');
+  for (const [id, theme] of Object.entries(THEMES)) assert.equal(theme.id, id);
+  const iconDirs = readdirSync(new URL('../public/icons', import.meta.url));
+  assert.equal(iconDirs.some((d) => d.startsWith('hamamcan-')), false);
 });
 

@@ -4,7 +4,7 @@ import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { iconEl, saveSetting, settings } from './settings.js';
 import { initSound, play, playCard, playResult, setMusic, setVolume } from './sound.js';
-import { THEMES, applyTheme, resolveTheme, themedCard } from './themes.js';
+import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,7 +35,6 @@ let playedFrom = null; // elden oynanan kartın başlangıç konumu
 let incoming = []; // sıra sürerken gelen ve bekleyen durumlar
 let handCards = []; // eldeki kartların kimlikleri; yalnızca yeni gelen kart çekilir
 let stopSound = () => {}; // son hamlenin sesleri
-let turnTimer;
 let resultTimer;
 let resultShown = false;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -160,9 +159,6 @@ function afterEffect() {
   renderTurn();
   renderHand(false);
   renderResult();
-  if (state?.game?.myTurn && !state.game.result) {
-    turnTimer = setTimeout(() => play('sira'), 180);
-  }
 }
 
 const canAct = () => state.game.myTurn && !busy;
@@ -170,7 +166,6 @@ const canAct = () => state.game.myTurn && !busy;
 function stopEffect() {
   stopSound();
   stopSound = () => {};
-  clearTimeout(turnTimer);
   seqTimers.forEach(clearTimeout);
   seqTimers = [];
   busy = false;
@@ -326,7 +321,7 @@ function renderHand(animateNew = true) {
   hand.classList.toggle('waiting', !ready);
   const dealt = [];
   me.hand.forEach((c, i) => {
-    const id = `${c.id}-${c.key}-${settings.theme}-${settings.hamamcan}`;
+    const id = `${c.id}-${c.key}-${settings.theme}`;
     let slot = hand.children[i];
     if (slot?.dataset.card !== id) {
       const fresh = document.createElement('div');
@@ -533,7 +528,10 @@ function render() {
 
 // ASMR kart bırakma: seçilen kart dönmeden, düz ve yumuşak bir hatla sağdaki desteye oturur
 function glideToLast(el, mine, fromRect) {
-  if (calm.matches) return;
+  if (calm.matches) {
+    play('kart-koy', { gain: 0.38, pan: 0.1 });
+    return;
+  }
   const to = el.getBoundingClientRect();
   if (!to.width) return;
   let x;
@@ -555,7 +553,7 @@ function glideToLast(el, mine, fromRect) {
     { transform: 'scale(1.03)', opacity: 1, offset: 0.82 },
     { transform: 'none', opacity: 1 },
   ], { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-  play('kart-koy', { at: 240, gain: 0.45, pan: 0.1 });
+  play('kart-koy', { at: 240, gain: 0.38, pan: 0.1 });
 }
 
 function soundMove({ last, me, foe }, before, still = calm.matches) {
@@ -588,7 +586,6 @@ function renderResult() {
   if (!resultShown) {
     resultShown = true;
     const delay = !settings.anim || calm.matches ? 1100 : 800;
-    if (game.result === 'lose' && active.sounds?.lose) play(active.sounds.lose, { at: 150 });
     const stops = [stopSound, playResult(game.result === 'win', !settings.anim || calm.matches ? 900 : 0)];
     stopSound = () => stops.forEach((stop) => stop());
     clearTimeout(resultTimer);
@@ -600,7 +597,7 @@ function renderResult() {
   }
 }
 
-const currentTheme = () => resolveTheme(settings.theme, settings.hamamcan);
+const currentTheme = () => THEMES[settings.theme] ?? THEMES.hamamcan3d;
 
 // 2B hemen açılır; 3B kütüphanesi yalnızca seçilince indirilir
 async function setView(name, remember = true) {
@@ -667,28 +664,12 @@ for (const el of document.querySelectorAll('[data-leave]')) {
 
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
 
-// ---- Tema seçici ve Hamamcan versiyonu: giriş ekranında ve menüde aynı ----
+// ---- Tema seçici: giriş ekranında ve menüde aynı ----
 function markTheme() {
   for (const b of document.querySelectorAll('[data-theme-id]')) {
     const on = b.dataset.themeId === settings.theme;
     b.setAttribute('aria-pressed', on);
     fit(b.lastChild); // yazı tipi temayla değişir
-  }
-}
-function syncHamamcanUI() {
-  const active = currentTheme();
-  $('hamamcan-lobby').checked = active.isHamamcan;
-  $('hamamcan-menu').checked = active.isHamamcan;
-  $('hamamcan-hint').textContent = settings.theme === 'hamamcan3d'
-    ? 'Hamamcan+ aktif — kapatınca klasik temaya geçer'
-    : active.isHamamcan
-      ? `${THEMES[settings.theme].name} teması özgün Hamamcan sürümünde`
-      : 'Diğer temaları özgün Hamamcan çizimlerine çevirir';
-  for (const b of document.querySelectorAll('[data-theme-id]')) {
-    const id = b.dataset.themeId;
-    const key = id !== 'hamamcan3d' && active.isHamamcan ? 'soldiers' : 'castle';
-    const next = iconEl('stat', key, id, id === 'hamamcan3d' || active.isHamamcan);
-    if (b.firstChild.src !== next.src) b.firstChild.replaceWith(next);
   }
 }
 for (const list of document.querySelectorAll('.themes')) {
@@ -699,33 +680,20 @@ for (const list of document.querySelectorAll('.themes')) {
     if (theme.css.mine) b.style.setProperty('--tile-accent', theme.css.mine);
     const label = document.createElement('span');
     label.textContent = theme.name;
-    b.append(iconEl('stat', 'castle', id, id === 'hamamcan3d'), label);
+    b.append(iconEl('stat', 'castle', id), label);
     b.onclick = () => setTheme(id);
     return b;
   }));
 }
-async function applyVisuals() {
-  applyTheme(settings.theme, settings.hamamcan);
+async function setTheme(id) {
+  saveSetting('theme', id);
+  applyTheme(id);
   markTheme();
-  syncHamamcanUI();
   await setView(settings.view, false);
   if (!state?.game) return;
   $('last').replaceChildren(); // render() yeni simgelerle tekrar çizer
   render();
 }
-async function setTheme(id) {
-  saveSetting('theme', id);
-  if (id === 'hamamcan3d') saveSetting('hamamcan', true);
-  else saveSetting('classicTheme', id);
-  await applyVisuals();
-}
-async function setHamamcan(on) {
-  saveSetting('hamamcan', on);
-  if (!on && settings.theme === 'hamamcan3d') saveSetting('theme', settings.classicTheme || 'sovalye');
-  await applyVisuals();
-}
-$('hamamcan-lobby').onchange = (e) => setHamamcan(e.target.checked);
-$('hamamcan-menu').onchange = (e) => setHamamcan(e.target.checked);
 
 // ---- Ses ----
 function applyVolume() {
@@ -761,7 +729,7 @@ for (const kind of ['effects', 'music']) {
     if (settings.muted) saveSetting('muted', false);
     applyVolume();
   };
-  if (kind === 'effects') slider.onchange = () => play('kilic'); // ayarlanan yüksekliği duyurur
+  if (kind === 'effects') slider.onchange = () => play('tugla'); // ayarlanan yüksekliği duyurur
 }
 initSound();
 applyVolume();
@@ -774,9 +742,8 @@ new ResizeObserver(() => document.body.style.setProperty('--hand', `${Math.max(0
 $('name').value = localStorage.getItem('name') ?? '';
 if (!session.get()) show('lobby');
 const wanted = settings.view;
-applyTheme(settings.theme, settings.hamamcan);
+applyTheme(settings.theme);
 markTheme();
-syncHamamcanUI();
 await setView('2d', false);
 if (!SERVER && location.hostname.endsWith('.github.io')) {
   $('solo').disabled = true;
