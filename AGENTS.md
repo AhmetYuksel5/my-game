@@ -9,9 +9,9 @@ Hamamcan Tower: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
-- `public/themes.js`: 11 tema, varsayılan Hamamcan. Onun simgeleri ve `public/logo.svg`, `tools/make-hamamcan.js` ile üretilir; SVG'leri elle düzeltme. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
+- `public/themes.js`: 11 tema, varsayılan Hamamcan. Onun simgeleri `tools/make-hamamcan.js`, Hamamcan+'ınkiler `tools/make-hamamcan3d.js` ile üretilir; SVG'leri elle düzeltme. Kule, tuğla, kamyon görselleri ve `public/logo.webp`: `tools/render-kule.cjs`, sonra `tools/pack-art.py`. Bir tema simge klasörünü, arayüz renklerini, yapı biçimini (`kind`) ve çizim dilini (`style`, `solid`) birlikte belirler. Renkleri CSS'e veya çizimlere elle yazma, temadan al.
 - `public/quips.js`: Hamamcan temasının konuşma balonu lafları. Yalnızca videolarda gerçekten geçen laflar yazılır, laf uydurma. Hamamcan bir hamam **böceğidir**; hamam/banyo ögesi kullanma, dünyası hastane, asker, diva ve mutfaktır.
-- `public/figures2d.js`: 2B kale, sur, figür ve arka plan çizimleri; `public/view2d.js` bunları sahneye yerleştirir.
+- `public/figures2d.js`: 2B kule, sur, figür ve arka plan çizimleri; `public/view2d.js` bunları sahneye yerleştirir.
 - `public/view3d.js`: aynı savaş alanının 3B (three.js) çizimi. 2B ile aynı arayüzü sunar; yeni figür ikisine de eklenir.
 - `public/effects.js`: kart animasyonları. Kart `anim` alanıyla seçer; animasyonlar hep soldan sağa yazılır, rakip için aynalanır.
 - `public/sound.js`: ses motoru ve her animasyonun ses zamanları (`CUES`, `IMPACT`). Yeni animasyona ses de eklenir; test denetler. Sesler `public/sounds/` içinde, `tools/make-sounds.py` ile üretilir (`docs/SESLER.md`).

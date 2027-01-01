@@ -47,6 +47,10 @@ export function createView(el, theme) {
       const { left, top, width } = find('castle', side).getBoundingClientRect();
       return { x: left + width / 2, y: top + 30 };
     },
+    fencePoint(side) { // surun üstünün ekrandaki yeri
+      const { left, top, width } = find('fence', side).getBoundingClientRect();
+      return { x: left + width / 2, y: top };
+    },
     shake: (side, dx) => find('shake', side).setAttribute('transform', `translate(${dx} 0)`),
     guard(side, visible) { find('guard', side).style.display = visible ? '' : 'none'; },
     addLayer(mirrored) {

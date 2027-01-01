@@ -427,59 +427,38 @@ const FIGURES = {
 };
 
 // ---- Kale, sur, çevre. Kalenin yerel y=0 noktası üst hizasıdır, gövde aşağı uzanır. ----
+// Kule: üst üste kaçak kat çıkılmış apartman. Her kat ayrı renkte; çatıda filizler, su deposu, çanak ve takım bayrağı
+const FLOOR_COLORS = ['#f4e4c6', '#eebda6', '#c3dde4', '#f3d68f', '#d0e2bf'];
+function tower({ main }, guardX) {
+  const away = -Math.sign(guardX || 1); // nöbetçinin karşı köşesi
+  const parts = [
+    m('box', main, [0, -2, 0], [90, 9, 78]),
+    m('tube', '#dfe6ee', [26 * away, 12, -16], [10, 20, 10], { look: 'metal' }),
+    m('tube', '#8a94a0', [28 * away, 9, 14], [1.4, 16, 1.4], { look: 'metal' }),
+    m('dome', '#eef2f5', [28 * away, 18, 14], [11, 5, 11], { rot: [50, 0, -30], look: 'gloss' }),
+  ];
+  for (const [x, z, h] of [[-36, -28, 24], [-36, 28, 16], [36, -28, 20], [36, 28, 26], [-24, -30, 15], [24, -30, 22]]) {
+    parts.push(m('tube', '#a5552f', [x, 2 + h / 2, z], [1.2, h, 1.2], { look: 'metal', line: false }));
+  }
+  for (let i = 0; i < 10; i++) {
+    const y = -18.5 - i * 24;
+    const side = i % 2 ? 24 : -24;
+    parts.push(
+      m('box', FLOOR_COLORS[i % FLOOR_COLORS.length], [0, y, 0], [78, 24, 66]),
+      m('box', '#c2bcb0', [0, y - 11, 0], [86, 3.5, 74], { line: false }),
+      ...[-24, 0, 24].map((x, n) => m('box', (i * 3 + n) % 4 === 1 ? '#ffe588' : '#9ed4ec', [x, y + 1, 33.4], [13, 14, 1], { look: 'gloss', line: false })),
+      ...[-24, 0, 24].map((x) => m('box', '#ffffff', [x, y + 1, 34], [1.4, 14, 1], { line: false })),
+      ...[-39.4, 39.4].map((x) => m('box', '#9ed4ec', [x, y + 1, 4], [1, 14, 30], { look: 'gloss', line: false })),
+      m('box', main, [side, y - 5, 41], [27, 9, 14], { look: 'gloss' }), // balkon
+    );
+    if (i % 3 === 1) parts.push(m('box', '#e6ebef', [-side * 1.8, y - 2, -18], [10, 9, 14]));
+  }
+  return { parts, pole: 18, flag: m('box', main, [15, 8, 0], [28, 18, 1.5]) };
+}
 const floors = (draw) => [0, 1, 2, 3, 4].flatMap((i) => draw(-34 - i * 38));
 const CASTLES = {
-  // Hastane: düz çatı, parmaklıklı pencereler, tabela, çanak, yarım kalmış kat filizleri
-  roach({ main, wall, dark }) {
-    const parts = [m('box', dark, [0, -124, 0], [80, 240, 70]), m('box', '#b9b3a6', [0, -5, 0], [84, 8, 74]), m('box', main, [0, 22, 8], [34, 34, 6]),
-      ...[-6, 6].map((x) => m('box', '#ffffff', [x, 22, 11.4], [4, 20, 1], { line: false })), m('box', '#ffffff', [0, 22, 11.4], [12, 4, 1], { line: false }), ...[-12, 12].map((x) => m('tube', '#8a94a0', [x, 2, 8], [1.6, 10, 1.6]))];
-    for (const x of [-46, 46]) parts.push(m('box', wall, [x, -120, 0], [30, 240, 92]), m('box', main, [x, -1, 0], [34, 9, 96]));
-    for (const [x, z, h] of [[-54, 30, 16], [-46, 34, 11], [-38, 30, 18], [-54, -10, 12], [-38, -14, 16]]) parts.push(m('tube', '#a5552f', [x, 3 + h / 2, z], [1, h, 1], { line: false }));
-    parts.push(m('tube', '#8a94a0', [46, 10, 20], [1.4, 14, 1.4]), m('dome', '#eef2f5', [46, 18, 20], [11, 5, 11], { rot: [50, 0, -30] }), m('tube', '#dfe6ee', [46, 12, -18], [9, 16, 9]));
-    parts.push(...floors((y) => [...[-24, 0, 24].map((x, i) => m('box', i % 2 ? '#a9d3e6' : '#ffd95a', [x, y, 35.6], [12, 15, 1], { line: false })), ...[-24, 0, 24].map((x) => m('box', '#5b5f66', [x, y, 36.4], [1.4, 15, 1], { line: false })),
-      ...[-46, 46].flatMap((x) => [m('box', '#ffd95a', [x, y, 46.6], [14, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [1.4, 15, 1], { line: false }), m('box', '#5b5f66', [x, y, 47.4], [14, 1.4, 1], { line: false })]), m('box', main, [0, y - 17, 35.8], [62, 4, 1], { line: false })]));
-    return { parts, pole: 0, flag: null };
-  },
-  // Hastane+ (Hamamcan+): gündüz hastanesi, belirgin H tabelası, kırmızı-mavi acil siren, klima üniteleri
-  roach3d({ main, wall, dark }) {
-    const parts = [
-      m('box', dark, [0, -124, 0], [80, 240, 70]),
-      m('box', '#c2bcb0', [0, -4, 0], [86, 10, 76]),
-      m('box', '#ffffff', [0, 24, 8], [38, 38, 6]),
-      m('box', main, [0, 24, 9.5], [33, 33, 5]),
-      ...[-6, 6].map((x) => m('box', '#ffffff', [x, 24, 12.4], [4.2, 21, 1], { line: false })),
-      m('box', '#ffffff', [0, 24, 12.4], [12, 4.2, 1], { line: false }),
-      ...[-12, 12].map((x) => m('tube', '#7d8794', [x, 3, 8], [1.8, 12, 1.8], { look: 'metal' })),
-      // Çatıda kırmızı-mavi acil siren lambaları
-      m('ball', '#e83b3b', [-26, 7, 26], 4.2, { look: 'gloss' }),
-      m('ball', '#2d8ef0', [26, 7, 26], 4.2, { look: 'gloss' }),
-      // Yan cephede klima ünitesi
-      m('box', '#dfe5ec', [-66, -34, 16], [12, 16, 16]),
-      m('tube', '#58606d', [-72.5, -34, 16], [5, 1, 5], { rot: [0, 0, 90], line: false }),
-    ];
-    for (const x of [-46, 46]) {
-      parts.push(m('box', wall, [x, -120, 0], [30, 240, 92]), m('box', main, [x, -1, 0], [35, 10, 96]));
-    }
-    for (const [x, z, h] of [[-54, 30, 18], [-46, 34, 13], [-38, 30, 20], [-54, -10, 14], [-38, -14, 18]]) {
-      parts.push(m('tube', '#a5552f', [x, 4 + h / 2, z], [1.1, h, 1.1], { look: 'metal', line: false }));
-    }
-    parts.push(
-      m('tube', '#8a94a0', [46, 10, 20], [1.4, 14, 1.4], { look: 'metal' }),
-      m('dome', '#eef2f5', [46, 18, 20], [11, 5, 11], { rot: [50, 0, -30], look: 'gloss' }),
-      m('tube', '#dfe6ee', [46, 12, -18], [9, 16, 9], { look: 'metal' }),
-    );
-    parts.push(...floors((y) => [
-      ...[-24, 0, 24].map((x, i) => m('box', i % 2 ? '#9ed4ec' : '#ffe588', [x, y, 35.6], [13, 16, 1], { look: 'gloss', line: false })),
-      ...[-24, 0, 24].map((x) => m('box', '#58606d', [x, y, 36.4], [1.4, 16, 1], { line: false })),
-      ...[-46, 46].flatMap((x) => [
-        m('box', '#9ed4ec', [x, y, 46.6], [14, 16, 1], { look: 'gloss', line: false }),
-        m('box', '#58606d', [x, y, 47.4], [1.4, 16, 1], { line: false }),
-        m('box', '#58606d', [x, y, 47.4], [14, 1.4, 1], { line: false }),
-      ]),
-      m('box', main, [0, y - 17, 35.8], [62, 4.5, 1], { line: false }),
-    ]));
-    return { parts, pole: 0, flag: null };
-  },
+  roach: (team, guardX) => tower(team, guardX),
+  roach3d: (team, guardX) => tower(team, guardX),
   knight({ main, wall, dark }, guardX) {
     const parts = [];
     for (const z of [-38, 38]) {
@@ -764,6 +743,12 @@ export function createView(el, current) {
     },
     castlePoint(side) { // kalenin üstünün ekrandaki yeri
       const p = toScreen(sides[side].root.position.x, Math.max(0, sides[side].rise.position.y), 0);
+      const box = el.getBoundingClientRect();
+      return { x: box.left + p.x, y: box.top + p.y };
+    },
+    fencePoint(side) { // surun üstünün ekrandaki yeri
+      const { x, y } = sides[side].fence.position;
+      const p = toScreen(x, Math.max(0, y), 0);
       const box = el.getBoundingClientRect();
       return { x: box.left + p.x, y: box.top + p.y };
     },

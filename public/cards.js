@@ -17,7 +17,7 @@ export const STATS = {
   weapons: { name: 'Silah', icon: '⚔️' },
   mages: { name: 'Büyücü', icon: '🧙' },
   crystals: { name: 'Kristal', icon: '💎' },
-  castle: { name: 'Kale', icon: '🏰' },
+  castle: { name: 'Kule', icon: '🏰' },
   fence: { name: 'Sur', icon: '🛡️' },
 };
 
@@ -47,7 +47,7 @@ export const CARDS = {
   boluk: { name: 'Bölük', icon: '⚔️', cost: ['weapons', 4], weight: 3, anim: 'squad', effects: [{ attack: 6 }] },
   acemi: { name: 'Acemi Er', icon: '🪖', cost: ['weapons', 8], weight: 3, anim: 'recruit', effects: [self('soldiers', 1)] },
   hucum: { name: 'Hücum', icon: '📯', cost: ['weapons', 10], weight: 2, anim: 'charge', effects: [{ attack: 12 }] },
-  kundakci: { name: 'Kundakçı', icon: '🔥', cost: ['weapons', 12], weight: 2, anim: 'arson', text: 'Rakibin her kaynağı −4', effects: [enemy('bricks', -4), enemy('weapons', -4), enemy('crystals', -4)] },
+  kundakci: { name: 'Kundakçı', icon: '🔥', cost: ['weapons', 12], weight: 2, anim: 'arson', text: 'Rakip kaynak −4', effects: [enemy('bricks', -4), enemy('weapons', -4), enemy('crystals', -4)] },
   yagmaci: { name: 'Yağmacı', icon: '💰', cost: ['weapons', 15], weight: 2, anim: 'thief', effects: [{ steal: 5 }] },
   lagimci: { name: 'Lağımcı', icon: '🧨', cost: ['weapons', 18], weight: 2, anim: 'sapper', effects: [enemy('castle', -10)] },
   dev: { name: 'Dev', icon: '👹', cost: ['weapons', 28], weight: 1, anim: 'giant', effects: [{ attack: 32 }] },
@@ -64,7 +64,7 @@ export const CARDS = {
   ankakusu: { name: 'Anka Kuşu', icon: '🦅', cost: ['crystals', 22], weight: 2, anim: 'phoenix', effects: [self('castle', 22)] },
   lanet: {
     name: 'Büyük Lanet', icon: '💀', cost: ['crystals', 45], weight: 1, anim: 'curse',
-    text: 'Her şeyin +1, rakibin −1',
+    text: 'Her şeyin +1\nRakibin −1',
     effects: Object.keys(STATS).flatMap((s) => [self(s, 1), enemy(s, -1)]),
   },
 };
@@ -77,7 +77,7 @@ export function describe(card, stats = {}) {
   return card.effects
     .map((e) => {
       if (e.attack) return `Saldırı ${e.attack}`;
-      if (e.steal) return `Rakipten ${e.steal}'er kaynak çal`;
+      if (e.steal) return `${e.steal}'er kaynak çal\nRakip −${e.steal}, sen +${e.steal}`;
       return `${e.who === 'enemy' ? 'Rakip ' : ''}${stats[e.stat] ?? STATS[e.stat].name} ${signed(e.delta)}`;
     })
     .join('\n');

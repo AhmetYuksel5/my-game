@@ -32,11 +32,11 @@ export const THEMES = {
     anims: { lagimci: 'paramotor', ejderha: 'drone', dev: 'rocket', ankakusu: 'hamamsu' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Duvar' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Kule', fence: 'Duvar' },
       cards: {
-        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Hamamsu Duvarı', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
-        okcu: 'Sapanlı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
-        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Cephane Reçetesi', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        siper: 'Alçak Duvar', temel: 'Bol Harç', barikat: 'Hamamsu Duvarı', devsirme: 'Duvardan Çal', burc: 'Kaçak Kat', cirak: 'Çırak', mancinik: 'Tuğla Topu', tassur: 'Yüksek Duvar', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Kurye Böcek', boluk: 'Böcek Bölüğü', acemi: 'Acemi Er', hucum: 'Hücuuum!', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Aydınlat Hele!',
+        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'Serum', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
       },
     },
   },
@@ -46,8 +46,9 @@ export const THEMES = {
     land: { sky: ['#94d4f0', '#fff6e0'], hill: '#bcd094', grass: '#84ad5e', tree: '#427640', tree2: '#5d944e', trunk: '#597a54', path: '#5c636e' },
     css: { ink: '#321b10', paper: '#fff9ef', surface: '#ffffff', bricks: '#c2512d', weapons: '#576b2c', crystals: '#1b7f8e', stone: '#58606d', mine: '#2368b0', theirs: '#cf3a2e', segment: '#ebe0cc', edge: '#c4ab8c', hi: '#ffb800', radius: '14px' },
     art: {
-      'stat-castle': 'hastane', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'doktor_yakin',
-      'card-barikat': 'hamamsu', 'card-burc': 'hastane', 'card-cirak': 'usta', 'card-ickale': 'hastane', 'card-saray': 'hastane',
+      'stat-castle': 'kule', 'stat-bricks': 'tuglalar', 'stat-builders': 'usta', 'stat-soldiers': 'komutan', 'stat-mages': 'doktor_yakin',
+      'card-barikat': 'hamamsu', 'card-burc': 'kacakkat', 'card-cirak': 'usta', 'card-ickale': 'kule', 'card-saray': 'gokdelen', 'card-devsirme': 'calan',
+      'card-tasbuyusu': 'kamyon', 'card-demirbuyusu': 'sandik',
       'card-okcu': 'sapanli', 'card-mizrakci': 'sivil', 'card-akinci': 'scooter', 'card-boluk': 'motor', 'card-acemi': 'asker_selam',
       'card-hucum': 'araba', 'card-kundakci': 'deli', 'card-yagmaci': 'sivil', 'card-lagimci': 'paramotor', 'card-dev': 'otobus',
       'card-kristalbuyusu': 'serum', 'card-kahin': 'doktor_yakin', 'card-ejderha': 'drone', 'card-ankakusu': 'hamamsu',
@@ -55,11 +56,11 @@ export const THEMES = {
     anims: { okcu: 'waddle', mizrakci: 'waddle', akinci: 'scooter', boluk: 'cavalry', lagimci: 'paramotor', hucum: 'car', ejderha: 'drone', dev: 'bus', ankakusu: 'hamamsu' },
     sounds: HAMAMCAN_SOUNDS,
     words: {
-      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Hastane', fence: 'Bariyer' },
+      stats: { builders: 'Usta', bricks: 'Tuğla', soldiers: 'Asker', weapons: 'Cephane', mages: 'Duktur', crystals: 'İlaç', castle: 'Kule', fence: 'Bariyer' },
       cards: {
-        siper: 'Mini Bariyer', temel: 'Bol Harç', barikat: 'Hamamsu Bariyeri', devsirme: 'Bariyerden Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Dev Bariyer', ickale: 'Ek Bina', saray: 'Şehir Hastanesi',
-        okcu: 'Sapanlı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Ekibi', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
-        tasbuyusu: 'Tuğla Reçetesi', demirbuyusu: 'Cephane Reçetesi', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
+        siper: 'Mini Bariyer', temel: 'Bol Harç', barikat: 'Hamamsu Bariyeri', devsirme: 'Bariyerden Çal', burc: 'Kaçak Kat', cirak: 'Çırak Muhittin', mancinik: 'Tuğla Topu', tassur: 'Dev Bariyer', ickale: 'Beş Kat Çık', saray: 'Gökdelen',
+        okcu: 'Sapan Saldırısı', mizrakci: 'Yayan Baskın', akinci: 'Scooter Ekibi', boluk: 'Motor Ekibi', acemi: 'Acemi Muhittin', hucum: 'Araba Baskını', kundakci: 'Sabotaj', yagmaci: 'Mutfak Baskını', lagimci: 'Paramotor', dev: 'Belediye Otobüsü',
+        tasbuyusu: 'Tuğla Kamyonu', demirbuyusu: 'Cephane Sandığı', kristalbuyusu: 'B12 Serumu', toz: 'Yıkım Kararı', pas: 'Cephane Kıtlığı', karanlik: 'İlaç Bitti', kahin: 'Duktur Geldi', ejderha: 'Drone Baskını', ankakusu: 'Hamamsu', lanet: 'Böcek İlacı',
       },
     },
   },

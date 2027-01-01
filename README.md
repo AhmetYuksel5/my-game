@@ -1,6 +1,6 @@
 # Hamamcan Tower
 
-İki kişinin internetten karşılıklı veya tek kişinin bilgisayara karşı oynadığı, sıra tabanlı kale ve kart oyunu. Telefon ve bilgisayar tarayıcısında çalışır.
+İki kişinin internetten karşılıklı veya tek kişinin bilgisayara karşı oynadığı, sıra tabanlı kule dikme ve kart oyunu. Telefon ve bilgisayar tarayıcısında çalışır.
 
 ## Nasıl oynanır
 - Tek başına oynamak için **Bilgisayara karşı oyna** de.
@@ -8,7 +8,7 @@
 - Sırası gelen bir karta **dokunarak oynar**, **basılı tutarak atar**. Yerine yeni kart gelir.
 - Usta tuğla, asker silah, büyücü kristal üretir. Üretim her sıra başında gelir.
 - Saldırı önce suru, sonra kaleyi yıkar.
-- Kalesini **100**'e çıkaran veya rakibin kalesini **0**'a indiren kazanır.
+- Kulesini **100**'e çıkaran veya rakibin kulesini **0**'a indiren kazanır.
 
 ## Görünüm
 Sağ üstteki duraklat düğmesinden **2B Klasik / 3B** görünüm ve 11 temadan biri seçilir (Hamamcan, Şövalye, Osmanlı, Karınca, Piksel, Vitray, Ağaç baskı, Kâğıt, Neon, Altın, Pastel boya). Telefonu çevirince ekran yatay veya dikey düzene kendiliğinden geçer.
