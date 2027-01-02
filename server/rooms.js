@@ -1,8 +1,8 @@
 // Odalar: iki oyuncuyu bir oyunda buluşturur ve bağlantı kopmalarını yönetir.
 // Odalar bellekte tutulur; sunucu yeniden başlarsa süren oyunlar silinir.
 import { randomInt, randomUUID } from 'node:crypto';
-import { chooseMove } from './bot.js';
-import { act, createGame, RuleError, viewFor } from './game.js';
+import { chooseMove } from '../public/bot.js';
+import { act, createGame, RuleError, viewFor } from '../public/game.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // karışan 0/O ve 1/I yok
 const MAX_ROOMS = 200;

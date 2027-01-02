@@ -5,7 +5,7 @@ export const CASTLE_WIDTH = 120;
 export const FENCE_LEFT = 190;
 export const FENCE_WIDTH = 18;
 export const SCALE = 2; // puan başına yükseklik
-export const CASTLE_GOAL = 100; // kazandıran yükseklik (server/game.js: WIN_CASTLE)
+export const CASTLE_GOAL = 100; // kazandıran yükseklik (game.js: WIN_CASTLE)
 
 // Yıkılan kale zemine gömülür
 export const castleHeight = (v) => (v > 0 ? 30 + Math.min(v, 104) * SCALE : -64);

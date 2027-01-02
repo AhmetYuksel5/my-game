@@ -3,6 +3,7 @@ import { CARDS, PRODUCTION, STATS, describe } from './cards.js';
 import { SERVER } from './config.js';
 import { playEffect } from './effects.js';
 import { iconEl, saveSetting, settings } from './settings.js';
+import { createSolo } from './solo.js';
 import { initSound, play, playCard, playResult, setVolume } from './sound.js';
 import { THEMES, applyTheme, themedCard } from './themes.js';
 import * as view2d from './view2d.js';
@@ -74,7 +75,8 @@ function show(screen) {
 }
 
 function send(msg) {
-  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+  if (solo) return solo.send(msg);
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
   else toast('Bağlantı kuruluyor, birazdan tekrar dene.');
 }
 
@@ -103,9 +105,59 @@ function watchRooms(on) {
   }, 3000);
 }
 
+// ---- Bağlantı ----
+// Açık her bağlantı sunucuyu çalışır tutar ve ücret yazdırır. Bu yüzden yalnızca online oyun kutusu
+// açıkken, rakip beklerken ve online oynarken bağlanılır; sayfa unutulursa bağlantı bırakılır.
+const IDLE_MS = 10 * 60_000; // bu kadar süre kimse dokunmaz ve hamle gelmezse
+const HIDDEN_MS = 5 * 60_000; // sekme arkadayken (davet linkini yollamaya gidenin odası kapanmasın)
+let resting = false;
+let idleTimer;
+let hiddenTimer;
+let retryTimer;
+const needOnline = () => !solo && !!(state || queued || session.get() || !$('online-box').hidden);
+
+function stayAwake() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(rest, IDLE_MS);
+}
+function disconnect() {
+  clearTimeout(retryTimer);
+  watchRooms(false);
+  const old = ws;
+  ws = null;
+  old?.close();
+}
+function rest() {
+  if (solo || !ws) return;
+  resting = true;
+  disconnect();
+  if (!state) return openOnline(false);
+  $('status').className = 'note';
+  $('status').textContent = 'Devam için dokun';
+}
+function wake() {
+  stayAwake();
+  if (!resting) return;
+  resting = false;
+  if (solo) return;
+  connect();
+  if (state && !state.game) watchRooms(true);
+}
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, wake, true);
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(hiddenTimer);
+  if (document.hidden) hiddenTimer = setTimeout(rest, state ? HIDDEN_MS : 10_000);
+  else wake();
+});
+
 function connect() {
-  ws = new WebSocket(socketUrl());
-  ws.onopen = () => {
+  clearTimeout(retryTimer);
+  if (ws && ws.readyState <= WebSocket.OPEN) return;
+  const socket = new WebSocket(socketUrl());
+  ws = socket;
+  stayAwake();
+  socket.onopen = () => {
+    if (ws !== socket) return;
     retry = 0;
     sentMove = null;
     const s = session.get();
@@ -115,30 +167,52 @@ function connect() {
     queued = null;
     $('toast').hidden = true;
   };
-  ws.onmessage = (e) => {
-    const msg = JSON.parse(e.data);
-    if (msg.t === 'state') {
-      session.set({ code: msg.code, token: msg.token });
-      if (busy && (incoming.length || msg.game?.moves !== lastMoves)) incoming.push(msg);
-      else applyState(msg);
-    } else if (msg.t === 'rooms') renderRooms(msg.rooms);
-    else if (msg.t === 'closed') {
-      toLobby();
-      toast(msg.message);
-    } else if (msg.t === 'error') {
-      play('yetersiz');
-      sentMove = null; // reddedilen hamlenin yerine başkası oynanabilsin
-      toast(msg.message);
-    }
-  };
-  ws.onclose = (e) => {
+  socket.onmessage = (e) => { if (ws === socket) receive(JSON.parse(e.data)); };
+  socket.onclose = (e) => {
+    if (ws !== socket) return; // bağlantıyı biz bıraktık
+    ws = null;
     if (e.code === 4000) return toast('Oyun başka bir sekmede açıldı.');
+    if (e.code === 4001) { ws = socket; return rest(); } // sunucu: uzun süredir hareket yok
+    if (!needOnline()) return;
     if (state) {
       $('status').className = 'note';
       $('status').textContent = 'Yeniden bağlanıyor…';
     }
-    setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
+    retryTimer = setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
   };
+}
+
+function receive(msg) {
+  if (msg.t === 'state') {
+    if (!solo) session.set({ code: msg.code, token: msg.token });
+    stayAwake();
+    if (busy && (incoming.length || msg.game?.moves !== lastMoves)) incoming.push(msg);
+    else applyState(msg);
+  } else if (msg.t === 'rooms') {
+    renderRooms(msg.rooms);
+    if (!needOnline()) disconnect(); // açılışta yalnızca bekleyen var mı diye bakılır
+  } else if (msg.t === 'closed') {
+    toLobby();
+    toast(msg.message);
+  } else if (msg.t === 'error') {
+    play('yetersiz');
+    sentMove = null; // reddedilen hamlenin yerine başkası oynanabilsin
+    toast(msg.message);
+    if (!needOnline()) disconnect();
+  }
+}
+
+// ---- Bilgisayara karşı: oyun bu sayfada döner, sunucu kullanılmaz ----
+let solo = null;
+const SOLO_KEY = 'solo';
+function startSolo(saved) {
+  disconnect();
+  solo = createSolo({
+    name: $('name').value.trim() || nickname,
+    saved,
+    deliver: receive,
+    save: (game) => (game ? sessionStorage.setItem(SOLO_KEY, JSON.stringify(game)) : sessionStorage.removeItem(SOLO_KEY)),
+  });
 }
 
 function applyState(msg) {
@@ -176,6 +250,8 @@ function stopEffect() {
 
 function toLobby() {
   session.clear();
+  solo?.stop();
+  solo = null;
   state = null;
   sentMove = null;
   playedFrom = null;
@@ -187,8 +263,10 @@ function toLobby() {
   stopEffect();
   hideResult();
   show('lobby');
-  renderRooms(lastRooms);
-  if (ws.readyState === WebSocket.OPEN) send({ t: 'lobby' });
+  openOnline(false);
+  renderRooms([]);
+  if (!ws) connect();
+  else send({ t: 'lobby' });
 }
 
 function renderRooms(all = lastRooms) {
@@ -360,7 +438,7 @@ function move(action, card, el, index) {
   const { game } = state;
   if (!canAct() || sentMove === game.moves) return;
   if (action === 'play' && !affordable(card.key)) return void play('yetersiz');
-  if (ws.readyState === WebSocket.OPEN) sentMove = game.moves;
+  if (solo || ws?.readyState === WebSocket.OPEN) sentMove = game.moves;
   if (el) {
     const r = el.getBoundingClientRect();
     playedFrom = { left: r.left, top: r.top, width: r.width, height: r.height, index };
@@ -621,15 +699,20 @@ async function setView(name, remember = true) {
 const nickname = `Böcek ${1 + Math.floor(Math.random() * 99)}`; // ad yazmayan oyuncunun adı
 function enter(msg) {
   const request = { ...msg, name: $('name').value.trim() || nickname };
-  if (ws.readyState === WebSocket.OPEN) return send(request);
+  if (ws?.readyState === WebSocket.OPEN) return send(request);
   // Uyuyan sunucunun açılması birkaç saniye sürebilir; son istek bağlanınca gönderilir
   queued = request;
+  connect();
   toast('Sunucuya bağlanıyor, hazır olunca başlayacak…', 60_000);
 }
 
-$('solo').onclick = () => enter({ t: 'solo' });
+$('solo').onclick = () => startSolo();
 $('create').onclick = () => enter({ t: 'create', listed: true });
-$('online').onclick = () => openOnline($('online-box').hidden);
+$('online').onclick = () => {
+  openOnline($('online-box').hidden);
+  if (!$('online-box').hidden) connect();
+  else if (!needOnline()) disconnect();
+};
 $('name').placeholder = nickname;
 $('name').oninput = () => localStorage.setItem('name', $('name').value.trim());
 $('name').onkeydown = (e) => { if (e.key === 'Enter') $('menu').close(); };
@@ -741,15 +824,19 @@ const wanted = settings.view;
 applyTheme(settings.theme);
 markTheme();
 await setView('2d', false);
+const savedSolo = JSON.parse(sessionStorage.getItem(SOLO_KEY) ?? 'null');
+// Davet linkiyle gelen, doğrudan arkadaşının karşısına oturur
+const invite = new URLSearchParams(location.search).get('oda');
+if (invite) history.replaceState(null, '', location.pathname);
 if (!SERVER && location.hostname.endsWith('.github.io')) {
-  $('solo').disabled = true;
   $('online').disabled = true;
   $('no-server').hidden = false;
-} else {
-  connect();
-  // Davet linkiyle gelen, doğrudan arkadaşının karşısına oturur
-  const invite = new URLSearchParams(location.search).get('oda');
-  if (invite) history.replaceState(null, '', location.pathname);
-  if (invite && !session.get()) enter({ t: 'join', code: invite });
+} else if (invite && !session.get()) enter({ t: 'join', code: invite });
+else if (!savedSolo) connect();
+if (savedSolo && !invite) {
+  try { startSolo(savedSolo); } catch { // kartlar değişmişse eski oyun açılamaz
+    sessionStorage.removeItem(SOLO_KEY);
+    toLobby();
+  }
 }
 if (wanted === '3d') setView('3d'); // yüklenirken oyun 2B olarak başlar

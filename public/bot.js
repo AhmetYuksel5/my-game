@@ -1,6 +1,6 @@
 // Bilgisayar oyuncusu. Yalnızca kendi elini ve ekranda herkesin gördüğü değerleri kullanır;
 // rakibin eline ve desteye bakmaz.
-import { CARDS, PRODUCTION } from '../public/cards.js';
+import { CARDS, PRODUCTION } from './cards.js';
 import { canPlay, playCard, WIN_CASTLE } from './game.js';
 
 // Bir tarafın durumu kaç puan eder

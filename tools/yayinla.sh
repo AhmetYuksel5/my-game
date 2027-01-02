@@ -50,6 +50,16 @@ gcloud run deploy "$SERVICE" --source . --project="$PROJECT" --region="$REGION" 
   --allow-unauthenticated --min-instances=0 --max-instances=1 \
   --concurrency=500 --timeout=3600 --memory=512Mi
 
+# Her kurulum eski sürümü de saklar; depo ücretsiz sınırı (0,5 GB) aşmasın diye yalnızca son ikisi kalır
+POLICY=$(mktemp)
+cat >"$POLICY" <<'JSON'
+[{"name":"son-iki","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":2}},
+ {"name":"eskiler","action":{"type":"Delete"},"condition":{"olderThan":"1d"}}]
+JSON
+gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy --project="$PROJECT" --location="$REGION" \
+  --policy="$POLICY" --no-dry-run --quiet >/dev/null 2>&1 || say "Eski sürümlerin temizliği ayarlanamadı, oyun bundan etkilenmez."
+rm -f "$POLICY"
+
 URL=$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" --format='value(status.url)')
 curl -fsS --retry 5 --retry-delay 3 -o /dev/null "$URL" || stop "Kurulum bitti ama $URL açılmadı. Bu yazıyı kopyalayıp sohbete yapıştır."
 say "Oyun yayında: $URL"

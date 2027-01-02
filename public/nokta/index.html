@@ -229,12 +229,16 @@ function connect(){
   const base=SERVER||location.origin,s=ws=new WebSocket(base.replace(/^http/,'ws')+'/nokta-ws');
   const slow=setTimeout(()=>{if(!up)note('Sunucu uyanıyor, birkaç saniye sürebilir')},1500);
   s.onopen=()=>send({t:'hello',pid:L.pid,room:L.room||undefined,backup:L.room&&L.docs[L.room]||undefined});
-  s.onmessage=e=>{clearTimeout(slow);if(s!==ws)return;const m=JSON.parse(e.data),fresh=!up;up=true;tries=0;if(fresh){note('');$('new').disabled=false}on_[m.t]&&on_[m.t](m,fresh)};
-  s.onclose=()=>{clearTimeout(slow);if(s!==ws)return;up=false;$('new').disabled=true;if(document.hidden)return;note('Bağlanıyor');setTimeout(connect,Math.min(8000,600*2**tries++))};
+  s.onmessage=e=>{clearTimeout(slow);if(s!==ws)return;const m=JSON.parse(e.data),fresh=!up;up=true;tries=0;stay();if(fresh){note('');$('new').disabled=false}on_[m.t]&&on_[m.t](m,fresh)};
+  s.onclose=e=>{clearTimeout(slow);if(s!==ws)return;up=false;$('new').disabled=true;if(e.code===4001)resting=true;if(resting)return note('Devam etmek için dokun');if(document.hidden)return;note('Bağlanıyor');setTimeout(connect,Math.min(8000,600*2**tries++))};
 }
+// Açık bağlantı sunucuyu çalıştırıp ücret yazdırır: 10 dakika dokunulmaz ve hamle gelmezse bırakılır
+let resting=false,idleT=0;const stay=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{resting=true;if(ws)ws.close()},600000)};
+const wake=()=>{stay();if(resting){resting=false;tries=0;connect()}};
+for(const t of['pointerdown','keydown'])addEventListener(t,wake,true);
 let sleepT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(sleepT);
   if(document.hidden)sleepT=setTimeout(()=>ws&&ws.close(),120000); // kimse bakmazken sunucu uyuyabilsin
-  else{tries=0;connect()}});
+  else{resting=false;tries=0;connect()}});
 const on_={
   rooms(m,fresh){rooms=m.list;if(view!=='lob'&&!L.room)view='lob';if(invite&&fresh)peek();if(view==='lob')paint()},
   gone(m){if(L.room===m.id){note('');leave(true);$('state').textContent='Oda bulunamadı.'}},
