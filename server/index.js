@@ -52,8 +52,9 @@ function accept(maxPayload, onMsg, onEnd) {
   const wss = new WebSocketServer({ noServer: true, maxPayload });
   wss.on('connection', (ws) => {
     ws.alive = true;
+    ws.lastSeen = Date.now();
     ws.on('pong', () => { ws.alive = true; });
-    ws.on('message', (raw) => onMsg(ws, raw));
+    ws.on('message', (raw) => { ws.lastSeen = Date.now(); onMsg(ws, raw); });
     ws.on('close', () => onEnd(ws));
     ws.on('error', () => {});
   });
@@ -69,10 +70,13 @@ server.on('upgrade', (req, socket, head) => {
   paths[path].handleUpgrade(req, socket, head, (ws) => paths[path].emit('connection', ws, req));
 });
 
-// Sessizce kopan bağlantıları yakalar, boş odaları temizler
+// Sessizce kopan ve açık unutulan bağlantıları kapatır, boş odaları temizler.
+// Cloud Run açık bağlantı oldukça ücret yazar; oyuncu dokununca sayfa yeniden bağlanır.
+const IDLE_MS = 20 * 60_000;
 const timer = setInterval(() => {
   for (const ws of [...paths['/ws'].clients, ...paths['/nokta-ws'].clients]) {
     if (!ws.alive) { ws.terminate(); continue; }
+    if (Date.now() - ws.lastSeen > IDLE_MS) { ws.close(4001, 'idle'); continue; }
     ws.alive = false;
     ws.ping();
   }

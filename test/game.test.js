@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS, STATS, describe } from '../public/cards.js';
 import { ANIMATIONS, animationName } from '../public/effects.js';
-import { chooseMove } from '../server/bot.js';
-import { act, canPlay, createGame, HAND_SIZE, pickCard, RuleError, viewFor } from '../server/game.js';
+import { chooseMove } from '../public/bot.js';
+import { act, canPlay, createGame, HAND_SIZE, pickCard, RuleError, viewFor } from '../public/game.js';
 
 // Oyuncunun ilk kartını istenen kart yapar ve bol kaynak verir
 function setup(key, me = {}, foe = {}) {

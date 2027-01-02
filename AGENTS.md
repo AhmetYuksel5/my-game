@@ -4,8 +4,9 @@ Kule Yarışı: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 
 ## Dosyalar
 - `public/cards.js`: kart ve kaynak tanımları. Sunucu ve tarayıcı ortak kullanır. Yeni kart buraya eklenir.
-- `server/game.js`: oyun kuralları. Ağ ve ekran kodu buraya girmez.
-- `server/bot.js`: bilgisayar oyuncusunun hamle seçimi. Yalnızca kendi elini ve görünen değerleri kullanır.
+- `public/game.js`: oyun kuralları; sunucu ve tarayıcı ortak kullanır. Ağ ve ekran kodu buraya girmez.
+- `public/bot.js`: bilgisayar oyuncusunun hamle seçimi. Yalnızca kendi elini ve görünen değerleri kullanır.
+- `public/solo.js`: bilgisayara karşı oyun; tarayıcıda döner, sunucuya bağlanmaz.
 - `server/rooms.js`: odalar, katılma, yeniden bağlanma.
 - `server/index.js`: web sunucusu ve WebSocket.
 - `public/client.js`, `public/settings.js`, `public/style.css`: ekran, tercihler, görünüm.
@@ -24,7 +25,8 @@ Kule Yarışı: iki kişilik (veya bilgisayara karşı), online, sıra tabanlı 
 - `npm install`, `npm run dev` (http://localhost:8080), `npm test`
 
 ## Kurallar
-- Hamleleri her zaman sunucu doğrular. Tarayıcıdan gelen bilgiye güvenme.
+- Online oyunda hamleleri her zaman sunucu doğrular. Tarayıcıdan gelen bilgiye güvenme.
+- Açık her WebSocket Cloud Run'a ücret yazdırır. Sunucuya yalnızca online oyun için bağlan; giriş ekranını veya bilgisayara karşı oyunu sunucuya bağlama.
 - Rakibin elini veya desteyi tarayıcıya gönderme; `viewFor` yalnızca görülebilecek bilgiyi verir.
 - Oyuncu adlarını ekrana `textContent` ile yaz, `innerHTML` kullanma.
 - Kural değişikliğine test ekle. Göndermeden önce `npm test` geçmeli.

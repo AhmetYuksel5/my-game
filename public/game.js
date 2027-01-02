@@ -1,5 +1,5 @@
 // Oyun kuralları. Ağ veya ekran bilgisi içermez; bu yüzden kolayca test edilir.
-import { CARDS, PRODUCTION } from '../public/cards.js';
+import { CARDS, PRODUCTION } from './cards.js';
 
 export const HAND_SIZE = 8;
 export const WIN_CASTLE = 100;
